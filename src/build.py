@@ -11,7 +11,7 @@ parts=[(0,'Signal processing foundations','Nền tảng xử lý tín hiệu'),(
 for vi in (False,True):
     i=int(vi)
     name='Xu_ly_tin_hieu_so_va_vien_thong' if vi else 'Digital_Signal_Processing_and_Telecommunications'
-    title='Xử lý tín hiệu số và ứng dụng trong viễn thông' if vi else 'Digital Signal Processing and Telecommunications'
+    title='Xử lý tín hiệu số và ứng dụng trong viễn thông' if vi else r'Digital Signal Processing\\ and Telecommunications'
     sub='Từ lý thuyết thông tin đến AI công nghiệp lấy con người làm trung tâm' if vi else 'From Information Theory to Human-Centered Industrial AI'
     labels=['Mô hình và giả thiết','Suy dẫn','Ví dụ có lời giải','Thực hành tái lập','Bài tập','Lời giải','Tài liệu tham khảo'] if vi else ['Model and assumptions','Derivation','Worked example','Reproducible laboratory','Exercise','Solution','References']
     pre=r'''\documentclass[11pt,oneside,openany]{book}
