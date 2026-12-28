@@ -1,0 +1,46 @@
+\chapter{Information in a learned representation}
+\label{ch:proxy}
+Can a sensor transmit fewer bits without losing information about a fault? Can a neural encoder lower a covariance measure without changing any prediction? Both questions involve compression, yet their answers depend on different experiments.
+
+\section{Three notions of information}
+Write $X$ for the measured window, $Y$ for the fault class, $Z$ for an encoder output and $B$ for a digital message derived from $Z$. Under the chain $Y-X-Z-B$, data processing gives
+\[
+ I(Y;B)\leq I(Y;Z)\leq I(Y;X).
+\]
+For a discrete message, $H(B)$ controls its ideal lossless coding rate under the conditions of Chapter 9. Mutual information $I(Y;B)$ instead depends on the joint distribution with the target. For a balanced fault bit $Y$ and independent fair bit $N$, both $B_1=Y$ and $B_2=N$ have entropy one bit. The first carries one bit about $Y$ and the second carries zero. To apply this argument at a receiver with side information, include that information explicitly in the observation.
+A third quantity describes the spread of a real representation on a specified probe set. Following version 4 of the HCLM preprint \cite{hclm}, arrange $m\ge2$ encoded rows in $Z\in\mathbb R^{m\times p}$ and choose a reference noise variance $\nu>0$. Define
+\begin{align}
+ P&=I_m-\mathbf1\mathbf1^\top/m,\quad Z_c=PZ,\quad C=Z_c^\top Z_c/(m-1),\\
+ H_\nu(Z)&=\frac{1}{2p}\ln\det(I_p+C/\nu)
+          =\frac{1}{2p}\sum_{j=1}^p\ln(1+\lambda_j/\nu).
+\end{align}
+Here $\lambda_j$ are the eigenvalues of $C$. The units are nats per coordinate. Divide by $\ln 2$ for bits per coordinate. A sensor unit change that multiplies $Z$ by $s$ multiplies $C$ by $s^2$. Scaling $\nu$ by the same factor restores the value. A comparison across models therefore needs a declared scale, probe selection and dimension.
+
+\section{What the Gaussian channel explains}
+Consider a separate random vector $U$ with covariance $C$ and independent $\varepsilon\sim\mathcal N(0,\nu I)$. The differential entropy of $U+\varepsilon$ is at most that of a Gaussian with the same covariance. Subtract the entropy of the noise and use the determinant identity from Chapter 15:
+\[
+ I(U;U+\varepsilon)\leq\tfrac12\ln\det(I+C/\nu)=pH_\nu(Z).
+\]
+Equality holds for Gaussian $U$. In the textbook experiment, $C$ is an unbiased-form sample covariance, not the known covariance of the population. Even choosing a row of $Z$ uniformly gives covariance $(m-1)C/m$. The equality for a Gaussian input therefore cannot turn a plug-in log determinant into the actual mutual information of training labels or into a number of radio packets.
+
+\section{A compression that preserves every readout}
+\[
+ u=(-1,0,1)^\top,\qquad v=(1,-2,1)^\top/\sqrt3,\qquad Z=[u,\ 2v].
+\]
+Both columns are centered, $u^\top v=0$ and $u^\top u=v^\top v=2$. With three probes, $C=\operatorname{diag}(1,4)$. Choose $p=2,\nu=1$. The fixed readout takes the first coordinate, so $[u,0]$ gives exactly the same predictions. The proxy drops from $\ln(10)/4=0.575646$ to $\ln(2)/4=0.173287$. What has changed is dispersion outside the readout.
+Here is a direct proof of the floor for this example. Replace the second column by any centered vector $z$. Its sample variance is $s$ and its covariance with $u$ is $r$. Then $r^2\le s$ and
+\[
+ \det(I+C)=2(1+s)-r^2\ \geq\ 2+s\ \geq\ 2 .
+\]
+Zero centered second column attains the floor. If a later decision needs $v$, this deletion may be costly. The invariance just proved protects a specified readout on the probes only. If the second coordinate is still sent as a fixed-width zero, the payload has not decreased at all.
+
+\section{Where the gradient comes from}
+Let $A=C+\nu I$. Use $d\ln\det A=\operatorname{tr}(A^{-1}dA)$ and $P^\top P=P$ to obtain
+\begin{align}
+ dC&=(dZ^\top Z_c+Z_c^\top dZ)/(m-1),\\
+ dH_\nu&=\tfrac{1}{2p}\operatorname{tr}(A^{-1}dC),\qquad
+ \nabla_Z H_\nu=\frac{Z_cA^{-1}}{p(m-1)},\\
+ \|\nabla_Z H_\nu\|_F^2&=\frac{1}{p^2(m-1)}\sum_j\frac{\lambda_j}{(\lambda_j+\nu)^2}.
+\end{align}
+The two trace terms agree by transposition. Compute the gradient with a linear solve, and the log determinant with a factorization. The derivative of $\lambda/(\lambda+\nu)^2$ is $(\nu-\lambda)/(\lambda+\nu)^3$. Hence a small gradient can occur at either extreme of the spectrum. For network parameters $\theta$, the additional multiplication by the transposed representation Jacobian may annihilate this gradient.
+\paragraph{Exercise and solution.} Rotate the columns by an orthogonal matrix $Q$. Prove $H_\nu(ZQ)=H_\nu(Z)$. The covariance changes to $Q^\top C Q$ and hence has identical eigenvalues. The output of a fixed readout may still change. Contrast this result with the noninvertible real mixer of Chapter 20. The function \texttt{control()} also checks a directional derivative by central differences.

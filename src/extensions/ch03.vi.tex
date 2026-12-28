@@ -1,0 +1,34 @@
+\section{Chọn độ lợi trước khi lượng tử hóa}
+
+Khi máy chạy bình thường, tín hiệu rung ở đầu ra cảm biến có biên độ đỉnh \(50\) mV. Đôi khi xuất hiện xung va đập tới \(0{,}8\) V. Tín hiệu đi qua bộ khuếch đại có độ lợi điều chỉnh được rồi đến bộ biến đổi tám bit với dải vào \(\pm1\) V. Tăng độ lợi giúp phân biệt những thay đổi nhỏ lúc máy chạy bình thường. Nếu cần cả biên độ xung để chẩn đoán hư hỏng, ta có thể tăng độ lợi đến mức nào?
+
+\subsection{Theo dõi một mẫu qua bộ biến đổi}
+
+Gọi \(v\) là điện áp cảm biến, \(G>0\) là độ lợi và \(A\) là giới hạn dương của dải vào. Chỉ số không dấu \(i\) cùng điện áp ước lượng quy về đầu ra cảm biến được tính như sau:
+\[
+\begin{aligned}
+ i_0 &=\left\lfloor (Gv+A)/\Delta\right\rfloor,\\
+ i &=\min(2^b-1,\max(0,i_0)),\\
+ \widehat v&=\big[-A+(i+1/2)\Delta\big]/G .
+\end{aligned}
+\]
+Cần giới hạn chỉ số trước khi ghi vào bộ nhớ. Đúng tại \(Gv=A\), biểu thức đầu cho \(2^b\), vượt phạm vi biểu diễn của \(b\) bit. Nếu để chỉ số tràn về 0, một điện áp dương lớn sẽ bị giải mã thành điện áp âm lớn.
+
+Với \(G=1\) và \(v=0{,}050\) V, chỉ số là 134 và giá trị khôi phục bằng \(50{,}78125\) mV. Với \(G=8\), chỉ số là 179, tương ứng \(50{,}29297\) mV tại cảm biến. Muốn quy sai số hiệu dụng lý tưởng về phía cảm biến, ta chia cho \(G\). Nếu tín hiệu đi qua đủ nhiều mức lượng tử, sai số hiệu dụng dự kiến giảm từ \(2{,}26\) xuống \(0{,}282\) mV. Sai số của từng mẫu riêng lẻ không nhất thiết giảm tám lần.
+
+\subsection{Phân biệt quá tải và sai số trong dải đo}
+
+Xét xung dương \(0{,}8\) V ở nhánh có độ lợi cao. Nếu bộ khuếch đại còn tuyến tính, điện áp đưa tới bộ biến đổi sẽ là \(6{,}4\) V. Tính theo đơn vị volt, điện áp cảm biến lớn nhất có thể khôi phục chỉ là
+\[
+ \widehat v_{\max}=(1-\Delta/2)/8
+     \simeq 0{,}12451\ {\rm V}.
+\]
+Các xung dương mạnh hơn đều cho cùng một mã. Bộ phân loại dựa vào biên độ đỉnh sẽ mất khả năng phân biệt các va đập này. Có thể bổ sung một nhánh thu có độ lợi thấp để giữ thông tin về biên độ xung lớn.
+
+Trong bài thực hành, điện áp quét qua gần hết dải vào. Hãy thử thay bằng đầu vào luôn bằng 0. Theo quy ước lấy phần nguyên ở trên, bộ lượng tử chọn mức giữa phía dương. Sai số là hằng số có trung bình khác 0 và phương sai bằng 0. Vì thế, đo sai số hiệu dụng khi quét điện áp chưa đủ để kết luận nhiễu lượng tử là nhiễu trắng theo thời gian.
+
+\paragraph{Bài tập.}
+Khi điện áp cảm biến đạt \(0{,}8\) V, cần dự phòng \(10\%\) giới hạn dương của bộ biến đổi. Tìm độ lợi lớn nhất và bước lượng tử tương ứng quy về cảm biến.
+
+\paragraph{Lời giải.}
+Điều kiện \(0{,}8G\leq0{,}9\) cho \(G\leq1{,}125\). Tại giới hạn này, bước lượng tử quy về cảm biến là \(7{,}8125/1{,}125=6{,}9444\) mV. Cần tăng dự phòng nếu độ lợi có sai số hoặc xung có thể mạnh hơn.

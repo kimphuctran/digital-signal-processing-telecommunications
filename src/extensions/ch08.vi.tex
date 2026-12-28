@@ -1,0 +1,37 @@
+\section{Độ biến thiên của đặc trưng phổ}
+
+Hai máy thu có thể cho cùng giá trị hiệu dụng của nhiễu nhưng tỷ lệ báo động giả rất khác nhau. Bộ phát hiện dùng trung bình các mẫu liên tiếp nhạy với biến thiên chậm. Bộ phát hiện dùng hiệu hai mẫu lại nhấn mạnh biến thiên nhanh. Để chọn ngưỡng, cần xác định hiệp phương sai ảnh hưởng thế nào đến từng đặc trưng.
+
+\subsection{Hiệp phương sai qua bộ lọc}
+
+Xét quá trình thực \(x[n]\) dừng, có trung bình bằng 0, phương sai \(\sigma_x^2\) và hệ số tương quan ở độ trễ một mẫu là \(\rho\). Lập trung bình cục bộ \(u[n]\) và nửa hiệu hai mẫu \(v[n]\):
+\[
+ u[n]=\frac{x[n]+x[n-1]}{2},\qquad
+ v[n]=\frac{x[n]-x[n-1]}{2}.
+\]
+Khai triển bình phương từng biểu thức rồi lấy kỳ vọng. Kỳ vọng của tích hai mẫu liên tiếp bằng \(\rho\sigma_x^2\), nên
+\[
+ \mathbb E[u^2]=\tfrac12\sigma_x^2(1+\rho),\qquad
+ \mathbb E[v^2]=\tfrac12\sigma_x^2(1-\rho).
+\]
+Với quá trình AR(1) có \(a=0{,}8\) ở ví dụ trước, phương sai bằng \(25/9\). Công suất của trung bình là \(2{,}5\), còn công suất của nửa hiệu là \(5/18\). Cộng lại được đúng \(25/9\). Nếu thay bằng nhiễu trắng có cùng phương sai, mỗi đặc trưng nhận một nửa tổng công suất. Ngưỡng thiết lập trên nhiễu trắng vì vậy có thể không còn phù hợp.
+
+Tổng quát hơn, bộ lọc thực có vectơ hệ số \(b\) và ma trận hiệp phương sai đầu vào \(C\) cho phương sai đầu ra \(b^\mathsf{T}Cb\). Với dữ liệu phức, khi tính hiệp phương sai cần lấy liên hợp phức của thừa số thứ hai và dùng chuyển vị liên hợp trong dạng toàn phương. Công thức này áp dụng cho đầu ra lớp tuyến tính trước hàm kích hoạt phi tuyến.
+
+\subsection{Ước lượng công suất trong một dải tần}
+
+Xét khung dài \(L\) mẫu thu ở tần số \(f_s\). Áp dụng cửa sổ thực \(w\) rồi tính DFT \(N\) điểm chưa chuẩn hóa, ký hiệu \(S[k]\), với \(N\geq L\). Ước lượng mật độ phổ hai phía theo đơn vị bình phương đại lượng đầu vào trên mỗi hertz là
+\[
+ P[k]=\frac{|S[k]|^2}{f_s\sum_{r=0}^{L-1} w[r]^2}.
+\]
+Khi cộng các giá trị trong một dải, cần nhân tổng với \(f_s/N\). Theo đẳng thức Parseval, nếu cộng trên toàn phổ, ta thu được trung bình bình phương có trọng số \(w[r]^2\). Với dữ liệu thực và phổ một phía, chỉ nhân đôi những hệ số có vạch đối xứng riêng ở tần số âm. Tổng công suất không đổi.
+
+Bài thực hành dùng phương pháp Welch với từng đoạn 512 mẫu. Trục tần số tính theo chu kỳ trên mẫu. Muốn đổi sang hertz, nhân tần số với tốc độ lấy mẫu thực và chia mật độ phổ cho cùng tốc độ đó. Các đoạn chồng lấn dùng chung một phần dữ liệu. Lấy trung bình giúp giảm độ biến thiên, nhưng không thể coi số đoạn là số bản ghi độc lập.
+
+Khi mô hình học biểu diễn Fourier, hãy so sánh công suất từng dải qua nhiều lần chạy máy và nhiều tốc độ. Chỉ tính các hệ số chuẩn hóa từ những lần chạy thuộc tập huấn luyện. Một dải hẹp có thể nhận diện được tốc độ máy dù không chứa dấu hiệu hư hỏng.
+
+\paragraph{Bài tập.}
+Ba mẫu liên tiếp có phương sai bằng một, hiệp phương sai ở độ trễ một và hai mẫu lần lượt bằng \(0{,}5\) và \(0{,}25\). Tính phương sai của trung bình ba mẫu và so với trường hợp độc lập.
+
+\paragraph{Lời giải.}
+Ma trận hiệp phương sai có ba phần tử đường chéo bằng một, bốn phần tử bằng \(0{,}5\) và hai phần tử bằng \(0{,}25\). Phương sai cần tìm là \((3+4(0{,}5)+2(0{,}25))/9=11/18\). Nếu các mẫu độc lập, kết quả chỉ là \(1/3\). Giả thiết độc lập khiến ta đánh giá thấp độ bất định.

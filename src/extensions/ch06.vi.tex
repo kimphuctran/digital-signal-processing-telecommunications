@@ -1,0 +1,47 @@
+\section{Đọc hệ số phức của FFT}
+
+Xét tám mẫu thực của \(x[n]=1+2\cos(2\pi n/8+\pi/3)\), đánh số từ 0. Trước khi chạy chương trình FFT, ta có thể dự đoán hệ số nào khác 0, tổng năng lượng bằng bao nhiêu và điều gì thay đổi khi dịch dãy đi một mẫu. Ba kết quả này giúp kiểm tra cách cài đặt.
+
+\subsection{Thuật toán cơ số hai}
+
+Khi \(N\) chẵn, tách tổng DFT thành hai phần ứng với chỉ số mẫu chẵn và lẻ. Gọi \(E[k]\) và \(O[k]\) là hai DFT độ dài \(N/2\) tương ứng, đặt \(W_N=\exp(-j2\pi/N)\). Từ tính tuần hoàn của hai DFT ngắn và đẳng thức \(W_N^{N/2}=-1\), ta thu được phép tính hình bướm
+\[
+\begin{aligned}
+ X[k]&=E[k]+W_N^k O[k],\\
+ X[k+N/2]&=E[k]-W_N^k O[k],
+ \qquad 0\leq k<N/2 .
+\end{aligned}
+\]
+Hai đầu ra dùng chung một tích phức. Nếu \(N\) là lũy thừa của hai, lặp lại phép tách sẽ cho \(\log_2N\) tầng, mỗi tầng có \(N/2\) phép tính hình bướm. FFT tám điểm cần 12 phép tính hình bướm. Cách đếm này chưa xét việc sắp xếp lại dữ liệu và vẫn tính cả trường hợp nhân với một.
+
+\subsection{Đối xứng liên hợp, pha và đẳng thức Parseval}
+
+Lấy liên hợp phức của tổng DFT với đầu vào thực, ta có \(X[N-k]=X[k]^*\) khi \(1\leq k<N\). Hệ số tại tần số 0 và hệ số Nyquist khi \(N\) chẵn đều là số thực. Khai triển cosin thành hai hàm mũ phức cho
+\[
+ X[0]=8,\quad X[1]=8e^{j\pi/3},\quad X[7]=8e^{-j\pi/3}.
+\]
+Các hệ số còn lại bằng 0. Chia thành phần một chiều cho tám để tìm trung bình. Biên độ đỉnh của dao động là \(2|X[1]|/8=2\). Hệ số hai bù cho vạch phổ liên hợp bị lược bỏ. Không nhân đôi thành phần một chiều hay thành phần Nyquist.
+
+Tính trực giao làm triệt tiêu các số hạng chéo khi tính bình phương chuẩn của DFT ngược. Với hệ số chuẩn hóa \(1/N\) ở phép biến đổi ngược, đẳng thức Parseval cho
+\[
+ \sum_n |x[n]|^2=\frac{1}{N}\sum_k |X[k]|^2
+   =\frac{64+64+64}{8}=24 .
+\]
+Trung bình bình phương bằng ba. Dịch vòng dãy trễ một mẫu làm hệ số thứ \(k\) nhân với \(e^{-j2\pi k/8}\). Pha tại \(k=1\) trở thành \(\pi/12\), còn mọi độ lớn đều giữ nguyên. Mô hình chỉ nhận độ lớn phổ sẽ không phân biệt được hai dãy. Để cho đầu ra thực, lớp Fourier có trọng số học được phải duy trì đối xứng liên hợp và giữ các hệ số ở hai đầu phổ một phía là số thực khi \(N\) chẵn.
+
+\subsection{Xác định thời điểm xuất hiện dao động}
+
+Với tín hiệu biến thiên, trượt cửa sổ dài \(L\) đi \(H\) mẫu mỗi bước. Biến đổi Fourier thời gian ngắn (STFT) lấy đầu mỗi khung làm gốc pha có dạng
+\[
+ S[m,k]=\sum_{r=0}^{L-1}x[mH+r]w[r]e^{-j2\pi kr/N},
+ \qquad N\geq L .
+\]
+Ở \(8\) kHz, chọn \(L=256\) và \(H=64\) cho một khung dài 32 ms sau mỗi 8 ms. Dù gắn nhãn thời gian tại tâm khung, ta vẫn phải chờ mẫu cuối mới tính được phổ. Hai khung kề nhau dùng chung 192 mẫu. Khi chia tập huấn luyện và kiểm tra, cần giữ các khung cùng bản ghi trong một tập.
+
+Bài thực hành dùng cửa sổ Hann tuần hoàn và chia độ lớn phổ cho \(\sum_r w[r]\). Với cosin đơn lẻ có biên độ một, ở xa tần số 0 và Nyquist, đỉnh phía dương xấp xỉ \(1/2\), tức \(-6{,}02\) dB. Đồ thị chỉ hiện một trong hai vạch liên hợp. Khi tính công suất nhiễu, hệ số chuẩn hóa lại phụ thuộc vào \(\sum_r w[r]^2\).
+
+\paragraph{Bài tập.}
+DFT tám điểm của một dãy thực có \(X[0]=4\), \(X[2]=3j\), \(X[4]=-2\), còn \(X[1]=X[3]=0\). Tìm năng lượng và hệ số khác 0 còn thiếu.
+
+\paragraph{Lời giải.}
+Đối xứng liên hợp cho \(X[6]=-3j\). Mỗi hệ số ở đầu mút chỉ tính một lần, nên năng lượng bằng \((16+9+9+4)/8=4{,}75\).

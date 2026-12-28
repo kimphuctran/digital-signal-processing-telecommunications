@@ -1,0 +1,79 @@
+\section{Trace an error through a Hamming decoder}
+
+A sensor sends a four-bit status word. The receiver must decide whether
+to accept the word, correct a bit or request another transmission. A
+short code makes it possible to trace each decision back to a parity
+check. We number the transmitted positions from one to seven, left to
+right. Column \(j\) of the following matrix is the binary representation
+of \(j\), with the most significant digit at the top.
+\[
+H=\begin{pmatrix}
+0&0&0&1&1&1&1\\
+0&1&1&0&0&1&1\\
+1&0&1&0&1&0&1
+\end{pmatrix}.
+\]
+All sums in the parity checks are modulo two. The columns at positions
+\(1,2,4\) each contain a single one. This makes them convenient parity
+positions. Place the information bits \(1011\) at positions \(3,5,6,7\)
+in that order. Solving \(Hc^{T}=0\) gives
+\[
+\begin{aligned}
+c_1 &= c_3\oplus c_5\oplus c_7=0,\\
+c_2 &= c_3\oplus c_6\oplus c_7=1,\\
+c_4 &= c_5\oplus c_6\oplus c_7=0.
+\end{aligned}
+\]
+The transmitted word is \(0110011\). If the fifth bit flips, the
+received word is \(0110111\). Only the first and third rows fail.
+The syndrome \(101\) points to position five. Flip this bit and read
+the four information positions to recover the status.
+
+\subsection{Why a successful parity check can mislead}
+
+Let \(h_j\) denote column \(j\). Two errors in positions three and five
+produce \(h_3\oplus h_5=h_6\). A decoder assuming one error changes
+position six, leaving three differences from the transmitted word.
+The new syndrome vanishes because
+\(h_3\oplus h_5\oplus h_6=0\). The receiver now holds a different valid
+word. Repeating the parity check cannot expose the mistake.
+
+With independent flips of probability \(p\), this decoder recovers the
+original codeword precisely when zero or one flips occurred. The
+probability of a wrong decoded block is therefore
+\[
+P_{\mathrm{block}}=1-(1-p)^7-7p(1-p)^6 .
+\]
+At \(p=0.1\), this gives \(0.1497\). The repetition experiment reports
+a bit error rate for a single information bit. To compare the codes,
+measure the same outcome over the same payload. Also specify whether
+the available energy is fixed per transmitted bit or per information
+bit \cite{proakis}.
+
+\section{Protect a status word against a burst}
+
+Write four codewords in the rows of an array. Transmit the first column
+from top to bottom, then the second column, and continue through all
+seven columns. Any four consecutive transmitted bits now belong to
+different words, even across a column boundary. A single burst affecting
+at most four positions gives each word at most one error. The receiver
+must restore the original ordering before decoding. The price is
+buffering and a longer wait for a complete word.
+
+For an AI model that prioritizes alarms, retain the transmitted status,
+decoded status and resulting action during a controlled test. Count
+missed alarms separately. A single error in a flag can change the
+action even when other fields remain accurate. Group results by burst
+length and compare them against the independent-flip model.
+
+\paragraph{Exercise.}
+The transmitter adds an eighth bit to make the total parity even.
+Positions three and five flip. Determine the syndrome of the first
+seven bits and decide whether to flip position six. Assume at most
+two errors in the extended word.
+
+\paragraph{Solution.}
+The syndrome is \(110\), while total parity remains even. A nonzero
+syndrome excludes zero errors and even parity excludes one. Report
+a double error and request a new word. The additional check lets the
+receiver distinguish these two cases without locating both errors.

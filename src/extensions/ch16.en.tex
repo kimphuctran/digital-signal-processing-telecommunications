@@ -1,0 +1,36 @@
+\section{How fast should a receiver adapt?}
+
+A slowly moving antenna gives a receiver time to average noisy pilots. A passing vehicle can abruptly change the propagation path. A long average then includes measurements of a channel that no longer exists. To quantify this trade-off, begin with the real scalar identification problem in the laboratory. The coefficient $w_n$ estimates the forward channel. An equalizer trained to recover transmitted symbols would use a different input and target.
+
+\subsection{Mean error and mean-square error}
+
+Let $y_n=h x_n+v_n$, where $h=0.7$, the inputs are independent standard normal variables and the additive noise is independent of the inputs and independent across time, with mean zero and variance $\sigma_v^2=0.01$. Define $e_n=y_n-w_nx_n$ before the update and let $q_n=h-w_n$. Substituting the LMS rule gives
+\[
+ q_{n+1}=(1-\mu x_n^2)q_n-\mu x_nv_n.
+\]
+Assume the initial weight is fixed. Since $q_n$ depends only on past samples, it is independent of $x_n$ and $v_n$. Taking expectations gives $\mathbb E[q_n]=(1-\mu)^n q_0$. The mean error decays for $0<\mu<2$.
+
+Now square the recursion before averaging. The cross term vanishes by independence and the zero noise mean. Using $\mathbb E[x_n^4]=3$ yields
+\[
+ \begin{aligned}
+ P_n&=\mathbb E[q_n^2],\\
+ P_{n+1}&=(1-2\mu+3\mu^2)P_n+\mu^2\sigma_v^2.
+ \end{aligned}
+\]
+The multiplier must be less than one for a finite steady state independent of initialization. Thus $0<\mu<2/3$, and solving $P_{n+1}=P_n$ gives
+\[
+ P_\infty=\frac{\mu\sigma_v^2}{2-3\mu}.
+\]
+At $\mu=0.7$, the mean shrinks by a factor $0.3$ per update while the multiplier of $P_n$ is $1.07$. A plot of the average weight alone can hide a growing estimation error. These constants depend on the real Gaussian input model. Correlated pilots and complex inputs require a separate calculation.
+
+\subsection{A repeatable tracking test}
+
+For $\mu=0.1$, the magnitude of the mean error falls below five percent of its starting value after 29 updates. For $\mu=0.4$, six updates suffice. The steady-state coefficient errors $P_\infty$ are approximately $0.000588$ and $0.005$, respectively. To measure this effect, repeat the experiment with independent random seeds. At every update, square the error in each run and then average across runs. Squaring the average first would remove the variation of interest.
+
+Next change $h$ from $0.7$ to $0.3$ halfway through the record. Keep the weight at the transition. Compare the recovery time with the error during the last quarter of the record. If a learned controller chooses $\mu$ from recent residuals, score it on unseen transition times and on isolated noise bursts. A large residual may come from a single corrupted pilot. Accelerating adaptation after every such observation can turn a short disturbance into a persistent coefficient error.
+
+\paragraph{Additional exercise.}
+A receiver must reduce the magnitude of its mean coefficient error to at most one tenth within ten updates, with $0<\mu<1$. Which constant step in the stable range gives the lowest steady-state coefficient error under the stated model?
+
+\paragraph{Solution.}
+The constraint is $(1-\mu)^{10}\leq0.1$, so $\mu\geq1-10^{-1/10}\simeq0.2057$. The derivative of $P_\infty$ is $2\sigma_v^2/(2-3\mu)^2>0$. Choose the lower boundary, giving $P_\infty\simeq0.00149$. This requirement concerns an ensemble mean. An individual receiver can take longer to settle.

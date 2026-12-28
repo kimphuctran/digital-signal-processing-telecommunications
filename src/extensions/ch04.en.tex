@@ -1,0 +1,37 @@
+\section{Filtering a stream one block at a time}
+
+A radio sends packets of sensor readings to a processor. The boundaries between packets have no special physical meaning. A sound implementation should give the same filtered values whether the stream arrives as one record or in a succession of short blocks. A small calculation shows exactly which samples must cross a boundary.
+
+\subsection{Keeping the state of a finite filter}
+
+Consider a weighted average whose largest weight is on the current sample,
+\[
+ y[n]=\tfrac12 x[n]+\tfrac13 x[n-1]+\tfrac16 x[n-2].
+\]
+The three coefficients add to one, so a constant input is reproduced once the filter has filled. Let the input be zero before time zero, and separate the six readings \((6,0,3,6,6,0)\) into two blocks of three. Computing in order gives
+\[
+\begin{aligned}
+ y[0]&=3,\quad y[1]=2,\quad y[2]=2.5,\\
+ y[3]&=6/2+3/3+0/6=4,\\
+ y[4]&=6/2+6/3+3/6=5.5,\\
+ y[5]&=0/2+6/3+6/6=3 .
+\end{aligned}
+\]
+Resetting memory at the start of the second block produces \(3,5,3\) there. The first two results are wrong. Storing the last two inputs in chronological order, here \(0,3\), supplies exactly the missing terms. With a filter of length \(L\), the direct implementation retains \(L-1\) preceding samples.
+
+What if the recording ends after sample 5? Under zero extension, the remaining outputs are \(y[6]=1\) and \(y[7]=0\). Including the tail gives an output sum of 21, equal to the input sum. This is a useful check when implementing full linear convolution. In a live stream, filling the tail with zeros would make an unsupported assumption about the future.
+
+\subsection{Mapping the operation to a neural layer}
+
+Many neural network libraries apply a kernel to a window in chronological order, using a sliding inner product. With a window ending at \(n\), the correct row of weights is
+\[
+ [\,1/6,\ 1/3,\ 1/2\,]
+ \begin{bmatrix}x[n-2]\\x[n-1]\\x[n]\end{bmatrix}.
+\]
+The row reverses the order of the impulse response. A symmetric filter hides an ordering error, so test with this asymmetric example. Apply two zeros on the left at startup only. A window centered on the sample of interest would require a future observation and would change the earliest prediction time.
+
+\paragraph{Exercise.}
+A packet containing \((6,6,0)\) is missing. The next packet starts with \((3,0,6)\). Without a model for the lost data, which output can first be recovered exactly?
+
+\paragraph{Solution.}
+The first output depends on two unknown predecessors and the second on one. The third uses only received data. Its value is \(6/2+0/3+3/6=3.5\). Mark the preceding outputs as uncertain so a downstream detector does not treat an imputed boundary as an observed transient.

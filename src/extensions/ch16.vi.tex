@@ -1,0 +1,36 @@
+\section{Máy thu cần thích nghi nhanh đến mức nào?}
+
+Khi anten di chuyển chậm, máy thu có thể lấy trung bình nhiều pilot để giảm ảnh hưởng của nhiễu. Một chiếc xe đi ngang có thể làm đường truyền thay đổi đột ngột. Lúc ấy, trung bình trên khoảng dài sẽ trộn cả số đo của kênh cũ. Ta phân tích bài toán nhận dạng vô hướng thực trong bài thực hành. Hệ số $w_n$ ước lượng kênh truyền thuận. Nếu mục tiêu là khôi phục ký hiệu phát bằng bộ cân bằng, ta phải chọn lại đầu vào và tín hiệu đích.
+
+\subsection{Trung bình sai số và trung bình bình phương sai số}
+
+Xét $y_n=h x_n+v_n$ với $h=0{,}7$. Các mẫu $x_n$ độc lập, có phân phối chuẩn tắc. Nhiễu cộng độc lập với đầu vào và độc lập theo thời gian, có trung bình bằng không và phương sai $\sigma_v^2=0{,}01$. Trước khi cập nhật, đặt $e_n=y_n-w_nx_n$ và $q_n=h-w_n$. Thay quy tắc LMS vào, ta có
+\[
+ q_{n+1}=(1-\mu x_n^2)q_n-\mu x_nv_n.
+\]
+Giả sử trọng số ban đầu cố định. Vì $q_n$ chỉ phụ thuộc các mẫu trước đó nên nó độc lập với $x_n$ và $v_n$. Lấy kỳ vọng cho $\mathbb E[q_n]=(1-\mu)^n q_0$. Sai số trung bình tiến về không khi $0<\mu<2$.
+
+Bây giờ hãy bình phương hai vế trước khi lấy kỳ vọng. Số hạng chéo triệt tiêu do tính độc lập và trung bình nhiễu bằng không. Dùng $\mathbb E[x_n^4]=3$, ta được
+\[
+ \begin{aligned}
+ P_n&=\mathbb E[q_n^2],\\
+ P_{n+1}&=(1-2\mu+3\mu^2)P_n+\mu^2\sigma_v^2.
+ \end{aligned}
+\]
+Muốn có giới hạn hữu hạn không phụ thuộc khởi tạo, hệ số nhân với $P_n$ phải nhỏ hơn một. Suy ra $0<\mu<2/3$. Giải phương trình $P_{n+1}=P_n$ cho
+\[
+ P_\infty=\frac{\mu\sigma_v^2}{2-3\mu}.
+\]
+Với $\mu=0{,}7$, sau mỗi lần cập nhật, sai số trung bình chỉ còn $0{,}3$ lần giá trị trước đó nhưng hệ số nhân với $P_n$ là $1{,}07$. Đồ thị trọng số trung bình có thể che khuất sự gia tăng của sai số bình phương. Kết quả này phụ thuộc giả thiết đầu vào Gaussian thực. Phải tính lại nếu các pilot tương quan hoặc đầu vào là số phức.
+
+\subsection{Thí nghiệm bám theo kênh biến thiên}
+
+Với $\mu=0{,}1$, sau 29 lần cập nhật, độ lớn sai số trung bình giảm xuống dưới $5\%$ giá trị ban đầu. Với $\mu=0{,}4$, chỉ cần sáu lần. Tuy vậy, $P_\infty$ tương ứng là $0{,}000588$ và $0{,}005$. Hãy lặp thí nghiệm với các hạt giống ngẫu nhiên độc lập. Bình phương sai số của từng lần chạy rồi mới lấy trung bình.
+
+Tiếp theo, đổi $h$ từ $0{,}7$ xuống $0{,}3$ ở giữa chuỗi, giữ nguyên trọng số lúc chuyển tiếp. So sánh thời gian bám lại kênh mới và sai số trong một phần tư cuối chuỗi. Nếu dùng học máy để chọn $\mu$ từ các sai số gần nhất, hãy kiểm thử với thời điểm chuyển chưa gặp và với các xung nhiễu đơn lẻ. Một pilot hỏng cũng có thể gây sai số lớn. Tăng bước học ngay lúc đó dễ làm sai lệch trọng số kéo dài.
+
+\paragraph{Bài tập bổ sung.}
+Sau mười lần cập nhật, độ lớn sai số trung bình phải còn tối đa một phần mười ban đầu. Với $0<\mu<1$, chọn bước cố định nào để $P_\infty$ nhỏ nhất mà vẫn ổn định?
+
+\paragraph{Lời giải.}
+Điều kiện $(1-\mu)^{10}\leq0{,}1$ cho $\mu\geq1-10^{-1/10}\simeq0{,}2057$. Đạo hàm của $P_\infty$ bằng $2\sigma_v^2/(2-3\mu)^2>0$. Chọn giá trị biên dưới, ta được $P_\infty\simeq0{,}00149$. Điều kiện đặt ra cho kỳ vọng trên nhiều lần chạy. Một máy thu cụ thể có thể cần lâu hơn để ổn định.

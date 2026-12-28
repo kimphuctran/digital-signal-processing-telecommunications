@@ -1,0 +1,42 @@
+\section{Choosing the number of spatial streams}
+
+A mobile inspection camera passes a steel partition. Its received power changes very little, yet a two-stream transmission begins to fail. The receiver logs one strong spatial direction and one weak direction. To interpret this observation, compare two channels at the same total transmit power, bandwidth and noise level.
+
+\subsection{Two channels with equal total gain}
+
+Use the two real matrices in the laboratory as special cases of a complex channel. The identity matrix is an ideal pair of orthogonal paths. The second matrix models two receive antennas observing the same mixture.
+\[
+ H_a=\begin{pmatrix}1&0\\0&1\end{pmatrix},
+ \qquad
+ H_b=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&1\end{pmatrix}.
+\]
+Both satisfy $\mathrm{tr}(HH^*)=2$. Their squared singular values are $(1,1)$ and $(2,0)$. Under equal power on the transmit antennas and unit noise variance on each receive branch, the corresponding achievable rates in bits per second per hertz are \cite{tse}
+\[
+ R_a=2\log_2(1+\rho/2),\qquad R_b=\log_2(1+\rho).
+\]
+At $\rho=10$ in linear units, these give $5.17$ and $3.46$. At low SNR, the first-order approximation $\log_2(1+x)\simeq x/\ln 2$ gives the same slope for both. At high SNR, doubling the power adds approximately two bits per second per hertz to $R_a$ and one to $R_b$. The slopes reveal how many independent directions carry data.
+
+\subsection{Where transmitter knowledge matters}
+
+For $H_b$, the input direction $(1,-1)^T/\sqrt2$ produces zero output. If the transmitter knows the channel, it can send a single stream along $(1,1)^T/\sqrt2$. Multiplying by $H_b$ gives an output vector of squared norm two for unit input energy. Concentrating the available power in this direction gives
+\[
+ R_{\mathrm{beam}}=\log_2(1+2\rho).
+\]
+At $\rho=10$ the result is $4.39$ bits per second per hertz. This exceeds the equal-power result for $H_b$ while still using a single spatial degree of freedom. Compare schemes at fixed total power. Assigning the original full power to each stream would double the transmitter budget.
+
+\subsection{A link adaptation experiment}
+
+For each camera position, retain the channel estimate, its age, the two singular values, the selected stream count and the number of image bits decoded before the deadline. Build a simple baseline that switches to one stream when the weaker direction falls below a threshold chosen on training runs. Compare it with a learned selector on different routes. Supply both methods with measurements available when scheduling the frame. A forklift may cross the path between the latest sounding signal and the data transmission.
+
+Measure delivered bits per elapsed second, including retransmissions. Also count consecutive missing frames. A policy can increase mean throughput while leaving a long gap exactly where the camera must read a part number. In simulation, replay both policies on identical channel sequences. A field log from one policy alone reveals only the outcome of the action it actually took.
+
+\paragraph{Additional exercise.}
+The desired signal is $-65$~dBm. A cochannel interferer contributes $-75$~dBm and thermal noise contributes $-95$~dBm in the same bandwidth. Estimate the SINR of a single receive branch before spatial filtering. Would this number suffice to choose a stream count?
+
+\paragraph{Solution.}
+Relative to the desired signal, the interference and noise powers are $10^{-1}$ and $10^{-3}$. For uncorrelated contributions,
+\[
+ \mathrm{SINR}=\frac{1}{0.1+0.001}=9.901,
+ \qquad 10\log_{10}(9.901)\simeq9.96\ \mathrm{dB}.
+\]
+The spatial covariance of the interference matters. A receiver may suppress an interferer arriving along a direction distinct from the wanted signal. The scalar measurement contains no information about that alignment.

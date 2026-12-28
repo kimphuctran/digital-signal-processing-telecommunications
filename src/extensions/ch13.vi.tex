@@ -1,0 +1,75 @@
+\section{Phân biệt sai lệch thời điểm lấy mẫu và lệch sóng mang}
+
+Máy thu có thể lấy mẫu sai thời điểm hoặc lấy mẫu đúng lúc nhưng pha
+tham chiếu lại quay. Chỉ nhìn đồ thị chòm sao đôi khi khó phân biệt
+hai hiện tượng. Hãy giữ thứ tự thời gian của các mẫu và chèn các ký
+hiệu hoa tiêu đã biết để tách ảnh hưởng của dữ liệu phát.
+
+\subsection{Đo ảnh hưởng của các xung lân cận}
+
+Gọi \(a_k\) là ký hiệu phát và \(g(t)\) là xung tổng hợp. Nếu thời
+điểm lấy mẫu lệch \(\tau\), sóng mang đã được khôi phục chính xác và
+kênh không gây thêm méo, mẫu thu là
+\[
+y_k=a_k g(\tau)+\sum_{m\ne0}a_{k-m}g(mT+\tau)+w_k .
+\]
+Chọn xung lý tưởng \(g(t)=\operatorname{sinc}(t/T)\), trong đó
+\(\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)\) và giá trị tại không
+bằng một. Khi lấy mẫu muộn \(0{,}1T\), ta có
+\[
+g(0{,}1T)=0{,}9836,\quad g(1{,}1T)=-0{,}0894,\quad
+g(-0{,}9T)=0{,}1093 .
+\]
+Biên độ ký hiệu cần thu giảm chưa tới hai phần trăm. Tuy nhiên, đóng
+góp của hai ký hiệu kề có thể cùng dấu và đạt gần một phần năm biên
+độ ký hiệu. Ở đây ta chỉ xét hai ký hiệu kề để làm rõ cơ chế. Xung
+sinc còn kéo dài vô hạn về hai phía. Khi dùng bộ lọc tạo dạng xung
+thực tế, phải bù trễ của bộ lọc trước khi đối chiếu mẫu thu với các
+ký hiệu hoa tiêu.
+
+\subsection{Ước lượng độ trôi pha bằng chuỗi hoa tiêu lặp}
+
+Giả sử đã đồng bộ thời gian và hệ số kênh phẳng \(h\) giữ nguyên trong
+hai chuỗi hoa tiêu giống nhau, cách nhau \(D\) chu kỳ ký hiệu. Khi
+không có nhiễu, \(y_k=h a_k e^{j(\phi+k\omega)}\), với
+\(\omega=2\pi\Delta f T\). Nhân mẫu sau với liên hợp phức của mẫu
+trước rồi cộng trên tập chỉ số hoa tiêu \(\mathcal P\)
+\[
+R_D=\sum_{k\in\mathcal P}y_{k+D}y_k^*,\qquad
+\widehat\omega=\frac{\arg R_D}{D}.
+\]
+Pha chưa biết của kênh bị triệt tiêu. Giá trị chính của góc pha chỉ
+cho phép xác định duy nhất độ trôi trong một khoảng rộng \(2\pi/D\).
+Trong bài thực hành, độ trôi \(0{,}06\) radian mỗi ký hiệu với \(D=16\)
+cho độ lệch pha \(0{,}96\) radian. Ở tốc độ một triệu ký hiệu mỗi
+giây, độ lệch tần số tương ứng là \(9{,}55\) kHz. Nhân từng mẫu với
+\(e^{-jk\widehat\omega}\) để bù trôi, rồi dùng hoa tiêu ước lượng pha
+cố định còn lại. Tăng khoảng cách giúp nhận ra độ lệch nhỏ nhưng thu
+hẹp miền ước lượng không nhập nhằng.
+
+\section{Kiểm tra bộ cân bằng sau khi đồng bộ}
+
+Xét \(y=h x+w\), với \(x\) và \(w\) không tương quan, có kỳ vọng bằng
+không và công suất trên mỗi mẫu phức lần lượt là \(E_s\) và \(N_0\).
+Sai số bình phương trung bình của ước lượng tuyến tính \(Wy\) là
+\[
+J(W)=E_s|Wh-1|^2+N_0|W|^2.
+\]
+Với \(E_s=1,\ h=0{,}1,\ N_0=0{,}01\), phép đảo kênh cho \(J(10)=1\).
+Bộ cân bằng MMSE cho \(J(5)=0{,}25+0{,}25=0{,}5\). Chấp nhận một
+phần sai số biên độ giúp hạn chế ảnh hưởng của nhiễu \cite{tse}.
+
+Khi đánh giá bộ cân bằng dùng học máy, hãy cấp cho hai bộ cùng chuỗi
+hoa tiêu và ước lượng thời gian. Đo lỗi trên dữ liệu mới. Mô hình có
+thể nhớ chuỗi hoa tiêu mà vẫn giải sai dữ liệu. Báo cáo cả độ trôi pha
+còn lại và tỷ lệ lỗi ký hiệu.
+
+\paragraph{Bài tập.}
+Lặp lại phép tính khi không có nhiễu với \(D=64\) và \(\omega=0{,}06\).
+Vì sao tăng khoảng cách có thể làm kết quả xấu đi?
+
+\paragraph{Lời giải.}
+Pha tích lũy bằng \(3{,}84\) radian. Giá trị chính là \(3{,}84-2\pi\),
+suy ra \(\widehat\omega=-0{,}0382\) radian mỗi ký hiệu. Trước tiên
+hãy ước lượng sơ bộ với khoảng cách ngắn, sau đó chọn bội của \(2\pi\)
+thích hợp cho khoảng cách dài.

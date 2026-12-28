@@ -1,0 +1,36 @@
+\chapter{Từ cơ chế tự chú ý đến tầng trộn Fourier}
+\label{ch:mix}
+Trong Chương 6, FFT giúp trả lời một câu hỏi vật lý về dạng sóng đã đo. Ở đây, chính thuật toán ấy hoạt động bên trong mạng. Nếu đổi thứ tự các tọa độ của một biểu diễn học được, kết quả biến đổi Fourier theo các tọa độ này có thể thay đổi rất mạnh. Vậy chỉ số tần số bên trong Transformer có ý nghĩa gì?
+
+\section{Ba phép toán dễ nhầm lẫn}
+Gọi $X\in\mathbb R^{T\times d}$ là ma trận gồm $T$ phần tử của chuỗi (token), mỗi hàng có $d$ đặc trưng. Mỗi token có thể biểu diễn một nhóm mẫu cảm biến liên tiếp. Mã hóa vị trí hình sin cộng vào từng hàng một vectơ cố định để phân biệt các vị trí. Phép cộng này giữ nguyên số hàng và chưa kết hợp các giá trị đo ở các thời điểm khác nhau.
+Một đầu tự chú ý tạo $Q=XW_Q$, $K=XW_K$, $V=XW_V$. Trọng số trộn phụ thuộc đầu vào \cite{attention}. Dùng mặt nạ điểm số $M$, ta có
+\begin{equation}
+ A(X)=\operatorname{softmax}_{\rm row}\left(QK^\top/\sqrt{d_k}+M\right),\qquad U=A(X)V.
+\end{equation}
+Với một hàng có điểm $(0,\log 3,-\infty)$ và các giá trị vô hướng $(2,6,9)$, lấy hàm mũ thu được $(1,3,0)$. Chia cho 4 rồi tính tổng có trọng số cho kết quả $5$. Mỗi hàng phải còn ít nhất một khóa nhìn thấy được. Mặt nạ loại một khóa khỏi phép tổng hợp, nhưng đường nối tắt vẫn có thể đưa token gốc sang tầng sau.
+Tầng trộn Fourier dùng ma trận cố định gồm các hàm mũ phức. Sau phép lấy phần thực, hệ số có thể âm hoặc dương và tổng từng hàng không nhất thiết bằng một. Công trình FNet khảo sát phép toán này trong bộ mã hóa văn bản \cite{fnet}. Kiến trúc công nghiệp ở Chương~\ref{ch:atraf} giữ một tầng tự chú ý rồi đặt tiếp một tầng Fourier \cite{atraf}.
+
+\section{Tính chính xác trên hai trục}
+Trong suy dẫn và mã thực hành chương này, dùng quy ước đơn nhất $(F_N)_{kn}=N^{-1/2}\exp(-2\pi jkn/N)$. Phép biến đổi thuận ở Chương 6 dùng hệ số khác. Đặt
+\begin{align}
+ \mathcal M(X)&=\Re(F_T X F_d^\top),\\
+ [\mathcal M(X)]_{kr}&=\frac{1}{\sqrt{Td}}\sum_{t=0}^{T-1}\sum_{q=0}^{d-1}
+ X_{tq}\cos\!\left[2\pi\left(\frac{kt}{T}+\frac{rq}{d}\right)\right].
+\end{align}
+Trước tiên mỗi cột đi qua DFT dài $T$. Tiếp theo mỗi hàng kết quả đi qua DFT dài $d$. Cả hai đều là biến đổi thuận nên ma trận bên phải dùng chuyển vị thường, không lấy liên hợp. Chiều lô đánh số các ví dụ khác nhau. Biến đổi cả chiều này sẽ trộn các máy khác nhau và làm cho dự đoán của một máy phụ thuộc các bản ghi khác trong lô.
+\paragraph{Phép thử bốn hàng, bốn cột.} Với chỉ số bắt đầu từ 0, đặt riêng $X_{11}=1$, các phần tử khác bằng 0. Tại $(k,r)=(1,1)$, hai thừa số pha đều bằng $-j$. Tích của chúng bằng $-1$, sau chuẩn hóa bằng $-1/4$. Nếu bỏ phần ảo ngay sau phép biến đổi thứ nhất, kết quả sẽ bằng 0. Hạng bị mất là $-\sin a\sin b$ trong công thức cosin của tổng.
+\plotd{mixer}{Chỉ một phần tử đầu vào khác không. Lấy phần thực trước biến đổi thứ hai làm mất bốn hệ số khác không.}
+
+\section{Những mẫu nào biến mất?}
+Đặt $JX$ là phép đảo đồng thời hai chỉ số theo môđun tương ứng, $(JX)_{tq}=X_{(-t\bmod T),(-q\bmod d)}$. Viết $\mathcal F X=F_T X F_d^\top$. Tính trực giao của các căn đơn vị cho $\mathcal F^2=J$. Với đầu vào thực, $\overline{\mathcal F X}=\mathcal F^{-1}X$. Suy ra đẳng thức trên không gian vectơ thực
+\begin{equation}
+ \mathcal M^2=\tfrac14(\mathcal F^2+2I+\mathcal F^{-2})
+              =\tfrac12(I+J).
+\end{equation}
+Ma trận của $\mathcal M$ đối xứng trong tích vô hướng thực. Do đó $\|\mathcal M X\|_F^2=\langle X,\mathcal M^2 X\rangle=\|(X+JX)/2\|_F^2$. Năng lượng mất đi bằng năng lượng của thành phần lẻ đối với phép đảo đồng thời. Hai xung trái dấu ở $(1,1)$ và $(3,3)$ trong mảng $4\times4$ bị triệt tiêu. Đường nối tắt $X+\mathcal M X$ truyền nguyên cặp xung này. Riêng tính chất đó chưa bảo đảm cả khối khả nghịch, nhất là sau chuẩn hóa.
+
+\section{Chi phí, tính nhân quả và diễn giải}
+Khi $T=512,d=64$, một ma trận điểm chú ý lưu đầy đủ chiếm $512^2\times4=1{,}048{,}576$ byte ở dạng float32. Mảng Fourier complex64 chiếm $512\times64\times8=262{,}144$ byte. Các con số chưa tính vùng nhớ làm việc và kích thước lô. Thuật toán chú ý hợp nhất có thể tránh lưu toàn ma trận điểm. Cần đo bộ nhớ cực đại và độ trễ trên thiết bị đích.
+Hai FFT cần $O(Td(\log T+\log d))$ phép tính. Phần trộn của tự chú ý đầy đủ cần $O(T^2d)$ khi tổng chiều rộng các đầu là $d$. Các phép chiếu và mạng truyền thẳng làm tăng chi phí. Mô hình lai còn một tầng chú ý đầy đủ vẫn có hạng bậc hai. FFT toàn cửa sổ cũng dùng cả cuối cửa sổ. Muốn ra quyết định tại $t$, toàn bộ đầu vào phải đến từ các mẫu đã có tại $t$.
+\paragraph{Bài tập có lời giải.} Chạy \texttt{check\_mixer()}. Với $T=d=4$, hạng của tầng trộn thực bằng bao nhiêu? Có bốn tọa độ bất động qua $J$, mười hai tọa độ còn lại tạo sáu cặp. Không gian con chẵn có số chiều $4+6=10$. Đẳng thức năng lượng cho hạng 10. Hãy hoán đổi hai đặc trưng ẩn rồi biến đổi lại. Vì các tọa độ ẩn không có khoảng cách vật lý xác định, không thể ghi đơn vị hertz cho đỉnh trên trục ẩn.

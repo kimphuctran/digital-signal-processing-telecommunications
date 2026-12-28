@@ -5,6 +5,14 @@
 
 [English textbook](textbook/Digital_Signal_Processing_and_Telecommunications.pdf) · [Vietnamese textbook](textbook/Xu_ly_tin_hieu_so_va_vien_thong.pdf) · [Interactive laboratory](https://kimphuctran.github.io/digital-signal-processing-telecommunications/) · [Academic website](https://sites.google.com/view/kim-phuc-tran)
 
+## Chapters 19–24 · Fourier mixing and HCLM
+
+Which signals disappear when a Transformer keeps only the real part of a two-dimensional Fourier transform? Move a pulse, inspect the coefficients, then test how far a learning step can go before it exceeds the risk limit.
+
+[Open the interactive lab](https://kimphuctran.github.io/digital-signal-processing-telecommunications/research.html?lang=en) · [Run in Colab](https://colab.research.google.com/github/kimphuctran/digital-signal-processing-telecommunications/blob/master/notebooks/Fourier_HCLM.ipynb) · [ATRAF / FATRAF (2022)](https://doi.org/10.1016/j.compind.2022.103692) · [HCLM v4 (2026)](https://arxiv.org/abs/2605.22940v4)
+
+The simplified experiment uses synthetic data. It illustrates the architecture and does not reproduce the performance reported in the paper.
+
 ## Teaching and publication
 
 I taught this course from 2009 to 2012 and developed and completed the textbook between 2013 and 2018. In 2026, I revised the text, updated the references and published the digital edition.
@@ -23,15 +31,24 @@ From 2009 to 2018, I taught the following courses at Phan Chau Trinh University 
 - Discrete-time signals, sampling, PCM, convolution, Z transform, DFT/FFT, filters and stochastic processes.
 - Shannon entropy, source and channel coding, mutual information, capacity and modulation.
 - Synchronization, equalization, OFDM, MIMO and adaptive channel estimation.
-- 5G-Advanced, IMT-2030, edge intelligence and HCLM.
+- 5G-Advanced, IMT-2030 and edge intelligence.
+- STFT and Haar wavelets, two-dimensional Fourier mixing, industrial anomaly detection and federated estimation.
+- Shannon information, an observable log-determinant proxy, constrained learning steps and paired risk audits.
+- A capstone comparing raw samples, features and alarms over the same coded QPSK–OFDM sensor link.
 
 ## Experiments
 ```bash
 python -m pip install -r requirements.txt
 python labs/run_all.py
+python labs/research.py
+python labs/link_project.py
 ```
-16 reproducible figures and numeric checks (seed 2026), 18 solved chapter exercises and an integrated project. All data are synthetic. [Colab notebook](https://colab.research.google.com/github/kimphuctran/digital-signal-processing-telecommunications/blob/master/notebooks/DSP_Telecommunications_Lab.ipynb).
-Rebuild the PDF sources using XeLaTeX: `python src/build.py` from the repository root, after running the experiments.
+
+The 24 chapters include worked examples and exercises. The first two scripts generate 20 figures and save numerical checks in [results.json](results.json) and [research_results.json](research_results.json). The third prints airtime, error counts and newly missed events. All data are synthetic. [Foundations notebook](https://colab.research.google.com/github/kimphuctran/digital-signal-processing-telecommunications/blob/master/notebooks/DSP_Telecommunications_Lab.ipynb).
+
+## Build the two books
+
+This independent teaching edition uses the Springer Nature monograph LaTeX class. Obtain the unmodified `SNmono.cls` from the [official template](https://www.overleaf.com/latex/templates/template-for-springer-nature-monographs/jkmjvjrkqrpb) and place it in `src/` or your TeX search path. The class is not redistributed here. Install XeLaTeX with the packages listed in `src/monograph.tex` and the Liberation Serif, Sans and Mono fonts. From the repository root run `python src/build.py` with Python 3.11 or later. Each book takes three passes. Use `python src/build.py --source-only` to regenerate the two main TeX files without compiling. Edit the chapter tables and files in `src/extensions/` before rebuilding.
 
 ## Research continuity
 Sampling, estimation and source coding provide the conceptual basis for communication-efficient industrial AI. Modern chapters connect task-relative compression to [TEX-KNOW](https://github.com/kimphuctran/TEX-KNOW), decision protection under uncertainty to [MIPST-KNOW](https://github.com/kimphuctran/MIPST-KNOW), and paired validation, calibration and governed updates to [HCLM](https://github.com/kimphuctran/HCLM-CAN-WE-TRUST-THE-NEXT-AI-UPDATE). See also [Automatic Control Theory](https://github.com/kimphuctran/automatic-control-theory), [Machine Learning at UBS](https://github.com/kimphuctran/machine-learning-ubs) and [Industrial Automatic Control Devices](https://github.com/kimphuctran/industrial-automatic-control-devices).

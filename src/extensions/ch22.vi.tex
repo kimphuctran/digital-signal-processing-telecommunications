@@ -1,0 +1,46 @@
+\chapter{Thông tin trong biểu diễn học được}
+\label{ch:proxy}
+Một cảm biến có thể truyền ít bit hơn mà vẫn giữ thông tin về sự cố không? Bộ mã hóa thần kinh có thể làm giảm một đại lượng đo từ hiệp phương sai mà giữ nguyên mọi dự đoán không? Cả hai câu hỏi đều liên quan đến nén nhưng cần hai thí nghiệm khác nhau.
+
+\section{Ba cách đo thông tin}
+Gọi $X$ là cửa sổ đo, $Y$ là lớp sự cố, $Z$ là đầu ra của bộ mã hóa và $B$ là thông điệp số tạo từ $Z$. Với chuỗi Markov $Y-X-Z-B$, bất đẳng thức xử lý dữ liệu cho
+\[
+ I(Y;B)\leq I(Y;Z)\leq I(Y;X).
+\]
+Với thông điệp rời rạc, $H(B)$ chi phối tốc độ mã hóa không mất mát lý tưởng trong điều kiện của Chương 9. Thông tin tương hỗ $I(Y;B)$ phụ thuộc phân bố đồng thời với mục tiêu. Lấy bit sự cố $Y$ cân bằng và bit ngẫu nhiên đều $N$ độc lập với $Y$. Hai thông điệp $B_1=Y$ và $B_2=N$ cùng có entropy một bit. Thông điệp đầu chứa một bit về $Y$, thông điệp sau chứa không bit nào về $Y$. Nếu máy thu có thông tin phụ, phải đưa thông tin ấy vào tập quan sát.
+Đại lượng thứ ba mô tả độ phân tán của biểu diễn thực trên một tập mẫu thăm dò xác định. Theo phiên bản 4 của bản thảo HCLM \cite{hclm}, xếp $m\ge2$ hàng mã hóa vào $Z\in\mathbb R^{m\times p}$ và chọn phương sai nhiễu tham chiếu $\nu>0$. Đặt
+\begin{align}
+ P&=I_m-\mathbf1\mathbf1^\top/m,\quad Z_c=PZ,\quad C=Z_c^\top Z_c/(m-1),\\
+ H_\nu(Z)&=\frac{1}{2p}\ln\det(I_p+C/\nu)
+          =\frac{1}{2p}\sum_{j=1}^p\ln(1+\lambda_j/\nu).
+\end{align}
+Các $\lambda_j$ là trị riêng của $C$. Đơn vị là nat trên mỗi tọa độ. Chia cho $\ln 2$ để đổi sang bit trên mỗi tọa độ. Nếu đổi đơn vị cảm biến khiến $Z$ nhân với $s$, ma trận $C$ sẽ nhân với $s^2$. Nhân $\nu$ với cùng hệ số khôi phục giá trị ban đầu. Vì vậy, khi so sánh các mô hình cần công bố thang đo, cách chọn tập thăm dò và số chiều.
+
+\section{Kênh Gaussian giải thích được điều gì?}
+Xét riêng vectơ ngẫu nhiên $U$ có hiệp phương sai $C$ và nhiễu độc lập $\varepsilon\sim\mathcal N(0,\nu I)$. Entropy vi phân của $U+\varepsilon$ không vượt entropy của vectơ Gaussian cùng hiệp phương sai. Trừ entropy của nhiễu và dùng đẳng thức định thức ở Chương 15, ta có
+\[
+ I(U;U+\varepsilon)\leq\tfrac12\ln\det(I+C/\nu)=pH_\nu(Z).
+\]
+Dấu bằng đạt được với $U$ Gaussian. Trong thí nghiệm, $C$ là hiệp phương sai mẫu với mẫu số $m-1$. Ta chưa biết hiệp phương sai tổng thể. Ngay cả khi chọn đều một hàng của $Z$, hiệp phương sai của hàng được chọn cũng bằng $(m-1)C/m$. Vì vậy, đẳng thức cho đầu vào Gaussian không cho phép đồng nhất log định thức tính từ mẫu với thông tin tương hỗ về nhãn huấn luyện hay số gói tin vô tuyến.
+
+\section{Một phép nén giữ nguyên mọi giá trị đầu ra}
+\[
+ u=(-1,0,1)^\top,\qquad v=(1,-2,1)^\top/\sqrt3,\qquad Z=[u,\ 2v].
+\]
+Hai cột có trung bình bằng 0, $u^\top v=0$ và $u^\top u=v^\top v=2$. Với ba mẫu thăm dò, $C=\operatorname{diag}(1,4)$. Chọn $p=2,\nu=1$. Tầng đọc ra cố định chỉ lấy tọa độ đầu nên $[u,0]$ cho cùng dự đoán ở mọi hàng. Đại lượng thay thế giảm từ $\ln(10)/4=0{,}575646$ còn $\ln(2)/4=0{,}173287$. Phần thay đổi nằm ngoài tọa độ mà tầng đọc ra sử dụng.
+Có thể chứng minh trực tiếp cận dưới trong ví dụ này. Thay cột thứ hai bằng vectơ $z$ bất kỳ đã trừ trung bình. Gọi phương sai mẫu của nó là $s$ và hiệp phương sai với $u$ là $r$. Ta có $r^2\le s$ và
+\[
+ \det(I+C)=2(1+s)-r^2\ \geq\ 2+s\ \geq\ 2 .
+\]
+Cột thứ hai bằng 0 sau khi trừ trung bình đạt cận dưới. Nếu một quyết định khác cần $v$, việc xóa cột có thể gây tổn thất. Tính bất biến vừa chứng minh chỉ áp dụng cho tầng đọc ra đã chọn trên tập thăm dò. Nếu vẫn gửi tọa độ thứ hai bằng mã có độ dài cố định cho giá trị 0 thì lượng dữ liệu truyền không giảm.
+
+\section{Suy dẫn gradient}
+Đặt $A=C+\nu I$. Dùng $d\ln\det A=\operatorname{tr}(A^{-1}dA)$ và $P^\top P=P$, suy ra
+\begin{align}
+ dC&=(dZ^\top Z_c+Z_c^\top dZ)/(m-1),\\
+ dH_\nu&=\tfrac{1}{2p}\operatorname{tr}(A^{-1}dC),\qquad
+ \nabla_Z H_\nu=\frac{Z_cA^{-1}}{p(m-1)},\\
+ \|\nabla_Z H_\nu\|_F^2&=\frac{1}{p^2(m-1)}\sum_j\frac{\lambda_j}{(\lambda_j+\nu)^2}.
+\end{align}
+Hai hạng trong vết bằng nhau do phép chuyển vị. Tính gradient bằng cách giải hệ tuyến tính và tính log định thức bằng phép phân rã ma trận. Đạo hàm của $\lambda/(\lambda+\nu)^2$ bằng $(\nu-\lambda)/(\lambda+\nu)^3$. Vì vậy gradient nhỏ có thể xuất hiện ở cả hai đầu phổ. Với tham số mạng $\theta$, phép nhân tiếp với chuyển vị Jacobian của biểu diễn còn có thể triệt gradient này.
+\paragraph{Bài tập và lời giải.} Quay các cột bằng ma trận trực giao $Q$. Chứng minh $H_\nu(ZQ)=H_\nu(Z)$. Hiệp phương sai trở thành $Q^\top C Q$ nên các trị riêng giữ nguyên. Kết quả của tầng đọc ra cố định vẫn có thể thay đổi. Hãy đối chiếu với phép trộn Fourier lấy phần thực không khả nghịch ở Chương 20. Hàm \texttt{control()} còn kiểm tra đạo hàm theo hướng bằng sai phân trung tâm.

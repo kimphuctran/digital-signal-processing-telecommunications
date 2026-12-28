@@ -1,0 +1,79 @@
+\section{Separate a timing error from a carrier error}
+
+A receiver may sample the right pulse at the wrong instant, or sample
+at the right instant with a rotating phase reference. A scatter plot
+alone can obscure the difference. Keep the samples in time order and
+insert known pilot symbols so that the transmitted values can be
+removed from the observation.
+
+\subsection{Measure interference from neighboring pulses}
+
+Let \(a_k\) be the transmitted symbols and \(g(t)\) the combined pulse.
+With a timing error \(\tau\), perfect carrier recovery and no additional
+channel distortion, the sample becomes
+\[
+y_k=a_k g(\tau)+\sum_{m\ne0}a_{k-m}g(mT+\tau)+w_k .
+\]
+Choose the ideal pulse \(g(t)=\operatorname{sinc}(t/T)\), where
+\(\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)\) and its value at zero
+is one. A positive timing error of \(0.1T\) gives
+\[
+g(0.1T)=0.9836,\quad g(1.1T)=-0.0894,\quad
+g(-0.9T)=0.1093.
+\]
+The desired symbol loses less than two percent of its amplitude.
+Yet the two adjacent contributions can reinforce each other and
+approach one fifth of a symbol amplitude. This calculation retains
+only two neighbors to expose the mechanism. A sinc pulse has infinitely
+many tails. Practical pulse filters also introduce an implementation
+delay that must be removed before comparing samples with the pilots.
+
+\subsection{Estimate phase drift from repeated pilots}
+
+Assume the timing is correct and a flat channel gain \(h\) stays
+constant over two identical pilot sequences spaced \(D\) symbols
+apart. In the absence of noise,
+\(y_k=h a_k e^{j(\phi+k\omega)}\) with
+\(\omega=2\pi\Delta f T\). Multiply a later sample by the conjugate of
+its earlier counterpart and sum over pilot indices \(\mathcal P\).
+\[
+R_D=\sum_{k\in\mathcal P}y_{k+D}y_k^*,\qquad
+\widehat\omega=\frac{\arg R_D}{D}.
+\]
+The unknown channel phase cancels. The principal argument identifies
+the true slope only within a range of width \(2\pi/D\). For the
+laboratory slope \(0.06\) radian per symbol and \(D=16\), the phase
+difference is \(0.96\) radian. At one million symbols per second this
+slope corresponds to \(9.55\) kHz. Derotate each sample by
+\(e^{-jk\widehat\omega}\), then estimate the remaining constant phase
+from known symbols. A longer spacing increases sensitivity to small
+offsets but narrows the unambiguous range.
+
+\section{Check the equalizer after synchronization}
+
+For \(y=h x+w\), let \(x\) and \(w\) be uncorrelated, zero-mean
+variables with powers \(E_s\) and \(N_0\) per complex sample. For a
+linear estimate \(Wy\), the mean square error is
+\[
+J(W)=E_s|Wh-1|^2+N_0|W|^2.
+\]
+With \(E_s=1,\ h=0.1,\ N_0=0.01\), exact inversion gives
+\(J(10)=1\). The minimum mean square error solution gives
+\(J(5)=0.25+0.25=0.5\). It accepts some amplitude error to limit the
+noise contribution \cite{tse}.
+
+When comparing a learned equalizer with this reference, use identical
+pilots and timing estimates. Score the error on unseen payload symbols.
+A model trained and scored on the same pilots can memorize their
+sequence and still fail to recover the payload. Report the residual
+phase slope alongside the symbol error rate.
+
+\paragraph{Exercise.}
+Repeat the noiseless pilot calculation with \(D=64\) and
+\(\omega=0.06\). Why can a longer observation give a worse estimate?
+
+\paragraph{Solution.}
+The accumulated phase is \(3.84\) radians. Its principal value is
+\(3.84-2\pi\), giving \(\widehat\omega=-0.0382\) radian per symbol.
+Use a shorter spacing for a coarse estimate, then use it to choose
+the correct multiple of \(2\pi\) for the long spacing.

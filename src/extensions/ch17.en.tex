@@ -1,0 +1,36 @@
+\section{From the resource grid to an inspection deadline}
+
+A camera sends a compact description of a moving part to an edge computer. The decision must arrive before the part reaches a diverter. The engineer needs three quantities from the radio design. How much data fits in a scheduled interval? How long can the camera wait for access? How often does the complete decision arrive late?
+
+\subsection{Accounting for time and frequency}
+
+For $\mu=1$ with a normal cyclic prefix, an NR subframe of one millisecond contains two slots of 14 OFDM symbols each \cite{nr}. The 14 useful intervals occupy $14/(30\,000)$ seconds, about $466.67$ microseconds. The difference from the $500$ microsecond slot is about $33.33$ microseconds in total. Individual prefix durations need not be identical. Using only $14T_u$ to compute the time on air would omit the prefixes.
+
+One resource element occupies one subcarrier during one OFDM symbol. Consider an illustrative single-layer allocation of 20 resource blocks, each 12 subcarriers wide. After accounting for pilots, control and unused elements, assume the equivalent of ten full symbols remains for data. QPSK and an effective code rate of one half give the following estimate.
+\[
+ \begin{aligned}
+ N_{\mathrm{data}}&=20\times12\times10=2400,\\
+ b_{\mathrm{info}}&\simeq N_{\mathrm{data}}\times2\times\tfrac12=2400.
+ \end{aligned}
+\]
+This is approximately 300 bytes per allocated slot, before upper-layer headers. An allocation in every slot would give $4.8$ Mbit/s. If the device receives one slot in four, its long-run share falls to $1.2$ Mbit/s. These figures are engineering estimates. Actual transport block sizing also depends on the specified rate matching and size selection procedures.
+
+\subsection{Replaying a late decision}
+
+Suppose the part is $0.12$~m from the diverter and travels at $2$~m/s. Reserve $45$~ms for mechanical response and margin. The remaining deadline is
+\[
+ D=\frac{0.12}{2}\ \mathrm{s}-45\ \mathrm{ms}=15\ \mathrm{ms}.
+\]
+A measured trace in a classroom simulation assigns $5$~ms to image acquisition, $3$~ms to waiting, $0.5$~ms to transmission, $4$~ms to inference and $1$~ms to returning the command. The sum is $13.5$~ms. One extra $2$~ms retry cycle misses the deadline. A faster model may save the decision if it preserves the recognition accuracy required for that part.
+
+Timestamp each stage against a common clock and pair each prediction with a part identifier. Report the fraction of all parts receiving a correct decision on time. Count missing packets in the denominator. The sum of the separate stage percentiles generally differs from the percentile of the end-to-end delay, so compute the latter from complete traces.
+
+\subsection{Sharing a waveform with a sensor}
+
+The IMT-2030 framework motivates experiments in integrated sensing and communication \cite{itu}. In a simplified monostatic experiment, an echo from range $r$ returns after $2r/c$, where $c$ is propagation speed. A contiguous bandwidth $B$ gives a nominal delay resolution near $1/B$ and therefore range resolution near $c/(2B)$. Evaluate a learned echo detector on previously unseen layouts. Strong reflections from fixed metal surfaces may otherwise serve as accidental location labels.
+
+\paragraph{Additional exercise.}
+Compare nominal range resolution for $B=40$ and $100$~MHz. Can the bandwidth calculation alone establish that two targets one metre apart in range will be resolved?
+
+\paragraph{Solution.}
+With $c=3\times10^8$~m/s the resolutions are $3.75$ and $1.5$~m. Neither nominal value reaches one metre. Target strengths, spectral weighting, multipath and the estimator also affect separation. Test paired reflectors at known ranges and record false detections as well as successful separations.

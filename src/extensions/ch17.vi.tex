@@ -1,0 +1,36 @@
+\section{Từ lưới tài nguyên đến hạn ra quyết định}
+
+Camera gửi bản mô tả ngắn của một chi tiết đang chuyển động đến máy tính biên. Quyết định phải đến trước khi chi tiết chạm cơ cấu phân loại. Kỹ sư cần trả lời ba câu hỏi. Trong một lần cấp phát, máy phát gửi được bao nhiêu dữ liệu? Camera phải chờ bao lâu để được truyền? Có bao nhiêu quyết định đến muộn?
+
+\subsection{Phân bổ thời gian và tần số}
+
+Với $\mu=1$ và tiền tố lặp thông thường, một khung con NR dài một mili giây gồm hai khe, mỗi khe có 14 ký hiệu OFDM \cite{nr}. Tổng thời gian hữu ích bằng $14/(30\,000)$ giây, khoảng $466{,}67$ micro giây. So với độ dài khe $500$ micro giây, phần chênh lệch khoảng $33{,}33$ micro giây dành cho các tiền tố. Độ dài từng tiền tố có thể khác nhau. Nếu chỉ dùng $14T_u$, ta sẽ tính thiếu thời gian phát.
+
+Một phần tử tài nguyên chiếm một sóng mang con trong một ký hiệu OFDM. Xét ví dụ truyền một lớp, được cấp 20 khối tài nguyên, mỗi khối rộng 12 sóng mang con. Sau khi trừ pilot, tín hiệu điều khiển và các phần tử không dùng, giả sử phần dữ liệu tương đương mười ký hiệu đầy đủ. Với QPSK và tỷ lệ mã hiệu dụng bằng một nửa, ta ước tính
+\[
+ \begin{aligned}
+ N_{\mathrm{data}}&=20\times12\times10=2400,\\
+ b_{\mathrm{info}}&\simeq N_{\mathrm{data}}\times2\times\tfrac12=2400.
+ \end{aligned}
+\]
+Mỗi khe được cấp mang khoảng 300 byte trước khi trừ phần đầu gói ở các lớp trên. Nếu được cấp mọi khe, tốc độ là $4{,}8$ Mbit/s. Nếu chỉ được cấp một trong bốn khe, tốc độ trung bình còn $1{,}2$ Mbit/s. Kích thước khối truyền thực tế còn phụ thuộc quy trình phối hợp tốc độ mã và chọn kích thước khối theo chuẩn.
+
+\subsection{Phân tích một quyết định đến muộn}
+
+Chi tiết cách cơ cấu phân loại $0{,}12$~m và di chuyển với vận tốc $2$~m/s. Dành $45$~ms cho đáp ứng cơ khí và dự phòng, thời gian còn lại là
+\[
+ D=\frac{0{,}12}{2}\ \mathrm{s}-45\ \mathrm{ms}=15\ \mathrm{ms}.
+\]
+Trong ví dụ mô phỏng, thu ảnh mất $5$~ms, chờ cấp phát $3$~ms, truyền $0{,}5$~ms, suy luận $4$~ms và gửi lệnh về $1$~ms. Tổng cộng $13{,}5$~ms. Thêm một lần truyền lại mất $2$~ms sẽ làm lỡ hạn. Mô hình nhanh hơn có thể giúp xử lý kịp nếu vẫn nhận dạng đúng chi tiết.
+
+Ghi thời điểm từng công đoạn theo cùng một đồng hồ và gắn dự đoán với mã chi tiết. Tính tỷ lệ quyết định đúng và kịp hạn trên toàn bộ chi tiết, kể cả khi mất gói. Hãy tính phân vị của tổng trễ từ từng lượt hoàn chỉnh. Cộng các phân vị trễ riêng lẻ thường cho kết quả khác.
+
+\subsection{Dùng chung dạng sóng để cảm nhận và truyền tin}
+
+Khung IMT-2030 gợi mở các thí nghiệm tích hợp cảm nhận và truyền thông \cite{itu}. Khi máy phát và máy thu đặt cùng vị trí, tín hiệu phản xạ từ mục tiêu cách $r$ trở về sau $2r/c$, với $c$ là vận tốc truyền sóng. Băng thông liên tục $B$ cho độ phân giải trễ danh định gần $1/B$, tương ứng độ phân giải cự ly $c/(2B)$. Kiểm thử bộ phát hiện dùng học máy ở các bố trí mới để tránh việc mô hình ghi nhớ vị trí qua phản xạ từ vách kim loại.
+
+\paragraph{Bài tập bổ sung.}
+So sánh độ phân giải cự ly ở $B=40$ và $100$~MHz. Chỉ biết băng thông đã đủ để khẳng định có thể phân biệt hai mục tiêu chênh nhau một mét về cự ly chưa?
+
+\paragraph{Lời giải.}
+Với $c=3\times10^8$~m/s, kết quả là $3{,}75$ và $1{,}5$~m. Cả hai đều chưa đạt một mét. Khả năng phân biệt còn phụ thuộc cường độ phản xạ, trọng số phổ, đa đường và bộ ước lượng. Hãy thử hai vật phản xạ ở cự ly đã biết và ghi cả số báo giả.

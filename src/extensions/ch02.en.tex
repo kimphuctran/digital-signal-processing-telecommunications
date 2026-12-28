@@ -1,0 +1,35 @@
+\section{Tracing an unexpected spectral line}
+
+A motor monitor reports a strong component at \(1.2\) kHz. Before labelling it as a mechanical fault, an engineer connects a second acquisition unit to the same analogue output. One unit samples at \(8\) kHz and the other at \(10\) kHz. The second reports \(3.2\) kHz. Can one physical vibration account for both measurements?
+
+\subsection{Working backwards from two sampling rates}
+
+For a complex exponential, first reduce its frequency to the signed interval \([-f_s/2,f_s/2)\). The integer in the following expression selects the closest multiple of the sampling rate, with a fixed convention at a tie:
+\[
+ f_{\rm signed}=f-f_s\left\lfloor \frac{f}{f_s}+\frac12\right\rfloor.
+\]
+A real cosine has a conjugate pair of lines. Its positive frequency display shows \(\lvert f_{\rm signed}\rvert\). The sign still matters when tracking phase. In particular,
+\[
+ \cos(-2\pi f_0 n/f_s+\phi)
+   =\cos(2\pi f_0 n/f_s-\phi).
+\]
+An alias reflected about zero therefore changes the sign of the initial phase in the positive frequency representation.
+
+Assume one steady sinusoid between 0 and \(12\) kHz. The first reading admits \(1.2,\ 6.8,\ 9.2\) kHz. The second admits \(3.2,\ 6.8\) kHz. Their intersection contains only \(6.8\) kHz. Both readings arise from negative signed frequencies, \(-1.2\) and \(-3.2\) kHz. This test needs a known upper bound and the same underlying source during both acquisitions. Two overlapping tones, a speed change or an inaccurate clock can invalidate the conclusion.
+
+\subsection{Specifying the analogue filter}
+
+Suppose the intended measurement band ends at \(2\) kHz and the first unit must suppress the \(6.8\) kHz interferer. Its amplitude at the filter input is \(0.2\) V. The largest tolerable folded component is \(0.1\) mV. With unity passband gain the required attenuation at that frequency is at least
+\[
+ 20\log_{10}\!\left(\frac{0.2}{0.0001}\right)
+   \simeq 66.02\ {\rm dB}.
+\]
+Test attenuation over each band that can fold into the measurement band. For instance, all frequencies from 6 to \(10\) kHz fold into 0 to \(2\) kHz at the first sampling rate.
+
+A classifier trained on readings from just one acquisition unit may learn the position of an alias. Repeat the test at a different sampling rate with physically matched filters, and compare features in hertz. Resampling the original digital record cannot reproduce the second analogue measurement.
+
+\paragraph{Exercise.}
+An additional device samples the same \(6.8\) kHz tone at \(16\) kHz. Predict the displayed frequency. A filter attenuates this tone by \(60\) dB. Does it satisfy the earlier amplitude requirement?
+
+\paragraph{Solution.}
+The tone lies below \(8\) kHz and appears at \(6.8\) kHz. The output amplitude is \(0.2(10^{-60/20})=0.0002\) V, twice the permitted value. An additional \(6.02\) dB of attenuation is needed, before allowing for component tolerances.

@@ -1,0 +1,80 @@
+\section{Cần bao nhiêu bit để mô tả một lần đổi trạng thái?}
+
+Tại mỗi thời điểm lấy mẫu, cảm biến báo động cơ đang chạy hay đang
+dừng. Giả sử một nửa số mẫu có giá trị một. Nhìn vào biểu đồ tần suất,
+ta tính được entropy bằng một bit trên mỗi mẫu. Tuy nhiên, động cơ ít
+đổi trạng thái và chuỗi kết quả tung đồng xu cân đối có thể có cùng
+phân bố biên. Nếu biết trạng thái trước, bên thu dễ dự đoán trạng thái
+động cơ hơn nhiều. Muốn tận dụng điều này, hai bên phải thống nhất cách
+dự đoán và cách khởi tạo lại khi mất gói.
+
+\subsection{Mã hóa các lần chuyển trạng thái}
+
+Cho \(X_1\) nhận hai giá trị với xác suất bằng nhau. Từ mẫu thứ hai,
+động cơ đổi trạng thái với xác suất \(p=0{,}1\), độc lập với những lần
+đổi trước. Đặt \(D_i=X_i\oplus X_{i-1}\), với \(\oplus\) là phép cộng
+môđun hai. Từ \(X_1,D_2,\ldots,D_n\), ta khôi phục chính xác chuỗi
+ban đầu. Chẳng hạn, \(001110\) được biểu diễn bằng \(0,0,1,0,0,1\).
+Bắt đầu từ trạng thái không, bên thu đảo trạng thái mỗi khi nhận chỉ
+báo bằng một.
+
+Áp dụng quy tắc dây chuyền cho entropy \cite{cover}, ta có
+\[
+\begin{aligned}
+H(X_1,\ldots,X_n)
+ &= H(X_1)+\sum_{i=2}^{n}H(X_i\mid X_1,\ldots,X_{i-1})\\
+ &= 1+(n-1)h_2(p),\\
+h_2(p)&=-p\log_2p-(1-p)\log_2(1-p).
+\end{aligned}
+\]
+Với \(n=100\), lượng tin trung bình là \(47{,}43\) bit. Trạng thái
+đầu chiếm một bit. Ở mỗi bước tiếp theo, ta chỉ còn chưa biết động cơ
+có đổi trạng thái hay không. Khi \(n\) tăng, tốc độ entropy tiến tới
+\(0{,}469\) bit trên mỗi mẫu.
+
+\subsection{Thiết kế bộ mã cho cảm biến}
+
+Nếu mã hóa riêng từng chỉ báo, cây mã tiền tố nhị phân có hai lá vẫn
+cần một bit cho mỗi chỉ báo. Hãy ghép các chỉ báo thành từng cặp. Bốn
+xác suất tương ứng là \(0{,}81\), \(0{,}09\), \(0{,}09\) và \(0{,}01\).
+Ghép \(0{,}01\) với một trong hai giá trị \(0{,}09\), rồi ghép tổng
+vừa thu được với \(0{,}09\) còn lại. Một bộ mã Huffman thu được là
+\[
+00\mapsto 0,\qquad 01\mapsto 10,\qquad
+10\mapsto 110,\qquad 11\mapsto 111 .
+\]
+Độ dài trung bình cho một cặp bằng
+\[
+0{,}81+2(0{,}09)+3(0{,}09+0{,}01)=1{,}29.
+\]
+Mỗi chỉ báo chỉ tốn trung bình \(0{,}645\) bit. Với mã tiền tố nhị
+phân tối ưu cho khối gồm \(m\) chỉ báo độc lập, độ dài trung bình trên
+mỗi chỉ báo nhỏ hơn \(h_2(p)+1/m\). Khối dài hơn đòi hỏi bộ đệm lớn
+hơn và bảng tra trực tiếp có thể có tới \(2^m\) mục.
+
+\section{Kiểm tra mô hình dự báo xác suất}
+
+Có thể dùng mô hình học máy để cung cấp xác suất cho bộ mã hóa số
+học. Nếu xác suất đổi trạng thái thực là \(0{,}1\) nhưng mô hình dự
+báo \(0{,}25\), số bit lý tưởng trung bình cho mỗi chỉ báo là
+\[
+-0{,}1\log_2(0{,}25)-0{,}9\log_2(0{,}75)=0{,}5735.
+\]
+Phần tăng thêm khoảng \(0{,}105\) bit chính là phân kỳ KL từ phân bố
+thực đến phân bố dự báo. Hãy kiểm tra trên dữ liệu thu sau giai đoạn
+huấn luyện. Nếu mô hình dùng cả mẫu tương lai, bên thu không thể tái
+tạo dự báo khi giải mã. Hai bên cần dùng cùng dữ liệu quá khứ, cách
+làm tròn xác suất và quy tắc khởi tạo lại. Mỗi biến cố có thể xảy ra
+phải được gán xác suất dương.
+
+\paragraph{Bài tập.}
+Một gói chứa 101 mẫu. Gửi nguyên trạng thái đầu, mã hóa phần còn lại
+theo cặp và thêm tiêu đề 16 bit. So sánh độ dài trung bình với gói
+chưa nén có cùng tiêu đề. Bộ đệm 100 bit có luôn đủ không?
+
+\paragraph{Lời giải.}
+Với 50 cặp, độ dài trung bình là \(16+1+50(1{,}29)=81{,}5\) bit,
+so với \(16+101=117\) bit. Gói dài nhất chiếm \(16+1+50(3)=167\)
+bit. Bộ đệm chọn theo giá trị trung bình có thể bị tràn. Khi nén làm
+gói dài hơn, có thể gửi nguyên dữ liệu và thêm một bit báo chế độ.
+Cần tính cả bit này khi chọn kích thước bộ đệm.

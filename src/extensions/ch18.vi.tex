@@ -1,0 +1,34 @@
+\section{Thiết kế bản tin phục vụ bảo trì}
+
+Bộ giám sát ổ lăn lấy mẫu gia tốc với tốc độ $16\,000$ mẫu mỗi giây. Kỹ sư cần phân biệt rung kéo dài với va đập ngắn, rồi xem lại dạng sóng đã gây cảnh báo. Bản tin đủ để phân loại có thể thiếu dữ liệu cho bước kiểm tra.
+
+\subsection{Hai tín hiệu có cùng năng lượng}
+
+Tạo hai cửa sổ gồm 512 mẫu, cùng đơn vị gia tốc. Cửa sổ thứ nhất có các mẫu $+1$ và $-1$ xen kẽ. Cửa sổ thứ hai bắt đầu bằng $+16$ và $-16$, tiếp theo là 510 số không. Cả hai đều có trung bình bằng không. Ta tính giá trị hiệu dụng $r$ và hệ số đỉnh $C$
+\[
+ r=\sqrt{\frac{1}{512}\sum_{n=0}^{511}x[n]^2},
+ \qquad C=\frac{\max_n |x[n]|}{r}.
+\]
+Tổng bình phương lần lượt là $512$ và $2(16)^2=512$. Cả hai đều có $r=1$, nhưng hệ số đỉnh lần lượt bằng một và mười sáu. Nếu chỉ nhận $r$, bộ phân loại cho cùng phân phối đầu ra. Thêm một đặc trưng là đủ để phân biệt cặp tín hiệu này. Muốn xác định nguyên nhân va đập cần thêm bằng chứng vì nhiễu điện thoáng qua cũng có thể tạo đỉnh lớn.
+
+Với năng lượng bằng không, ghi rõ hệ số đỉnh không xác định. Nếu tín hiệu bị cắt đỉnh, cần gửi cờ báo bão hòa vì đỉnh đo được có thể thấp hơn đỉnh thực. Mất dữ liệu, máy dừng và máy chạy êm cần ba cách xử lý khác nhau.
+
+\subsection{Tốc độ truyền và bộ nhớ tại thiết bị}
+
+Cửa sổ 512 mẫu kéo dài $32$~ms. Dịch cửa sổ mỗi lần 256 mẫu, ta có trung bình $62{,}5$ bản tin mỗi giây khi hệ thống chạy ổn định. Giả sử mỗi bản tin dùng thêm 160 bit cho mã định danh, thời gian, trạng thái và đóng khung. Gửi từng cửa sổ chồng lấn cần tốc độ
+\[
+ R_{\mathrm{raw}}=62{,}5(8192+160)=522\,000\ \mathrm{bit/s}.
+\]
+Gửi tám đặc trưng 16 bit cần $62{,}5(128+160)=18\,000$ bit/s. Tính cả phần phụ, tỷ số tốc độ là 29, trong khi tỷ số kích thước dữ liệu hữu ích là 64. Nếu mỗi mẫu thô chỉ truyền một lần, tốc độ trước khi thêm đầu gói là $256\,000$ bit/s. Cần nêu rõ bên phát gửi lại phần chồng lấn hay bên thu tự ghép cửa sổ.
+
+Dùng bộ đệm vòng để giữ mẫu thô tại thiết bị và gửi một đoạn khi có yêu cầu. Lưu hai giây dữ liệu chưa nén cần $64\,000$ byte cho mỗi kênh. Khi cảnh báo, hãy giữ riêng đoạn liên quan trước khi bị ghi đè. Số thứ tự và thời điểm lấy mẫu giúp ghép đoạn tín hiệu đến muộn với quyết định ban đầu.
+
+\subsection{Đánh giá bản cập nhật theo sự kiện}
+
+Một va đập có thể gây cảnh báo trên nhiều cửa sổ chồng lấn. Hãy nhóm dữ liệu theo máy và phiên đo trước khi chia tập huấn luyện và kiểm thử. Ghép cảnh báo với sự kiện được ghi nhận độc lập trong khoảng thời gian quy định trước. Báo cáo số sự kiện bị bỏ sót, số báo giả mỗi giờ chạy máy và độ trễ đến cảnh báo đúng đầu tiên. Bài thực hành gán lỗi cho các chỉ số cố định để kiểm tra phép đếm. Muốn đánh giá khi vận hành cần các phiên đo độc lập.
+
+\paragraph{Bài tập bổ sung.}
+Giả sử cả 35 lỗi được sửa đều là lỗi thường. Trong 15 lỗi mới, có hai lần bỏ sót sự cố nghiêm trọng. Mỗi lỗi thường gây tổn thất một đơn vị, mỗi lần bỏ sót nghiêm trọng gây tổn thất 20 đơn vị. Chi phí các lỗi chung giữ nguyên. Tổng tổn thất thay đổi thế nào?
+
+\paragraph{Lời giải.}
+Phương án mới giảm 35 đơn vị nhưng gây thêm $13+2(20)=53$ đơn vị. Tổng tổn thất tăng 18 dù số lỗi giảm 20. Cần cùng nhóm bảo trì xem lại hai sự cố, giữ phương án hiện hành và kiểm tra xem việc truy xuất dạng sóng để kỹ sư đánh giá có giúp xử lý kịp thời hay không.

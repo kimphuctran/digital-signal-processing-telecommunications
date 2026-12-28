@@ -1,0 +1,58 @@
+\chapter{Mô hình có thể tin cậy những đặc trưng tín hiệu nào?}
+\label{ch:burst}
+
+Trong một chu kỳ máy dài một giây, cơ cấu kẹp đóng lại ở giữa chu kỳ. Một đợt rung ngắn trước khi đóng có thể là dấu hiệu tiếp xúc khi cơ cấu đang tiến tới chi tiết. Nếu rung xảy ra sau khi đóng, người vận hành có thể cần kiểm tra xem chi tiết đã nằm đúng vị trí chưa. Câu hỏi cần trả lời là đợt rung xảy ra trước hay sau khi kẹp đóng. Ngay trước khi huấn luyện bộ phân loại, ta có thể kiểm tra xem đặc trưng dự kiến sử dụng còn giữ được thông tin này hay không.
+
+\section{Hai bản ghi có cùng phổ độ lớn}
+
+Hàm \texttt{burst()} trong \texttt{labs/research.py} tạo 256 mẫu với \(f_s=256\) Hz. Cơ cấu kẹp đóng tại \(n=128\). Đặt \(g[n]=1\) khi \(32\leq n<96\) và bằng 0 ở các vị trí khác. Hai bản ghi được xác định bởi
+\[
+\begin{aligned}
+ x[n]&=0{,}8\sin(2\pi\,32n/256)+g[n]\cos(2\pi\,64n/256),\\
+ y[n]&=x[(n-128)\bmod 256].
+\end{aligned}
+\]
+Ở bản ghi A, đợt rung 64 Hz kéo dài từ mẫu 32 đến mẫu 95. Ở bản ghi B, đợt rung chuyển sang đoạn từ mẫu 160 đến mẫu 223. Trong khoảng dịch, dao động nền 32 Hz thực hiện đúng 16 chu kỳ nên vẫn giữ nguyên. Cả hai đợt rung đều nằm trọn bên trong bản ghi.
+
+Thay \(r=(n-128)\bmod 256\) vào tổng DFT của bản ghi thứ hai. Mỗi chỉ số vẫn xuất hiện đúng một lần trong tổng, do đó
+\[
+ Y[k]=e^{-j2\pi k\,128/256}X[k]=(-1)^kX[k].
+\]
+Các hệ số có chỉ số lẻ đổi dấu. Độ lớn của từng hệ số và công suất của từng dải tần đều giữ nguyên. Nếu đầu vào chỉ gồm phổ độ lớn của toàn bản ghi, dù phức tạp đến đâu, bộ phân loại cũng nhận cùng một đầu vào cho cả hai trường hợp.
+
+Gọi \(C\) là nhãn lớp, với A và B đồng xác suất, còn \(F\) là vectơ độ lớn phổ. Khi tính chính xác, \(F\) chỉ nhận một giá trị. Tính theo bit, ta có
+\[
+ H(C)=1,\qquad H(C\mid F)=1,\qquad I(C;F)=0 .
+\]
+Xác suất phân loại đúng lớn nhất bằng một nửa. Những chênh lệch rất nhỏ khi tính FFT bằng số dấu phẩy động không phản ánh thời điểm của sự kiện. Chương trình kiểm tra hai phổ bằng nhau trong phạm vi sai số tính toán.
+
+\section{Khôi phục thời điểm xảy ra đợt rung}
+
+Dùng cửa sổ chữ nhật dài 64 mẫu, mỗi lần trượt tám mẫu. Mỗi khung dài một phần tư giây. Khoảng cách giữa hai vạch DFT liên tiếp là 4 Hz, nên dao động nền ứng với chỉ số 8 và đợt rung ứng với chỉ số 16. Chương trình tính biên độ cục bộ
+\[
+ p[m]=\frac{1}{32}\left|
+ \sum_{r=0}^{63}z[8m+r]e^{-j2\pi\,16r/64}\right|,
+ \qquad z\in\{x,y\}.
+\]
+Do tính trực giao, dao động nền không đóng góp vào hệ số thứ 16. Khi đợt rung chiếm trọn khung, hệ số phía tần số dương có độ lớn 32, nên \(p[m]=1\). Nếu chỉ có 32 mẫu thuộc đợt rung, biên độ trong ví dụ này bằng \(1/2\) vì phần giao chứa trọn một số nguyên chu kỳ. Kết quả có thể thay đổi khi dùng tần số khác hoặc cửa sổ có trọng số giảm dần ở hai biên.
+
+\plotd{burst}{Hai tín hiệu ở trên có cùng phổ độ lớn khi xét toàn bản ghi. Hai đường biên độ ở dưới đạt cực đại tại các khung bắt đầu ở mẫu 32 và 160. Trục ngang chỉ mẫu đầu khung, còn biên độ chỉ tính được sau đó 63 mẫu.}
+
+Đặt \(T=8\arg\max_m p[m]\). Hai giá trị 32 và 160 xác định chính xác nhãn lớp. Với cặp bản ghi này, \(I(C;T)=1\) bit. Khi xử lý trực tuyến, khung bắt đầu ở mẫu 32 chỉ đủ dữ liệu tại mẫu 95. Thuật toán so sánh biên độ của tất cả các khung phải chờ đến mẫu 255. Có thể cảnh báo sớm hơn bằng cách phát hiện vượt ngưỡng, nhưng khi đó cần đánh giá riêng ảnh hưởng của nhiễu và tỷ lệ báo động giả.
+
+Nếu lấy mẫu ở \(100\) Hz, dao động 64 Hz sẽ gập về 36 Hz. Bộ lọc thông thấp bảo vệ dải Nyquist mới lại làm suy giảm chính thành phần cần quan sát. Vì vậy, cần kiểm tra băng thông thu nhận trước khi đánh giá mô hình.
+
+\section{Dùng bộ lọc ngắn để giữ vị trí của biến động}
+
+Biến đổi Haar trực chuẩn thay mỗi cặp mẫu kề nhau \(u,v\) bằng tổng và hiệu của chúng, mỗi giá trị chia cho \(\sqrt2\). Với \(x=(1,1,1,-1)\), sau mức thứ nhất, ta chỉ biến đổi tiếp các hệ số tổng và thu được
+\[
+ a_1=(\sqrt2,0),\quad d_1=(0,\sqrt2),\qquad
+ a_2=1,\quad d_2=1 .
+\]
+Hệ số chi tiết ở mức thứ nhất cho thấy biến động nằm trong cặp mẫu thứ hai. Tổng năng lượng các hệ số cuối là \(1+1+2=4\), đúng bằng năng lượng đầu vào. Mạng nơ-ron tích chập có thể học những bộ lọc ngắn tương tự. Nếu gộp các đầu ra mà bỏ vị trí, ta có thể lại mất thông tin thời gian. Hãy đồng bộ mốc đóng kẹp với tín hiệu và chia dữ liệu theo từng lần chạy máy trước khi tạo khung huấn luyện và kiểm tra.
+
+\paragraph{Bài tập thực hành.}
+Chạy \texttt{burst()}. Một bản ghi riêng lẻ cho bao nhiêu khung đầy đủ? Khi truyền liên tục, so sánh tốc độ gửi một biên độ 16 bit sau mỗi bước trượt với tốc độ gửi từng mẫu 16 bit.
+
+\paragraph{Lời giải.}
+Số khung bằng \(1+\lfloor(256-64)/8\rfloor=25\). Hai khung có biên độ lớn nhất bắt đầu tại mẫu 32 và 160. Một bản ghi riêng lẻ cho 400 bit đặc trưng. Khi cửa sổ đã đầy, dòng liên tục cho \(256/8=32\) giá trị mỗi giây, tức \(512\) bit/s. Truyền mẫu gốc cần \(256(16)=4096\) bit/s. Mức giảm tám lần này chưa tính phần đầu khung và giả sử hai bên đã biết thời điểm từng khung.

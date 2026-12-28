@@ -1,0 +1,38 @@
+\section{Diagnosing a distorted OFDM block}
+
+A vibration monitor sends a packet whenever the spindle changes speed. Errors persist after the receiver has increased the cyclic prefix. Before changing the modulation, separate three possible causes. An echo can outlast the prefix, two oscillators can disagree about frequency, or the channel can suppress a small set of tones. Each leaves a different pattern in the samples.
+
+\subsection{A controlled test for delayed energy}
+
+In the laboratory the last nonzero channel tap has delay four. With a prefix of three, the contribution of that tap to the first retained sample comes from the previous block. Write $x_b$ for block $b$. For two consecutive blocks the difference from the desired circular convolution is
+\[
+ d_b[0]=h[4]\bigl(x_{b-1}[N-1]-x_b[N-4]\bigr).
+\]
+The remaining retained samples have no such error. A unitary FFT spreads this single error across all tones with magnitude $|d_b[0]|/\sqrt N$ before equalization. A disturbance localized in time can therefore look widespread in frequency. Discard the first block when testing this explanation, since the simulation initializes the channel with zeros.
+
+For the unitary data transform, the gain of a tone is still the ordinary channel DFT,
+\[
+ H[k]=\sum_{\ell=0}^{L-1}h[\ell]e^{-j2\pi k\ell/N}.
+\]
+The laboratory uses the default NumPy IFFT scaling $1/N$ and an unscaled forward FFT. Their factors cancel across the pair. For a noisy experiment, measure the transmitted sample power before adding noise. Reusing the same noise variance after changing the transform scaling would change the SNR.
+
+\subsection{Residual frequency offset}
+
+Suppose the channel is flat, the prefix is adequate and the frequency error is $\epsilon$ times the subcarrier spacing. After dropping an initial common phase, the samples acquire the factor $e^{j2\pi\epsilon n/N}$. The projection of a tone onto its intended FFT bin is a geometric sum \cite{proakis,tse}.
+\[
+ A_0=\frac1N\sum_{n=0}^{N-1}e^{j2\pi\epsilon n/N},
+ \qquad
+ |A_0|=\left|\frac{\sin(\pi\epsilon)}
+ {N\sin(\pi\epsilon/N)}\right|.
+\]
+For $N=64$ and $\epsilon=0.1$, the intended bin retains $96.75\%$ of the power. The remaining $3.25\%$ leaks elsewhere. With all tones carrying independent, zero-mean symbols of equal energy, the signal-to-interference ratio is $|A_0|^2/(1-|A_0|^2)$, about $14.74$~dB. Extending the prefix leaves this ratio unchanged. Estimate frequency offset before the FFT, then use pilots to monitor residual phase.
+
+\subsection{What a learned receiver should predict}
+
+Record error vector magnitude (EVM) for each tone and block. Compare a learned channel estimator with pilot interpolation using the same pilot locations, power and delay. Hold out entire spindle runs. If a network sees the exact channel response used to generate the test waveform, its score cannot describe a receiver with access only to pilots. Keep a separate curve with perfect channel knowledge as a reference. A peak in EVM that follows a spectral null suggests checking noise amplification before retraining the model.
+
+\paragraph{Additional exercise.}
+On one tone $H=0.1$, symbol energy is one and noise variance is $0.01$. Compare the zero-forcing gain with the linear minimum mean-square error gain. Assume the symbol and noise are uncorrelated and centered.
+
+\paragraph{Solution.}
+For a scalar gain $g$, the mean-square error is $|gH-1|^2+0.01|g|^2$. Zero forcing gives $g=10$ and error one. Minimization gives $g=H^*/(|H|^2+0.01)=5$ and error $0.25+0.25=0.5$. The smaller gain accepts attenuation to reduce noise. The detector must account for the resulting amplitude when computing soft decisions.

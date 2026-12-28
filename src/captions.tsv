@@ -1,0 +1,16 @@
+alias|At 10 kHz the markers coincide. Compare the sampled values before trying a new reconstruction filter.|Ở 10 kHz hai dãy điểm trùng nhau. Hãy so sánh giá trị mẫu trước khi đổi bộ lọc khôi phục.
+pcm|Vary the number of bits. The error pattern is deterministic for this voltage ramp.|Thay đổi số bit. Với điện áp tăng tuyến tính này, dạng sai số có tính xác định.
+step|A larger pole slows the step response. Read the first sample exceeding 90 percent.|Cực lớn hơn làm đáp ứng bước chậm hơn. Xác định mẫu đầu tiên vượt 90 phần trăm.
+fft|Two windows on the same 256 samples. The ordinate uses the window sum without doubling positive frequencies.|Hai cửa sổ áp dụng lên cùng 256 mẫu. Biên độ chia cho tổng hệ số cửa sổ và chưa nhân đôi tần số dương.
+filter|FIR and IIR magnitude responses. Compare attenuation at 2.5 kHz before decimation.|Đáp ứng biên độ FIR và IIR. So sánh suy hao tại 2,5 kHz trước khi giảm mẫu.
+noise|Welch estimates under three AR coefficients. The same excitation produces different backgrounds.|Ước lượng Welch với ba hệ số tự hồi quy. Cùng kích thích tạo các nền phổ khác nhau.
+entropy|The same horizontal axis denotes a source probability or a channel crossover probability, depending on the curve.|Trục ngang biểu thị xác suất nguồn hoặc xác suất đảo bit của kênh tùy theo đường cong.
+capacity|Gaussian spectral efficiency. Convert dB to a power ratio before evaluating the logarithm.|Hiệu suất phổ của kênh Gaussian. Đổi dB sang tỷ số công suất trước khi lấy logarit.
+coding|Majority voting lowers the error under independent flips. It also triples the number of channel uses.|Biểu quyết đa số giảm lỗi khi các lần đảo bit độc lập, đồng thời tăng gấp ba số lần dùng kênh.
+bpsk|Coherent BPSK with 200,000 simulated bits at each operating point. The line gives the Gaussian prediction.|BPSK đồng bộ với 200 000 bit mô phỏng tại mỗi điểm. Đường liền biểu diễn dự đoán Gaussian.
+constellation|Rotation by 0.06 radians per symbol spreads samples around the circle. The two traces use the same noise realization.|Phép quay 0,06 radian mỗi ký hiệu làm các mẫu trải quanh đường tròn. Hai tập điểm dùng cùng một hiện thực nhiễu.
+ofdm|With no added noise, four prefix samples remove the interference for this channel. The residual is numerical.|Khi không thêm nhiễu, bốn mẫu tiền tố khử giao thoa ở kênh này. Phần dư do sai số số học.
+mimo|The two channels have equal squared Frobenius norm. Compare rates under equal power per transmitting antenna.|Hai kênh có cùng bình phương chuẩn Frobenius. So sánh tốc độ khi các anten phát dùng công suất bằng nhau.
+lms|Estimation of a scalar gain of 0.7. Larger steps follow initial error faster but amplify fluctuations.|Ước lượng độ lợi vô hướng 0,7. Bước lớn sửa sai lệch ban đầu nhanh hơn nhưng làm tăng dao động.
+numerology|Useful OFDM symbol times for five subcarrier spacings. Scheduling delay and cyclic prefix are excluded.|Thời gian ký hiệu OFDM hữu ích với năm khoảng cách sóng mang. Chưa tính trễ lập lịch và tiền tố vòng.
+audit|Four mutually exclusive outcomes on the same 1,000 windows. Counts were constructed to illustrate paired errors.|Bốn kết quả loại trừ nhau trên cùng 1 000 cửa sổ. Số đếm được dựng để minh họa lỗi trên từng cặp.

@@ -1,0 +1,34 @@
+\section{Choosing gain before quantization}
+
+A sensor produces a normal vibration of peak amplitude \(50\) mV and occasional impact pulses of \(0.8\) V. Both enter an eight-bit converter with a range of \(\pm1\) V through an adjustable amplifier. Increasing the gain improves the resolution of the normal waveform. How much gain can be used if the impact amplitude is itself needed to diagnose damage?
+
+\subsection{Following a sample through the converter}
+
+Let \(v\) denote the sensor voltage and \(G>0\) the gain. For a converter with half-range \(A\), define an unsigned index \(i\) and a reconstructed sensor voltage by
+\[
+\begin{aligned}
+ i_0 &=\left\lfloor (Gv+A)/\Delta\right\rfloor,\\
+ i &=\min(2^b-1,\max(0,i_0)),\\
+ \widehat v&=\big[-A+(i+1/2)\Delta\big]/G .
+\end{aligned}
+\]
+Saturating the index is important. At exactly \(Gv=A\), the unbounded expression gives \(2^b\), which cannot be stored in \(b\) bits. A wrap to zero would turn a large positive input into a large negative estimate.
+
+With \(G=1\) and \(v=0.050\) V the index is 134, so the estimate is \(50.78125\) mV. With \(G=8\) the index becomes 179, giving \(50.29297\) mV at the sensor. Refer the ideal RMS error back to the sensor by dividing by \(G\). For a well-excited input this predicts a reduction from \(2.26\) to \(0.282\) mV. The error for one particular sample need not decrease by a factor of eight.
+
+\subsection{Separating overload from ordinary error}
+
+Now send a positive \(0.8\) V pulse through the high-gain path. The signal at the converter would be \(6.4\) V if the amplifier remained linear. The largest reconstructed input is only
+\[
+ \widehat v_{\max}=(1-\Delta/2)/8
+     \simeq 0.12451\ {\rm V},
+\]
+where the numerical calculation uses volts. Every stronger positive pulse maps to the same code. A classifier using peak height loses the ability to distinguish these impacts. A second low-gain channel can preserve this information when a single gain setting cannot cover both regimes.
+
+In the laboratory plot the input sweeps nearly the entire range. Repeat the computation for a constant input equal to zero. A midrise converter selects the upper central level under the floor convention. The error is then constant, with nonzero mean and zero variance. This explains why an RMS error from a voltage sweep cannot establish that the error is white in time.
+
+\paragraph{Exercise.}
+Require \(10\%\) of the positive full-scale voltage to remain unused at \(0.8\) V. Find the largest gain and the corresponding input step size.
+
+\paragraph{Solution.}
+The constraint \(0.8G\leq0.9\) gives \(G\leq1.125\). At the boundary the step referred to the sensor is \(7.8125/1.125=6.9444\) mV. Any gain uncertainty or larger possible pulse calls for a further margin.

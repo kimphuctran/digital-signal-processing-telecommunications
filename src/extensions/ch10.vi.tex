@@ -1,0 +1,86 @@
+\section{Một cảnh báo mang lại bao nhiêu thông tin?}
+
+Bộ giám sát rung gửi \(X=1\) khi máy cần kiểm tra. Giả sử cứ mười
+khoảng quan sát thì trung bình có một khoảng máy cần kiểm tra. Trước
+khi truyền, bộ giám sát xác định đúng trạng thái. Kênh đảo từng bit
+độc lập với xác suất \(0{,}1\). Gọi \(Y\) là bit người vận hành nhận
+được. Với 100 khoảng quan sát, số lần kỳ vọng là
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Trạng thái & \(Y=0\) & \(Y=1\) & Tổng\\
+\midrule
+Bình thường, \(X=0\) & 81 & 9 & 90\\
+Cần kiểm tra, \(X=1\) & 1 & 9 & 10\\
+\midrule
+Tổng & 82 & 18 & 100\\
+\bottomrule
+\end{tabular}
+\end{center}
+Bit thu đúng trong \(90\%\) số trường hợp. Tuy vậy, chỉ \(9/18\) số
+cảnh báo nhận được ứng với máy thực sự cần kiểm tra. Mẫu số ở đây là
+số cảnh báo nhận được. Nếu chia cho số trường hợp cần kiểm tra, ta
+thu được xác suất phát hiện.
+
+\subsection{Tính lượng thông tin do bit thu mang lại}
+
+Hàng cuối cho biết phân bố đầu ra. Với mỗi giá trị đầu vào, phần bất
+định còn lại là entropy của phép đảo bit ngẫu nhiên. Do đó
+\[
+\begin{aligned}
+H(Y)&=h_2(0{,}18)=0{,}6801,\\
+H(Y\mid X)&=h_2(0{,}10)=0{,}4690,\\
+I(X;Y)&=0{,}2111\ \text{bit mỗi lần dùng kênh}.
+\end{aligned}
+\]
+Kênh đạt dung lượng \(0{,}5310\) bit mỗi lần sử dụng khi hai ký hiệu
+vào đồng xác suất. Ở đây nguồn ít gửi bit một. Một bộ điều khiển luôn
+báo bình thường cũng đúng \(90\%\), nhưng đầu ra hằng mang lượng tin
+bằng không. Chỉ xét tỷ lệ đúng sẽ bỏ qua giá trị của bit thu và chi
+phí do bỏ sót những lần cần kiểm tra.
+
+\section{Giới hạn của bộ thu dùng học máy}
+
+Giả sử bộ phân loại chỉ dùng \(Y\) để đưa ra quyết định \(Z\). Khi đã
+biết \(Y\), phần ngẫu nhiên còn lại của \(Z\) độc lập với \(X\). Khai
+triển theo hai thứ tự cho ta bất đẳng thức xử lý dữ liệu \cite{cover}
+\[
+\begin{aligned}
+I(X;Y,Z)&=I(X;Y)+I(X;Z\mid Y)=I(X;Y)\\
+         &=I(X;Z)+I(X;Y\mid Z)\geq I(X;Z).
+\end{aligned}
+\]
+Quy tắc quyết định vẫn có thể giảm chi phí kỳ vọng. Nếu bỏ sót tốn gấp
+năm lần kiểm tra nhầm, hãy kiểm tra khi xác suất hậu nghiệm vượt
+\(1/6\). Hai xác suất là \(9/18\) và \(1/82\), nên ta làm theo cảnh
+báo nhận được. Lấy một lần kiểm tra nhầm làm đơn vị, chi phí cho 100
+khoảng là \(9+5(1)=14\), so với \(5(10)=50\) nếu luôn báo bình thường.
+
+Khi bộ thu AI còn đọc nhiệt độ \(T\), đầu vào là \((Y,T)\). Lượng
+thông tin bổ sung là \(I(X;T\mid Y)\). Hãy so sánh hai quy tắc trên
+cùng nhóm máy chưa dùng để huấn luyện. Nhiệt độ phải có sẵn khi ra
+quyết định. Dùng số đo sau khi kiểm tra có thể làm lộ kết quả.
+
+\subsection{Từ tốc độ thông tin đến băng thông}
+
+Đồ thị thực hành cho dung lượng trên mỗi hertz. Giữ nguyên công suất
+thu \(P\), nếu công suất nhiễu trắng trong băng là \(N_0B\) thì tăng
+gấp đôi băng thông làm tỷ số tín hiệu trên nhiễu giảm một nửa. Khi đó
+\[
+C(2B)=2B\log_2\left(1+\frac{P}{2N_0B}\right).
+\]
+Với tỷ số ban đầu bằng bảy, dung lượng tăng từ \(3B\) lên khoảng
+\(4{,}34B\) bit mỗi giây. Giữ nguyên tỷ số cần thêm công suất. Phép
+tính dung lượng cũng chưa xét độ dài gói và xác suất lỗi cho phép
+\cite{poly}.
+
+\paragraph{Bài tập.}
+Kênh thứ hai độc lập, đảo \(Y\) với xác suất \(0{,}1\). Đầu ra \(Z\)
+còn giữ bao nhiêu thông tin về \(X\)?
+
+\paragraph{Lời giải.}
+Bit thay đổi khi có đúng một lần đảo, với xác suất
+\(2(0{,}1)(0{,}9)=0{,}18\). Suy ra
+\(P(Z=1)=0{,}9(0{,}18)+0{,}1(0{,}82)=0{,}244\).
+Kết quả \(h_2(0{,}244)-h_2(0{,}18)=0{,}1216\) bit mỗi lần dùng kênh
+phù hợp với bất đẳng thức xử lý dữ liệu.

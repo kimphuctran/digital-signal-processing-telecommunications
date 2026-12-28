@@ -1,0 +1,50 @@
+\chapter{Laboratory guide and terminology}
+\section{A reproducible route through the experiments}
+Use Python 3.11 or newer. From the project root, install the packages in a dedicated environment, then run each program separately. The scripts use generated data. The first two overwrite their own figures and result files, so retain a copy when comparing parameter settings.
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python labs/run_all.py
+python labs/research.py
+python labs/link_project.py
+\end{verbatim}
+For an interactive session, open \href{https://colab.research.google.com/github/kimphuctran/digital-signal-processing-telecommunications/blob/master/notebooks/Fourier_HCLM.ipynb}{the Fourier and HCLM notebook in Colab}. The \href{https://kimphuctran.github.io/digital-signal-processing-telecommunications/research.html?lang=en}{interactive laboratory} works in a browser. The programs, parameter settings and reference results are in the \href{https://github.com/kimphuctran/digital-signal-processing-telecommunications}{course repository}.
+\begin{center}\small
+\begin{tabular}{@{}p{.12\linewidth}p{.34\linewidth}p{.44\linewidth}@{}}\toprule
+Chapter & Experiment & What to record\\\midrule
+2--5 & Sample, quantize, filter & Alias, RMS error, settling index\\
+6--8 & Window and downsample & Bin spacing, group delay, noise floor\\
+9--12 & Code and detect & Entropy, rate, observed bit errors\\
+13--18 & Simulate the radio link & EVM, modes, drift, paired changes\\
+19--21 & Compare representations & Burst timing, mask test, false alarms\\
+22--24 & Test an update & Derivative, step limit, harm bound\\
+\bottomrule\end{tabular}\end{center}
+For each report record the random seed, independent unit, input units, train--calibration--test split, version of the code, one unexpected result and a test that could falsify the explanation. Keep rows from failed runs. Numerical differences in the last digits are normal across linear algebra libraries.
+
+\section{A compact bilingual glossary}
+\begin{center}\small
+\begin{tabular}{@{}p{.44\linewidth}p{.49\linewidth}@{}}\toprule
+English & Tiếng Việt\\\midrule
+Aliasing & Chồng phổ khi lấy mẫu\\
+Spectral leakage & Rò rỉ phổ do quan sát hữu hạn\\
+Coherent gain & Độ lợi kết hợp của cửa sổ\\
+Group delay & Trễ nhóm\\
+Cyclic prefix & Tiền tố vòng\\
+Error vector magnitude (EVM) & Độ lớn vectơ sai số\\
+Source coding & Mã hóa nguồn\\
+Channel coding & Mã hóa kênh\\
+Mutual information & Thông tin tương hỗ\\
+Data processing inequality & Bất đẳng thức xử lý dữ liệu\\
+Short-time Fourier transform & Biến đổi Fourier thời gian ngắn\\
+Self-attention & Cơ chế tự chú ý\\
+Fourier mixing & Phép trộn Fourier\\
+Masked reconstruction & Tái tạo phần bị che\\
+Readout & Tầng đọc ra\\
+Federated learning & Học liên kết\\
+Representation & Biểu diễn dữ liệu\\
+Probe set & Tập mẫu thăm dò\\
+Entropy surrogate & Đại lượng thay thế cho entropy\\
+Protected risk & Rủi ro chịu ràng buộc bảo vệ\\
+Negative flip & Trường hợp đúng chuyển thành sai\\
+\bottomrule\end{tabular}\end{center}
+\section{A research extension}
+For a textile inspection line, compare sending an entire image patch, a vector of class probabilities and a hard label. Give the receiver identical action choices, audit units and communication budgets. Let it request an additional measurement only under a rule fixed before testing. Compare the design with the \href{https://github.com/kimphuctran/TEX-KNOW}{TEX-KNOW} study materials. Retain the identity of every existing decision rule that would be replaced. If several rules must be protected simultaneously, consult \href{https://github.com/kimphuctran/MIPST-KNOW}{MIPST-KNOW} and specify the family of risk limits before allocating the testing budget. These are proposed student investigations. For the broader decision framework, see \cite{hbook}.

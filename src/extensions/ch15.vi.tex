@@ -1,0 +1,42 @@
+\section{Chọn số luồng truyền trong không gian}
+
+Một camera kiểm tra sản phẩm di chuyển qua vách thép. Công suất thu hầu như không đổi nhưng máy thu bắt đầu giải mã sai khi truyền hai luồng. Số liệu đo cho thấy một hướng truyền mạnh và một hướng yếu. Để giải thích, ta so sánh hai kênh với cùng tổng công suất phát, băng thông và mức nhiễu.
+
+\subsection{Hai kênh có cùng tổng độ lợi công suất}
+
+Hai ma trận thực trong bài thực hành là trường hợp riêng của ma trận kênh phức. Ma trận đơn vị mô tả hai đường truyền trực giao lý tưởng. Với ma trận thứ hai, hai anten thu nhận cùng một tổ hợp tín hiệu.
+\[
+ H_a=\begin{pmatrix}1&0\\0&1\end{pmatrix},
+ \qquad
+ H_b=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&1\end{pmatrix}.
+\]
+Cả hai đều có $\mathrm{tr}(HH^*)=2$. Bình phương các giá trị kỳ dị lần lượt là $(1,1)$ và $(2,0)$. Khi chia đều công suất cho các anten phát và chuẩn hóa phương sai nhiễu trên mỗi nhánh thu về một, tốc độ đạt được tính theo bit/s/Hz là \cite{tse}
+\[
+ R_a=2\log_2(1+\rho/2),\qquad R_b=\log_2(1+\rho).
+\]
+Với $\rho=10$ theo thang tuyến tính, ta được $5{,}17$ và $3{,}46$. Khi SNR thấp, xấp xỉ bậc nhất $\log_2(1+x)\simeq x/\ln 2$ cho hai đường cùng độ dốc ban đầu. Khi SNR cao, tăng gấp đôi công suất làm $R_a$ tăng gần hai bit/s/Hz và $R_b$ tăng gần một bit/s/Hz. Mức tăng cho biết có bao nhiêu hướng độc lập mang dữ liệu.
+
+\subsection{Khi máy phát biết trạng thái kênh}
+
+Với $H_b$, phát theo hướng $(1,-1)^T/\sqrt2$ cho đầu ra bằng không. Nếu biết kênh, máy phát có thể tập trung toàn bộ công suất vào một luồng theo hướng $(1,1)^T/\sqrt2$. Nhân vectơ đơn vị này với $H_b$ cho vectơ đầu ra có bình phương chuẩn bằng hai. Tốc độ khi tạo búp sóng là
+\[
+ R_{\mathrm{beam}}=\log_2(1+2\rho).
+\]
+Với $\rho=10$, kết quả là $4{,}39$ bit/s/Hz, cao hơn khi chia đều công suất trên kênh $H_b$. Kênh vẫn chỉ có một bậc tự do không gian. Khi so sánh, cần giữ nguyên tổng công suất. Nếu mỗi luồng đều dùng toàn bộ công suất ban đầu, ngân sách công suất phát sẽ tăng gấp đôi.
+
+\subsection{Thí nghiệm chọn chế độ truyền thích nghi}
+
+Tại mỗi vị trí camera, ghi ước lượng kênh, thời gian từ lần đo gần nhất, hai giá trị kỳ dị, số luồng đã chọn và số bit ảnh giải mã kịp hạn. Xây dựng quy tắc chuyển về một luồng khi độ lợi của hướng yếu xuống dưới ngưỡng đã chọn trên tập huấn luyện. So sánh quy tắc này với mô hình học máy trên các tuyến đường khác. Cả hai chỉ được dùng số liệu đã có lúc lập lịch. Xe nâng có thể đi ngang giữa thời điểm đo kênh và lúc phát dữ liệu.
+
+Đo số bit hữu ích nhận được mỗi giây, tính cả thời gian truyền lại. Đếm thêm số khung ảnh bị mất liên tiếp. Thông lượng trung bình có thể tăng trong khi camera mất cả đoạn ảnh cần để đọc mã sản phẩm. Trong mô phỏng, hãy chạy hai phương án trên cùng chuỗi trạng thái kênh. Nhật ký vận hành của một phương án chỉ cho thấy kết quả của lựa chọn đã thực hiện.
+
+\paragraph{Bài tập bổ sung.}
+Tín hiệu cần thu có công suất $-65$~dBm. Can nhiễu đồng kênh và nhiễu nhiệt lần lượt là $-75$ và $-95$~dBm trong cùng băng thông. Tính SINR trên một nhánh thu trước khi lọc không gian. Giá trị này đã đủ để chọn số luồng chưa?
+
+\paragraph{Lời giải.}
+So với tín hiệu cần thu, công suất can nhiễu và nhiễu nhiệt lần lượt bằng $10^{-1}$ và $10^{-3}$. Giả sử hai thành phần không tương quan, ta có
+\[
+ \mathrm{SINR}=\frac{1}{0{,}1+0{,}001}=9{,}901,
+ \qquad 10\log_{10}(9{,}901)\simeq9{,}96\ \mathrm{dB}.
+\]
+Cần biết thêm hiệp phương sai không gian của can nhiễu. Máy thu có thể triệt bớt nguồn gây nhiễu nếu hướng tới của nó khác hướng tín hiệu cần thu. Một giá trị SINR vô hướng không cho biết quan hệ này.

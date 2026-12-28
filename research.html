@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fourier mixing and HCLM | Kim Phuc Tran</title>
+<style>
+:root{color-scheme:light;--ink:#163448;--blue:#226e93;--deep:#164f6c;--paper:#f7f8fa;--line:#d5dfe6;--quiet:#4c6575;--green:#00695a;--red:#98411c;--wash:#edf5fa;font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper)}
+header,main,footer{max-width:1120px;padding-inline:25px;margin:auto}
+header,footer,.row,.actions,.title,.tools,.lang{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-block:18px}header strong{font-size:19px}
+a{color:var(--deep);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+.lang{gap:4px}.lang a,button,select{font:inherit;font-weight:600;color:var(--deep);background:white;border:1px solid #b9cdd9;border-radius:7px;min-height:40px;padding:7px 13px;cursor:pointer}
+.lang a{font-size:.875rem;text-decoration:none;background:none;border-color:transparent;padding:8px 10px}
+.lang a[aria-current],.lang a:hover,button:hover{background:var(--deep);color:#fff}
+:focus-visible{outline:3px solid #ce651f;outline-offset:3px}
+p,h1,h2,h3{margin:0}h1,h2,h3{color:var(--blue);line-height:1.16;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,4.7vw,3.55rem);max-width:23ch;margin-block:12px 14px}
+h2{font-size:clamp(1.45rem,3.4vw,2rem);flex:1;min-width:0}
+h3{font-size:1.12rem}
+.hero{padding-block:30px 34px}.hero p{font-size:1.07rem;max-width:75ch;color:var(--quiet)}
+.actions{gap:14px 22px;margin-top:18px}.actions a{font-weight:600}
+.lab{border:1px solid var(--line);background:#fff;margin-bottom:24px;padding:clamp(17px,3vw,32px);border-radius:14px}
+.num{font:600 .94rem/40px ui-monospace,monospace;text-align:center;width:40px;border-radius:10px;background:var(--wash);color:var(--deep)}
+.title{gap:15px;margin-bottom:14px}
+.lead{max-width:82ch;color:var(--quiet)}
+.tools{margin:20px 0;gap:14px 24px}.tools label{display:flex;align-items:center;gap:9px;font-weight:600}
+input{accent-color:var(--deep)}input[type=checkbox]{width:19px;height:19px;margin:0}
+select{min-width:66px}
+.matrices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.7vw,36px);margin-bottom:20px}
+figure{margin:0;display:grid;grid-template-rows:1fr auto;gap:13px}
+figcaption{font-weight:650;color:var(--deep);align-self:end}
+.matrix{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.matrix>*{display:grid;place-items:center;min-height:43px;aspect-ratio:1.23;border:0;border-radius:5px;padding:0;width:100%;font:600 clamp(.78rem,1.32vw,1.05rem)/1 ui-monospace,monospace;color:#557183;background:#eff4f7}
+.matrix .pos{background:var(--blue);color:#fff}.matrix .neg{background:#a64620;color:#fff}
+#input button:hover{box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);background:#c9e6f4}
+#input button[aria-pressed=true]{outline:2px solid var(--deep);outline-offset:1px}#input button:focus-visible{outline:3px solid #ce651f;outline-offset:1px}
+.result{border-left:4px solid var(--blue);background:var(--wash);padding:14px 17px;border-radius:0 7px 7px 0;margin-block:14px}
+.mono,output,td{font-variant-numeric:tabular-nums}
+.mono{font:600 .98rem/1.6 ui-monospace,monospace;overflow-wrap:anywhere;letter-spacing:-.025em}
+.result strong{color:var(--deep)}.result p{margin-top:5px}
+details{margin-top:16px;color:var(--quiet)}summary{color:var(--deep);font-weight:650;cursor:pointer}
+details p{margin-top:10px;max-width:88ch}
+.equations{display:grid;gap:5px;padding:13px 15px;background:#f4f7f9;border-radius:7px;margin-top:10px;color:var(--ink)}
+.panel{display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.12fr);gap:clamp(16px,3.5vw,36px);margin-top:24px}
+.sliders{display:flex;flex-direction:column;justify-content:center;gap:18px;background:#f6f9fb;border:1px solid #dae5ec;padding:18px;border-radius:10px}
+.sliders label{font-weight:650}.sliders output{font-weight:700;color:var(--deep);font-size:1.18rem}
+input[type=range]{width:100%;margin:0;min-height:35px;cursor:pointer}
+.ticks{font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:space-between;font-size:.81rem;color:var(--quiet)}
+.track{position:relative;margin:3px 8px;height:12px;background:#dce7ed;border-radius:4px}
+#zone,#marker{position:absolute;height:100%;top:0;background:#168173;border-radius:2px}
+#marker{height:20px;top:-4px;background:var(--ink);width:3px;box-shadow:0 0 0 1px white;transform:translateX(-50%)}
+#bandText{color:var(--green);font-size:.9rem;font-weight:650}
+.presets{display:flex;gap:8px;flex-wrap:wrap}.presets button{font-size:.9rem;padding-inline:11px}
+table{width:100%;border-collapse:collapse;font-size:.93rem;text-align:right}
+td,th{padding:10px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--quiet);font-size:.85rem}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+td:first-child{font-weight:600}td:last-child{font-weight:700}thead th{vertical-align:bottom}
+.pass{color:var(--green)}.fail{color:var(--red)}.verdict{margin-top:18px;display:grid;gap:6px}
+.verdict div{display:flex;justify-content:space-between;align-items:baseline;gap:15px}.verdict b{text-align:right}
+#why{font-size:.95rem;color:var(--quiet);margin-top:12px}
+.resources{padding:10px 0 28px}.resources h2{margin-bottom:14px}
+.resources ul{padding-left:22px;margin:0}.resources li{margin:9px 0}
+footer{border-top:1px solid var(--line);padding-block:22px;color:var(--quiet)}
+@media(max-width:850px){.panel{grid-template-columns:1fr}.matrices{gap:12px}.matrix>*{min-height:38px;aspect-ratio:1}}
+@media(max-width:675px){header,main,footer{padding-inline:15px}.lang a{padding:8px 7px}.matrices{grid-template-columns:1fr;gap:22px}.matrix>*{font-size:1rem;aspect-ratio:1.7;min-height:42px}.tools{gap:11px 16px}.tools label{font-size:.94rem}figure{gap:9px}.matrix{max-width:390px}.result{padding:12px}.sliders{padding:12px}.panel{gap:10px}td,th{padding:8px 3px}table{font-size:.85rem}th{font-size:.8rem}body{overflow-wrap:anywhere}}
+@media(max-width:380px){header,main,footer{padding-inline:10px}.lab{padding:12px}.matrix>*{font-size:.91rem}table{font-size:.79rem}.lang{gap:0}}
+</style>
+</head>
+<body>
+<header><strong>Kim Phuc Tran</strong><nav class="lang" aria-label="Language"><a href="?lang=en" lang="en">EN</a><a href="?lang=fr" lang="fr">FR</a><a href="?lang=nl" lang="nl">NL</a><a href="?lang=vi" lang="vi">VI</a></nav></header>
+<main>
+<div class="hero">
+<a id="back" href="index.html">← DSP</a>
+<h1 data-i="title">Fourier mixing and HCLM</h1>
+<p data-i="intro"></p>
+<div class="actions"><a href="textbook/Digital_Signal_Processing_and_Telecommunications.pdf" lang="en">English PDF</a><a href="textbook/Xu_ly_tin_hieu_so_va_vien_thong.pdf" lang="vi">PDF tiếng Việt</a><a href="https://github.com/kimphuctran/digital-signal-processing-telecommunications/blob/master/labs/research.py">GitHub · labs/research.py</a></div>
+</div>
+<noscript>Enable JavaScript to run the two experiments. The PDF textbooks and Python source remain available above.</noscript>
+<section class="lab" id="mixer">
+<div class="title"><span class="num">01</span><h2 data-i="mix"></h2></div>
+<p class="lead" data-i="mixLead"></p>
+<div class="tools">
+<label><span data-i="row"></span><select id="r"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+<label><span data-i="col"></span><select id="c"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+<label><input id="pair" type="checkbox"><span data-i="odd"></span></label>
+<button type="button" id="reset" data-i="reset"></button>
+</div>
+<div class="matrices">
+<figure><figcaption id="inlabel" data-i="input"></figcaption><div id="input" class="matrix" role="group" aria-labelledby="inlabel"></div></figure>
+<figure><figcaption id="outlabel" data-i="last"></figcaption><div id="last" class="matrix" role="group" aria-labelledby="outlabel"></div></figure>
+<figure><figcaption id="earlylabel" data-i="early"></figcaption><div id="early" class="matrix" role="group" aria-labelledby="earlylabel"></div></figure>
+</div>
+<div class="result" aria-live="polite" aria-atomic="true"><strong id="diff"></strong><p id="case"></p></div>
+<details><summary data-i="scale"></summary>
+<p data-i="axes"></p>
+<div class="equations mono"><span>a = 2πkt / 4 &nbsp; · &nbsp; b = 2πrq / 4</span><span>M[k,r] = ¼ Σ X[t,q] cos(a + b)</span><span>M′[k,r] = ¼ Σ X[t,q] cos(a) cos(b)</span></div>
+<p data-i="loss"></p></details>
+</section>
+<section class="lab" id="control">
+<div class="title"><span class="num">02</span><h2 data-i="control"></h2></div>
+<p class="lead" data-i="controlLead"></p>
+<div class="panel">
+<div class="sliders">
+<div><div class="row"><label for="beta" data-i="beta"></label><output id="betaOut" for="beta"></output></div>
+<input id="beta" type="range" min=".25" max=".6" value=".41" step=".001">
+<div class="ticks" aria-hidden="true"><span id="lo"></span><span id="hi"></span></div>
+<div class="track" aria-hidden="true"><div id="zone"></div><div id="marker"></div></div>
+<p id="bandText" data-i="band"></p></div>
+<div><div class="row"><label for="eta" data-i="eta"></label><output id="etaOut" for="eta"></output></div>
+<input id="eta" type="range" min=".001" max=".15" value=".02" step=".001">
+<div class="ticks" aria-hidden="true"><span id="emin"></span><span id="emax"></span></div></div>
+<div class="presets"><button id="short" type="button"></button><button id="long" type="button"></button></div>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<table><thead><tr><th data-i="measure"></th><th data-i="change"></th><th data-i="limit"></th><th data-i="status"></th></tr></thead>
+<tbody id="checks"></tbody></table>
+<div class="verdict"><div><span data-i="local"></span><b id="localState"></b></div><div><span data-i="finite"></span><b id="stepState"></b></div></div>
+<p id="why"></p>
+</div>
+</div>
+<div class="result"><p data-i="scope"></p></div>
+<details><summary data-i="equations"></summary>
+<div class="equations mono">
+<span>(x,y) = η (β − 1, −2β)</span>
+<span>L = ((1 + x)² + y²) / 2</span>
+<span>H = ln(1 + (1 − 2x + 4y)²) / 2</span>
+<span>R = (y − ½)²</span>
+</div>
+<p data-i="derivative"></p>
+<p data-i="entropy"></p>
+</details>
+</section>
+<section id="reading" class="resources">
+<h2 data-i="reading"></h2>
+<ul><li><a href="https://doi.org/10.1016/j.compind.2022.103692" lang="en">Light-weight federated learning-based anomaly detection for time-series data in industrial control systems</a> · <i>Computers in Industry</i> (2022)</li>
+<li><a href="https://arxiv.org/abs/2605.22940v4" lang="en">Human-Centered Learning Mechanics: Observable Entropy Control under Protected-Risk Constraints</a> · arXiv (2026)</li></ul>
+</section>
+</main><footer><a id="course" href="index.html">DSP</a><span>Kim Phuc Tran · 2026</span></footer>
+<script>
+'use strict';
+const copy={
+language:["Language","Ngôn ngữ","Langue","Taal"],
+course:["Digital Signal Processing and Telecommunications","Xử lý tín hiệu số và ứng dụng trong viễn thông","Traitement numérique du signal et télécommunications","Digitale signaalverwerking en telecommunicatie"],
+title:["Fourier mixing and HCLM","Trộn Fourier và HCLM","Mélange de Fourier et HCLM","Fouriermenging en HCLM"],
+intro:["Two experiments from Chapters 20 and 23. See which signals disappear in a Fourier layer, then test how far a learning rule can move in one step.","Hai thí nghiệm ở Chương 20 và 23. Tìm tín hiệu bị mất trong tầng Fourier, rồi kiểm tra mức thay đổi cho phép sau một bước học.","Deux expériences des chapitres 20 et 23. Repérez les signaux qui disparaissent dans une couche de Fourier, puis testez la taille admissible d’un pas d’apprentissage.","Twee experimenten uit hoofdstuk 20 en 23. Ontdek welke signalen in een Fourierlaag verdwijnen en test vervolgens hoe groot een leerstap mag zijn."],
+mix:["When to take the real part","Khi nào nên lấy phần thực?","Quand prendre la partie réelle ?","Wanneer neem je het reële deel?"],
+mixLead:["Choose a cell in X to place a unit impulse. Compare the real part after both FFTs with the result of also discarding the imaginary part after the first FFT. Indices start at zero.","Chọn một ô trong X để đặt xung đơn vị. So sánh việc lấy phần thực sau cả hai phép FFT với trường hợp bỏ phần ảo ngay sau FFT đầu tiên. Chỉ số bắt đầu từ 0.","Choisissez une case de X pour y placer une impulsion unité. Comparez la partie réelle après les deux FFT au résultat obtenu en supprimant aussi la partie imaginaire dès la première FFT. Les indices commencent à zéro.","Kies een cel in X voor een eenheidsimpuls. Vergelijk het reële deel na beide FFT’s met de uitkomst als je ook na de eerste FFT het imaginaire deel weglaat. De indices beginnen bij nul."],
+row:["Row","Hàng","Ligne","Rij"],col:["Column","Cột","Colonne","Kolom"],
+odd:["Add the opposite impulse","Thêm xung đối dấu tại vị trí đối xứng","Ajouter l’impulsion opposée","Tegengestelde impuls toevoegen"],
+reset:["Reset","Đặt lại","Réinitialiser","Herstellen"],
+input:["Input X","Đầu vào X","Entrée X","Invoer X"],
+last:["Real part at the end · M","Lấy phần thực cuối cùng · M","Partie réelle à la fin · M","Reëel deel op het einde · M"],
+early:["Real part after each FFT · M′","Lấy phần thực sau mỗi FFT · M′","Partie réelle après chaque FFT · M′","Reëel deel na elke FFT · M′"],
+different:["Different entries","Số ô khác nhau","Cases différentes","Verschillende cellen"],
+gap:["At (1,1) the two phase factors each contribute an imaginary term. Discarding either one erases their real product.","Tại (1,1), mỗi thừa số pha đều có phần ảo. Bỏ một phần ảo sẽ làm mất tích thực của hai phần đó.","En (1,1), chaque facteur de phase apporte un terme imaginaire. En supprimer un efface leur produit réel.","Op (1,1) dragen beide fasefactoren een imaginaire term bij. Laat je er één weg, dan verdwijnt hun reële product."],
+same:["These results coincide for this impulse. Choose row 1 and column 1 to expose the missing term.","Với xung này hai kết quả trùng nhau. Chọn hàng 1 và cột 1 để thấy số hạng bị mất.","Les résultats coïncident pour cette impulsion. Choisissez la ligne 1 et la colonne 1 pour révéler le terme perdu.","Voor deze impuls zijn de uitkomsten gelijk. Kies rij 1 en kolom 1 om de ontbrekende term te zien."],
+vanish:["The two impulses form a jointly odd pattern. The Fourier coefficients are purely imaginary, so the real mixer returns zero.","Cặp xung tạo mẫu lẻ khi đảo đồng thời hai chỉ số. Các hệ số Fourier thuần ảo nên đầu ra thực bằng không.","Cette paire est impaire sous l’inversion simultanée des deux indices. Ses coefficients de Fourier sont imaginaires purs et leur partie réelle est nulle.","Het paar is oneven bij gelijktijdige omkering van beide indices. De Fouriercoëfficiënten zijn zuiver imaginair, dus het reële deel is nul."],
+cancel:["This cell is its own reflection. The impulses already cancel in X. Try (1,1) to see a nonzero input vanish.","Ô này trùng với ảnh đối xứng của nó. Hai xung triệt tiêu ngay trong X. Hãy thử (1,1) để thấy đầu vào khác không bị mất.","Cette case est son propre reflet. Les impulsions s’annulent déjà dans X. Essayez (1,1) pour voir disparaître une entrée non nulle.","Deze cel is haar eigen spiegelbeeld. De impulsen heffen elkaar al op in X. Probeer (1,1) om een niet-nul invoer te zien verdwijnen."],
+scale:["Why does the scale equal ¼?","Vì sao hệ số chuẩn hóa bằng ¼?","D’où vient le facteur ¼ ?","Waar komt de factor ¼ vandaan?"],
+axes:["Each unitary four-point FFT contributes a factor ½. Sum over the input row t and column q, from 0 to 3, for each output (k,r).","Mỗi FFT đơn vị bốn điểm đóng góp hệ số ½. Với từng đầu ra (k,r), lấy tổng theo hàng t và cột q của đầu vào từ 0 đến 3.","Chaque FFT unitaire à quatre points apporte un facteur ½. Pour chaque sortie (k,r), sommez sur les lignes t et colonnes q de 0 à 3.","Elke unitaire vierpunts-FFT levert een factor ½. Sommeer voor elke uitvoer (k,r) over invoerrij t en kolom q, van 0 tot 3."],
+loss:["The early projection loses −sin(a) sin(b). The opposite impulse has value −1 at (−t mod 4, −q mod 4). This isolates the jointly odd component up to a scale factor.","Lấy phần thực sớm làm mất số hạng −sin(a) sin(b). Xung đối dấu có giá trị −1 tại (−t mod 4, −q mod 4). Cặp xung giúp tách thành phần lẻ theo cả hai chỉ số, sai khác một hệ số tỷ lệ.","La projection précoce supprime −sin(a) sin(b). L’impulsion opposée vaut −1 en (−t mod 4, −q mod 4). On isole ainsi la composante impaire par inversion simultanée, à un facteur près.","De vroege projectie verwijdert −sin(a) sin(b). De tegengestelde impuls is −1 op (−t mod 4, −q mod 4). Zo blijft, op een schaalfactor na, het oneven deel onder gelijktijdige omkering over."],
+control:["Testing an HCLM update","Kiểm tra một bước cập nhật HCLM","Tester une mise à jour HCLM","Een HCLM-update toetsen"],
+controlLead:["Choose a direction β and a step size η. All three changes must stay at or below their limits. Compare the two preset steps with β fixed at 0.41.","Chọn hệ số hướng β và bước học η. Cả ba mức thay đổi phải nhỏ hơn hoặc bằng giới hạn tương ứng. So sánh hai bước mẫu với β cố định ở 0,41.","Choisissez la direction β et le pas η. Chaque variation doit rester inférieure ou égale à sa limite. Comparez les deux pas proposés à β fixé à 0,41.","Kies een richting β en stapgrootte η. Elke verandering moet kleiner dan of gelijk zijn aan haar grens. Vergelijk beide voorbeelden met β vast op 0,41."],
+beta:["Direction β","Hệ số hướng β","Direction β","Richting β"],
+eta:["Step size η","Bước học η","Pas η","Stapgrootte η"],
+band:["Local interval 0.40 ≤ β ≤ 0.42","Khoảng cục bộ 0,40 ≤ β ≤ 0,42","Intervalle local 0,40 ≤ β ≤ 0,42","Lokaal interval 0,40 ≤ β ≤ 0,42"],
+measure:["Quantity","Đại lượng","Grandeur","Grootheid"],
+change:["Change","Thay đổi","Variation","Verschil"],
+limit:["Limit","Giới hạn","Limite","Grens"],
+status:["Result","Kết quả","Résultat","Resultaat"],
+task:["Loss L","Tổn thất L","Perte L","Verlies L"],
+proxy:["Proxy H","Chỉ báo H","Indicateur H","Indicator H"],
+risk:["Risk R","Rủi ro R","Risque R","Risico R"],
+pass:["Pass","Đạt","Conforme","Voldoet"],
+fail:["Fail","Chưa đạt","Échec","Voldoet niet"],
+local:["Local direction","Hướng cục bộ","Direction locale","Lokale richting"],
+finite:["Actual step","Bước thực tế","Pas réel","Werkelijke stap"],
+ok:["All three limits hold for this step. Increase η while keeping β fixed to test the effect of curvature.","Bước này thỏa cả ba giới hạn. Giữ β cố định và tăng η để kiểm tra ảnh hưởng của độ cong.","Les trois limites sont respectées. Augmentez η à β constant pour observer l’effet de la courbure.","Deze stap voldoet aan alle drie de grenzen. Verhoog η bij vaste β om het effect van kromming te zien."],
+reduce:["The direction passes the derivative test. The actual change exceeds a limit. Reduce η or adjust β.","Hướng thỏa điều kiện đạo hàm nhưng bước thực tế vượt giới hạn. Hãy giảm η hoặc chỉnh β.","La direction satisfait le test des dérivées, mais une variation dépasse sa limite. Réduisez η ou ajustez β.","De richting doorstaat de afgeleidentoets, maar een werkelijke verandering overschrijdt de grens. Verlaag η of pas β aan."],
+adjust:["At least one slope violates the local conditions. Move β into the green interval and try a small step.","Ít nhất một độ dốc vi phạm điều kiện cục bộ. Đưa β vào khoảng màu xanh lá và thử bước nhỏ.","Une pente au moins viole les conditions locales. Placez β dans la zone verte et testez un petit pas.","Minstens één helling schendt de lokale voorwaarden. Zet β in het groene interval en probeer een kleine stap."],
+scope:["This example checks three synthetic functions. A deployment decision requires independent paired data and a plan for reverting the update, as in Chapter 24.","Ví dụ này kiểm tra ba hàm mô phỏng. Quyết định triển khai cần dữ liệu ghép cặp độc lập và phương án khôi phục phiên bản trước như ở Chương 24.","Cet exemple vérifie trois fonctions simulées. Le déploiement exige des données appariées indépendantes et un plan de retour à la version précédente, comme au chapitre 24.","Dit voorbeeld toetst drie gesimuleerde functies. Voor ingebruikname zijn onafhankelijke gepaarde gegevens en een terugvalplan nodig, zoals in hoofdstuk 24."],
+equations:["Inspect the functions and their slopes","Xem các hàm và đạo hàm","Examiner les fonctions et leurs dérivées","Bekijk de functies en hun afgeleiden"],
+derivative:["Subtract each value at (0,0). At η = 0 the slopes in the chosen direction are β − 1, 1 − 5β and 2β. Comparing them with −0.5, −1 and 0.84 yields the green interval.","Trừ đi giá trị từng hàm tại (0,0). Khi η = 0, đạo hàm theo hướng đã chọn là β − 1, 1 − 5β và 2β. So sánh với −0,5, −1 và 0,84 cho khoảng màu xanh lá.","Soustrayez chaque valeur en (0,0). À η = 0, les dérivées directionnelles sont β − 1, 1 − 5β et 2β. La comparaison avec −0,5, −1 et 0,84 donne la zone verte.","Trek van elke functie de waarde in (0,0) af. Bij η = 0 zijn de richtingsafgeleiden β − 1, 1 − 5β en 2β. Vergelijking met −0,5, −1 en 0,84 geeft het groene interval."],
+entropy:["H is a log-variance proxy with unit noise variance and natural logarithms. R measures the protected objective in this example. Its permitted increase is 0.84η.","H là chỉ báo dựa trên logarit tự nhiên của phương sai sau khi cộng phương sai nhiễu đơn vị. R đo mục tiêu cần bảo vệ. Mức tăng cho phép là 0,84η.","H utilise le logarithme naturel de la variance augmentée d’une variance de bruit unité. R mesure l’objectif protégé. Sa hausse admissible est de 0,84η.","H gebruikt de natuurlijke logaritme van de variantie plus een ruisvariantie van één. R meet de beschermde doelstelling. De toegestane stijging is 0,84η."],
+reading:["Research articles","Bài báo nghiên cứu","Articles de recherche","Onderzoeksartikelen"]
+};
+const $=id=>document.getElementById(id);
+const languages=['en','vi','fr','nl'];
+const ix=Math.max(0,languages.indexOf(new URLSearchParams(location.search).get('lang')));
+const lang=languages[ix],t=key=>copy[key][ix];
+document.documentElement.lang=lang;
+document.title=t('title')+' | Kim Phuc Tran';
+document.querySelector('.lang').setAttribute('aria-label',t('language'));
+document.querySelector('.lang a[lang="'+lang+'"]').setAttribute('aria-current','page');
+document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});
+$('back').href=$('course').href='index.html?lang='+lang;
+$('back').textContent='← '+t('course');$('course').textContent=t('course');
+function fmt(x,places=3,min=0){
+  return (Math.abs(x)<0.5*10**(-places)?0:x).toLocaleString(lang,{maximumFractionDigits:places,minimumFractionDigits:min,useGrouping:false}).replace('-','−');
+}
+// The real and imaginary parts of the four roots of unity are exact integers.
+// Evaluate the 4 × 4 DFT directly to show when the intermediate projection occurs.
+function mix(row,col,pair){
+  const X=Array(16).fill(0),last=[],early=[],cos=[1,0,-1,0];
+  X[4*row+col]=1;
+  if(pair) X[4*((4-row)%4)+(4-col)%4]-=1;
+  for(let k=0;k<4;k++)for(let r=0;r<4;r++){
+    let a=0,b=0;
+    for(let i=0;i<16;i++){
+      const u=k*Math.floor(i/4),v=r*(i%4);
+      a+=X[i]*cos[(u+v)%4]/4;
+      b+=X[i]*cos[u%4]*cos[v%4]/4;
+    }
+    last.push(a); early.push(b);
+  }
+  return {X,last,early,count:last.filter((v,i)=>v!==early[i]).length};
+}
+function controller(beta,eta){
+  const x=eta*(beta-1),y=-2*eta*beta,s=1-2*x+4*y;
+  const delta=[((1+x)**2+y*y-1)/2,(Math.log1p(s*s)-Math.LN2)/2,(y-.5)**2-.25];
+  const bounds=[-.5,-1,.84],limit=bounds.map(d=>eta*d);
+  const local=[beta-1,1-5*beta,2*beta].every((v,i)=>v<=bounds[i]+1e-12);
+  const pass=delta.map((d,i)=>d<=limit[i]+1e-12);
+  return {delta,limit,pass,local,ok:pass.every(Boolean)};
+}
+const grids={};
+for(const id of ['input','last','early']){
+  grids[id]=Array.from({length:16},(_,i)=>{
+    const el=document.createElement(id==='input'?'button':'span');
+    if(id==='input'){
+      el.type='button';
+      el.addEventListener('click',()=>{$('r').value=String(Math.floor(i/4));$('c').value=String(i%4);drawMix()});
+    }
+    $(id).appendChild(el);
+    return el;
+  });
+}
+function drawMix(){
+  const r=+$('r').value,c=+$('c').value,pair=$('pair').checked;
+  const {X,last,early,count}=mix(r,c,pair);
+  for(const [id,values] of Object.entries({input:X,last,early})){
+    values.forEach((v,i)=>{
+      const el=grids[id][i];el.textContent=fmt(v,2);
+      el.className=v>0?'pos':v<0?'neg':'';
+      const desc=t('row')+' '+Math.floor(i/4)+', '+t('col')+' '+i%4+' · '+el.textContent;
+      el.title=desc;
+      if(id==='input'){el.setAttribute('aria-pressed',String(4*r+c===i));el.setAttribute('aria-label',desc)}
+    });
+  }
+  $('diff').textContent=t('different')+'  '+count+'/16    ·    M[1,1] = '+fmt(last[5],2)+'    ·    M′[1,1] = '+fmt(early[5],2);
+  $('case').textContent=t(pair?(X.some(Boolean)?'vanish':'cancel'):(count?'gap':'same'));
+}
+for(const id of ['r','c','pair'])$(id).addEventListener('change',drawMix);
+$('reset').addEventListener('click',()=>{$('r').value='1';$('c').value='1';$('pair').checked=false;drawMix()});
+const rows=['task','proxy','risk'].map(key=>{
+  const tr=document.createElement('tr');
+  const cells=Array.from({length:4},()=>tr.appendChild(document.createElement('td')));
+  cells[0].textContent=t(key);$('checks').appendChild(tr);return cells;
+});
+function state(el,yes){el.textContent=t(yes?'pass':'fail');el.className=yes?'pass':'fail'}
+function position(b){return 100*(b-.25)/.35}
+$('zone').style.left=position(.4)+'%';$('zone').style.width=(position(.42)-position(.4))+'%';
+for(const [id,val] of Object.entries({lo:.25,hi:.6,emin:.001,emax:.15}))$(id).textContent=fmt(val);
+function drawControl(){
+  const beta=+$('beta').value,eta=+$('eta').value;
+  $('betaOut').textContent=fmt(beta,3,3);$('etaOut').textContent=fmt(eta,3,3);
+  $('marker').style.left=position(beta)+'%';
+  const {delta,limit,pass,local,ok}=controller(beta,eta);
+  rows.forEach((cells,i)=>{
+    const dp=Math.abs(delta[i]-limit[i])<1e-5?9:5;
+    cells[1].textContent=fmt(delta[i],dp,5);cells[2].textContent='≤ '+fmt(limit[i],5,5);
+    state(cells[3],pass[i]);
+  });
+  state($('localState'),local);state($('stepState'),ok);
+  $('why').textContent=t(!local?'adjust':ok?'ok':'reduce');
+}
+for(const id of ['beta','eta'])$(id).addEventListener('input',drawControl);
+for(const [id,val] of [['short',.02],['long',.1]]){
+  $(id).textContent='β '+fmt(.41)+' · η '+fmt(val,2,2);
+  $(id).addEventListener('click',()=>{$('beta').value='0.41';$('eta').value=String(val);drawControl()});
+}
+drawMix();drawControl();
+</script>
+</body></html>

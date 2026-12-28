@@ -1,0 +1,37 @@
+\section{How variable is a spectral feature?}
+
+Two receivers can report the same RMS noise level while producing very different false alarm rates. A detector based on the average of consecutive readings is sensitive to slow fluctuations. A detector based on their differences emphasizes fast ones. To choose a threshold, first identify the covariance seen by the particular feature.
+
+\subsection{Propagation of covariance}
+
+Let \(x[n]\) be a centered, real, stationary process with variance \(\sigma_x^2\) and lag-one correlation \(\rho\). Form a local mean \(u[n]\) and a local contrast \(v[n]\):
+\[
+ u[n]=\frac{x[n]+x[n-1]}{2},\qquad
+ v[n]=\frac{x[n]-x[n-1]}{2}.
+\]
+Expand each square and replace the cross product by its expectation \(\rho\sigma_x^2\). This gives
+\[
+ \mathbb E[u^2]=\tfrac12\sigma_x^2(1+\rho),\qquad
+ \mathbb E[v^2]=\tfrac12\sigma_x^2(1-\rho).
+\]
+For the earlier AR(1) example with \(a=0.8\), the variance is \(25/9\). The mean carries power \(2.5\), while the contrast carries \(5/18\). Their sum recovers \(25/9\). With white noise of the same variance, each receives half the total power. A threshold chosen on white noise may be severely miscalibrated when applied to either feature.
+
+The same calculation extends to a real filter with coefficient vector \(b\) and input covariance matrix \(C\). Its output variance is \(b^\mathsf{T}Cb\). For complex inputs use the conjugate in the covariance and the Hermitian transpose in the quadratic form. These formulas describe a linear layer before a nonlinear activation.
+
+\subsection{Estimating power in a band}
+
+For a frame of \(L\) samples at rate \(f_s\), take a real window \(w\) and an unnormalized \(N\)-point DFT \(S[k]\) of the windowed samples, with \(N\geq L\). A two-sided estimate in squared input units per hertz is
+\[
+ P[k]=\frac{|S[k]|^2}{f_s\sum_{r=0}^{L-1} w[r]^2}.
+\]
+Multiply by \(f_s/N\) when summing over a band. Summing all bins reproduces the window-weighted mean square by Parseval's identity. For real data and a one-sided estimate, double bins with distinct negative-frequency partners. The resulting total power is unchanged.
+
+The laboratory uses Welch averaging of 512-sample segments. Frequencies are in cycles per sample. To convert to hertz, multiply frequencies by the physical sampling rate and divide the density by that same rate. Overlapping segments share observations. Averaging reduces variability, but the segment count overstates the number of independent records.
+
+For a learned Fourier representation, compare each selected band's power across separate machine runs and operating speeds. Compute normalization constants using the training runs alone. A narrow band may identify a particular speed even if it carries no evidence of damage.
+
+\paragraph{Exercise.}
+Three consecutive samples have unit variance, lag-one covariance \(0.5\) and lag-two covariance \(0.25\). Find the variance of their average and compare it with the independent case.
+
+\paragraph{Solution.}
+The covariance matrix has three diagonal entries, four entries equal to \(0.5\) and two equal to \(0.25\). The variance is \((3+4(0.5)+2(0.25))/9=11/18\). Independent readings would give \(1/3\), so the independence assumption understates uncertainty.

@@ -1,0 +1,29 @@
+\section{From sensor samples to a usable message}
+
+A vibration monitor sends a block of readings to a gateway. When the radio reports a high bit rate, can the gateway display a warning in time? Answering this question requires two clocks. The sensor clock determines when the last reading becomes available. The radio clock determines when a complete message can leave the transmitter. Processing and queueing add further delays, even on a channel free of errors.
+
+\subsection{Accounting for one transmission}
+
+Take 320 consecutive samples from one sensor operating at \(16\,000\) samples per second. Pack each sample into 12 bits without padding between samples. A sequence number and time stamp occupy 64 bits together. Append a 16-bit error check, then encode all three fields at rate \(3/4\). Assume a compatible code block, with no tail bits or extra padding. The counts at successive interfaces are
+\[
+\begin{aligned}
+B_{\rm samples} &=320(12)=3840,\\
+B_{\rm input} &=3840+64+16=3920,\\
+B_{\rm coded} &=3920/(3/4)=5226\tfrac{2}{3}.
+\end{aligned}
+\]
+The fractional bit exposes an inconsistency in the assumed block. For a code accepting groups of three input bits, append one known zero before encoding. The receiver must know to remove it. This gives \(3921/3=1307\) groups and 5228 coded bits. QPSK carries them in 2614 symbols. Adding 86 synchronization and pilot symbols brings the total to 2700. At one million symbols per second, transmission takes \(2.7\) ms.
+
+A new block arrives every \(320/16\,000=20\) ms. With one transmission per block the transmitter is active for \(13.5\%\) of the time. The long-run sensor rate is \(192\) kbit/s. Dividing 3840 by the much shorter radio burst duration instead gives \(1.422\) Mbit/s. Both figures are correct, but each answers a different engineering question.
+
+\subsection{What the receiver can infer}
+
+Suppose the first sample arrives at time zero. The last arrives at \(319/16\,000\) s. If transmission starts immediately afterwards, the gateway receives the entire block at \(22.6375\) ms. A classifier requiring all 320 samples cannot issue a reliable decision about that block by a deadline of 20 ms measured from its first sample. Even instantaneous inference misses the deadline.
+
+A practical alternative is to compute a feature as each reading arrives. An edge device can update the running sum of squares and transmit a short alarm with the block identifier. The gateway may later request the raw record for review. A burst and a sustained vibration can have the same sum of squares. Check whether the inference task needs their different time patterns before discarding the record.
+
+\paragraph{Exercise.}
+A second design keeps the same frame but uses 16-QAM. Compute the burst duration and the earliest complete reception time. Assume 86 pilot and synchronization symbols as before.
+
+\paragraph{Solution.}
+Four coded bits fit in each data symbol. The frame has \(5228/4+86=1393\) symbols and lasts \(1.393\) ms. Complete reception occurs at \(19.9375+1.393=21.3305\) ms. The gain saves radio time, while the initial collection interval still exceeds the available budget once transmission is included.

@@ -1,0 +1,37 @@
+\section{Lọc dòng dữ liệu theo từng khối}
+
+Một thiết bị vô tuyến truyền số liệu cảm biến theo từng gói. Ranh giới giữa hai gói thường không trùng với một biến đổi vật lý của tín hiệu. Vì vậy, khi lọc cùng một dãy mẫu, ta phải thu được cùng kết quả dù xử lý toàn bộ bản ghi hay chia thành nhiều khối nhỏ. Ví dụ sau cho biết chính xác cần giữ lại những mẫu nào khi chuyển khối.
+
+\subsection{Lưu trạng thái của bộ lọc hữu hạn}
+
+Xét bộ lấy trung bình có trọng số lớn nhất đặt vào mẫu hiện tại:
+\[
+ y[n]=\tfrac12 x[n]+\tfrac13 x[n-1]+\tfrac16 x[n-2].
+\]
+Tổng ba hệ số bằng một nên khi đầu vào không đổi và bộ lọc đã nhận đủ mẫu, đầu ra bằng đầu vào. Giả sử mọi mẫu trước thời điểm 0 đều bằng 0. Chia sáu mẫu \((6,0,3,6,6,0)\) thành hai khối, mỗi khối ba mẫu. Tính lần lượt, ta được
+\[
+\begin{aligned}
+ y[0]&=3,\quad y[1]=2,\quad y[2]=2{,}5,\\
+ y[3]&=6/2+3/3+0/6=4,\\
+ y[4]&=6/2+6/3+3/6=5{,}5,\\
+ y[5]&=0/2+6/3+6/6=3 .
+\end{aligned}
+\]
+Nếu xóa bộ nhớ ở đầu khối thứ hai, ba kết quả của khối này sẽ là \(3,5,3\). Hai kết quả đầu bị sai. Chỉ cần lưu hai mẫu cuối của khối trước theo thứ tự thời gian, ở đây là \(0,3\), ta có đủ các số hạng bị thiếu. Với bộ lọc dài \(L\), cách tính trực tiếp cần giữ \(L-1\) mẫu trước đó.
+
+Nếu bản ghi kết thúc tại mẫu thứ 5 và giả sử đầu vào bằng 0 sau đó, phần đuôi còn \(y[6]=1\) và \(y[7]=0\). Tính cả phần đuôi, tổng đầu ra bằng 21, đúng bằng tổng đầu vào. Đây là một phép kiểm tra khi lập trình tích chập tuyến tính đầy đủ. Với dòng dữ liệu đang truyền, việc tự điền số 0 vào phần đuôi lại đưa vào một giả thiết chưa có căn cứ về các mẫu sắp tới.
+
+\subsection{Biểu diễn bộ lọc bằng một lớp mạng nơ-ron}
+
+Nhiều thư viện học sâu thực hiện tích vô hướng giữa một hàng trọng số và các mẫu theo thứ tự thời gian trong cửa sổ trượt. Khi cửa sổ kết thúc tại \(n\), phép tính cần dùng là
+\[
+ [\,1/6,\ 1/3,\ 1/2\,]
+ \begin{bmatrix}x[n-2]\\x[n-1]\\x[n]\end{bmatrix}.
+\]
+Thứ tự trọng số đảo ngược so với đáp ứng xung. Bộ lọc đối xứng có thể che giấu lỗi đảo thứ tự, vì vậy hãy thử ví dụ bất đối xứng trên. Chỉ đệm hai số 0 bên trái khi khởi động. Nếu đặt mẫu cần dự đoán ở giữa cửa sổ, ta phải chờ thêm một mẫu tương lai.
+
+\paragraph{Bài tập.}
+Gói chứa \((6,6,0)\) bị mất. Gói kế tiếp bắt đầu bằng \((3,0,6)\). Nếu không có mô hình cho dữ liệu bị mất, từ mẫu nào ta khôi phục chính xác được đầu ra?
+
+\paragraph{Lời giải.}
+Kết quả thứ nhất phụ thuộc hai mẫu chưa biết, kết quả thứ hai phụ thuộc một mẫu chưa biết. Kết quả thứ ba chỉ dùng mẫu đã nhận và bằng \(6/2+0/3+3/6=3{,}5\). Cần đánh dấu hai kết quả đầu là chưa chắc chắn để bộ phát hiện phía sau không nhầm biến động do điền dữ liệu với một xung thực.

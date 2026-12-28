@@ -1,0 +1,187 @@
+\chapter{A radio link for vibration monitoring}
+
+\section{Design question and deliverables}
+
+A sensor samples one vibration channel at \(16\) kHz with 12-bit
+resolution. An operator needs an inspection decision within \(16\) ms
+of the start of each observation window. A maintenance engineer also
+wants enough data to investigate unexpected alarms. Decide when to
+transmit the waveform, a set of spectral features or an alarm alone.
+Treat the deadline as a design assumption for this exercise.
+
+Submit a frame diagram, a reproducible experiment, a table of errors
+and delays, and a short recommendation identifying the information lost
+in each mode. Begin with the reference link below. Change one channel
+assumption and one decision rule in separate experiments. State what
+evidence would make you reject the update.
+
+Run \texttt{python labs/link\_project.py} from the repository root.
+The script uses NumPy and synthetic data. It first verifies that a
+noiseless transmission reproduces the original bytes. Preserve this
+test when changing the design.
+
+\section{Construct the source and its three representations}
+
+Each nonoverlapping \(10\) ms record contains \(160\) samples. Let the
+inspection label \(S\) be one with probability \(0.2\). Draw \(U\)
+uniformly on \([0.03,0.17]\) and set \(A=U+0.09S\). With independent
+uniform phases on \([0,2\pi)\), generate
+\[
+\begin{aligned}
+x[n] &= 0.35\cos(2\pi\,1000t_n+\phi_1)\\
+     &\quad +A\cos(2\pi\,2000t_n+\phi_2)+v[n],\\
+t_n &= n/16000,\quad 0\leq n<160.
+\end{aligned}
+\]
+The independent Gaussian sensor noise \(v[n]\) has zero mean and
+standard deviation \(0.04\). Draw a fresh label, amplitude and phases
+for each record. Because the two amplitude ranges overlap, even a
+perfect measurement of \(A\) cannot identify every label.
+
+\paragraph{Raw mode.}
+Round \(2048x[n]\) to the nearest integer and clip to
+\([-2048,2047]\). Pack each signed value in 12-bit two's complement,
+most significant bit first. The payload is \(160(12)=1920\) bits,
+giving \(192\) kbit/s before any overhead.
+
+\paragraph{Feature mode.}
+Divide the quantized integers by \(2048\) to obtain \(u[n]\). Compute
+the RMS value and three single-sided amplitudes using an unnormalized
+160-point DFT,
+\[
+r=\sqrt{\frac{1}{160}\sum_{n=0}^{159}u[n]^2},\qquad
+a_k=\frac{2|U_k|}{160},\quad k\in\{10,20,30\}.
+\]
+The bin spacing is \(100\) Hz. The three amplitudes describe 1, 2 and
+3 kHz. Store \(r,a_{10},a_{20},a_{30}\) in that order. Clip each
+value to \([0,1]\), multiply by 65535, round and send an unsigned
+16-bit integer, high byte first. The payload falls to 64 bits.
+Phase and most of the spectrum are lost.
+
+\paragraph{Alarm mode.}
+Compare the reconstructed \(a_{20}\) with a frozen threshold. Send
+one byte containing zero or one. A receiver cannot apply a different
+threshold later unless the sensor retained more information.
+
+\section{Work out the frame budget}
+
+Each mode runs as a separate stream with a known payload length.
+Prepend a 16-bit sequence number and append a 16-bit cyclic redundancy
+check (CRC) over the number and payload. The implementation uses
+\texttt{crc\_hqx} initialized to 65535. Both fields use the high byte
+first. Encode each four bits with the Hamming code of Chapter 11.
+
+Each OFDM symbol uses a unitary 64-point inverse FFT. Activate the
+indices \(-26,\ldots,-1,1,\ldots,26\), with pilots of value one at
+\(\pm7,\pm21\). The receiver knows the channel in this baseline.
+Pilots consume resources even though the receiver does not need them
+for estimation. Map consecutive coded bits to the signs of the real
+and imaginary components of a unit-energy QPSK symbol. The 48 data
+tones carry 96 coded bits. Pad the last symbol with zero bits.
+
+With \(L\) payload bits and an eight-sample cyclic prefix, the symbol
+count and air time at 500,000 complex samples per second are
+\[
+M=\left\lceil\frac{7(L+32)}{4(96)}\right\rceil,\qquad
+T_{\mathrm{air}}=\frac{72M}{500000}.
+\]
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Mode & Coded bits & Padding & \(M\) & Air time (ms)\\
+\midrule
+Raw & 3416 & 40 & 36 & 5.184\\
+Features & 168 & 24 & 2 & 0.288\\
+Alarm & 70 & 26 & 1 & 0.144\\
+\bottomrule
+\end{tabular}
+\end{center}
+The next record can be captured while the previous one is sent.
+Each transmission fits inside the 10 ms arrival interval. Adding
+acquisition time gives \(15.184\), \(10.288\) and \(10.144\) ms.
+These are lower bounds on end-to-end delay. Raw mode leaves only
+\(0.816\) ms for computation, synchronization, scheduling and any
+other delays. Measure them before claiming that a device meets the
+deadline. The reference omits retransmissions and preambles.
+
+\section{Measure the radio link}
+
+Use the normalized channel \(h=(1,0,0,0.35)/\sqrt{1+0.35^2}\).
+Convolve the complete transmitted stream with \(h\) and add circular
+complex white Gaussian noise of power \(10^{-12/10}\) per complex
+sample. This sets a 12 dB reference ratio relative to unit symbol
+energy before the channel. The three-sample memory fits within the
+prefix. Remove the prefix, apply a unitary FFT and divide each data
+tone by the ordinary 64-point DFT of \(h\). Decide the signs, discard
+padding, decode the Hamming blocks and check the CRC.
+
+The RMS error vector magnitude (EVM) uses all transmitted data tones,
+including padding. Let \(X_i\) and \(Z_i\) be the transmitted and
+equalized constellation points. For \(F\) records with \(F_c\)
+exactly recovered, compute
+\[
+\mathrm{EVM}=\sqrt{\frac{\sum_i|Z_i-X_i|^2}{\sum_i|X_i|^2}},
+\qquad G=\frac{L F_c}{0.010 F}.
+\]
+Count the bit error rate (BER) over the entire decoded frame before
+discarding failures. Goodput \(G\) counts only correct payload bits
+per second of monitoring. In simulation the original bits reveal
+undetected errors. In service a CRC pass alone cannot prove equality.
+
+\subsection{Reference run with 1000 records}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Mode & EVM (\%) & BER \((10^{-5})\) & CRC failures & \(G\) (kbit/s)\\
+\midrule
+Raw & 27.44 & 3.43 & 40 & 184.3200\\
+Features & 27.43 & 7.29 & 4 & 6.3744\\
+Alarm & 27.57 & 7.50 & 2 & 0.7984\\
+\bottomrule
+\end{tabular}
+\end{center}
+No undetected frame errors occurred in this run. A shorter frame has
+fewer opportunities to contain an error. The small number of observed
+bit errors makes it unsafe to rank the three methods by BER alone.
+Rerun with a single unit tap to isolate additive noise. Then shorten
+the prefix to two samples on the original channel and measure the
+noiseless error floor. Adapt the initial round-trip test to expect
+interference in this deliberately impaired case.
+
+\section{Audit a proposed change to the alarm threshold}
+
+Use the HCLM principle of reviewing changes in individual decisions.
+Choose a candidate threshold on 2000 independent design records
+(seed 31) by minimizing classification error on the quantized feature
+over \(0.12,0.13,\ldots,0.22\). Lock the resulting threshold \(0.17\)
+and the incumbent \(0.15\) before evaluating 1000 new records (seed
+32). The three radio simulations use noise seeds 40, 41 and 42.
+Both rules receive the same recovered feature packet. If the CRC
+fails, both request inspection. This fallback is an assumption to
+discuss with the operator.
+
+The paired results are 821 records correct under both rules, 26 new
+errors, 97 corrections and 56 errors shared by both. Total errors
+fall from 153 to 82. All 26 new errors are missed inspections.
+For an illustrative acceptance rule allowing at most ten new missed
+inspections per 1000 audit records, keep the incumbent. A population
+claim requires a prespecified confidence bound and a sampling plan.
+For overlapping windows from real machines, reserve entire machines
+or time periods for the audit and analyze dependence within each group.
+
+\paragraph{Further test.}
+Move the second tone to 2050 Hz. Predict which feature becomes biased,
+then compare a single-bin estimator with a band-energy estimator.
+Use new design records for tuning and another untouched audit set.
+Document any change to the fallback and who can authorize it.
+
+\section{Assessment}
+
+Award 20 points for source modeling and FFT scaling, 25 for bit
+packing, coding and frame timing, 25 for reproducible channel tests
+and correct metric denominators, 20 for the independent paired audit
+and fallback, and 10 for a recommendation that explains the remaining
+uncertainty. A waveform archive is useful for diagnosis. Sending
+features routinely and retaining short raw records locally is a
+candidate design whose storage and delay costs still need testing.

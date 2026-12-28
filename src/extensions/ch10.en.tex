@@ -1,0 +1,89 @@
+\section{How much does an alarm tell us?}
+
+A vibration monitor sends \(X=1\) when a machine needs inspection.
+Assume that one window in ten needs inspection and the monitor labels
+the state correctly before transmission. The channel independently
+flips each bit with probability \(0.1\). Let \(Y\) denote what the
+operator receives. In 100 windows, the expected counts are
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+State & \(Y=0\) & \(Y=1\) & Total\\
+\midrule
+Normal, \(X=0\) & 81 & 9 & 90\\
+Inspect, \(X=1\) & 1 & 9 & 10\\
+\midrule
+Total & 82 & 18 & 100\\
+\bottomrule
+\end{tabular}
+\end{center}
+The received bit agrees with the transmitted bit in \(90\%\) of
+windows. Yet only \(9/18\) of the alarms correspond to a real need for
+inspection. To obtain this probability, divide by the number of
+received alarms. Dividing by the number of inspection cases would
+instead give the probability of detecting such a case.
+
+\subsection{Compute the information carried by the bit}
+
+Read the output probabilities from the bottom row. Given either input,
+the output uncertainty is the entropy of the independent flip. Hence
+\[
+\begin{aligned}
+H(Y)&=h_2(0.18)=0.6801,\\
+H(Y\mid X)&=h_2(0.10)=0.4690,\\
+I(X;Y)&=0.2111\ \text{bit per use}.
+\end{aligned}
+\]
+The channel capacity of \(0.5310\) bit per use assumes a uniform input.
+Our source sends a one much less often. If a controller always announces
+a normal state, its accuracy is also \(90\%\), yet its output is constant
+and carries zero information. Accuracy alone hides both the value of
+the received bit and the cost of the missed inspections.
+
+\section{What can a learned receiver recover?}
+
+Suppose a classifier maps \(Y\) to a decision \(Z\), using no additional
+measurement of this machine. Given \(Y\), its remaining randomness is
+independent of \(X\). Expanding the same mutual information in two
+orders gives the data processing inequality \cite{cover}
+\[
+\begin{aligned}
+I(X;Y,Z)&=I(X;Y)+I(X;Z\mid Y)=I(X;Y)\\
+         &=I(X;Z)+I(X;Y\mid Z)\geq I(X;Z).
+\end{aligned}
+\]
+A decision rule can still reduce expected cost. For a missed inspection
+costing five times as much as an unnecessary visit, inspect whenever
+the posterior probability exceeds \(1/6\). The two posteriors are
+\(9/18\) and \(1/82\), so the rule follows the received alarm. In
+units of the cost of an unnecessary visit, it incurs \(9+5(1)=14\)
+per 100 windows, against \(5(10)=50\) for the constant rule.
+
+When an AI receiver also reads temperature \(T\), its input becomes
+\((Y,T)\). The possible extra information is \(I(X;T\mid Y)\).
+Evaluate the new rule on the same held-out machines. Check that the
+temperature reading was available at decision time. A measurement
+taken after inspection can leak the answer into the evaluation.
+
+\subsection{Relate an information rate to bandwidth}
+
+The laboratory curve gives capacity per hertz. At fixed received power
+\(P\) and white noise power \(N_0B\) across bandwidth \(B\), doubling
+the bandwidth halves the signal-to-noise ratio. Thus
+\[
+C(2B)=2B\log_2\left(1+\frac{P}{2N_0B}\right).
+\]
+At an initial ratio of seven, capacity rises from \(3B\) to about
+\(4.34B\) bits per second. A design that holds the ratio fixed requires
+extra power. The capacity calculation also leaves the packet length
+and acceptable error probability unspecified \cite{poly}.
+
+\paragraph{Exercise.}
+A second independent channel flips \(Y\) with probability \(0.1\).
+Find the information about \(X\) retained in its output \(Z\).
+
+\paragraph{Solution.}
+Exactly one flip changes the bit, with probability
+\(2(0.1)(0.9)=0.18\). Then \(P(Z=1)=0.9(0.18)+0.1(0.82)=0.244\).
+The result \(h_2(0.244)-h_2(0.18)=0.1216\) bit per use respects
+the data processing bound.

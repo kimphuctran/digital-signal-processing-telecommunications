@@ -1,0 +1,55 @@
+\chapter{Industrial anomaly detection with ATRAF and FATRAF}
+\label{ch:atraf}
+Suppose a line has four sensor channels. The third is often predictable from the first two, but those relations change as the line speeds up. A large reconstruction error might signal a damaged sensor, a new production regime or a physical fault. We will separate what a model computes from what an alarm means.
+
+\section{Reading the industrial architecture}
+In the 2022 study by Truong and colleagues, including the author of this textbook, ATRAF is the local model and FATRAF is the federated system \cite{atraf}. Follow one window rather than treating the entire architecture as a single black box.
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[font=\sffamily\small,box/.style={draw=sea,rounded corners=2pt,fill=sea!5,minimum height=10mm,text width=32mm,align=center,inner sep=2pt},arr/.style={->,thick,draw=sea}]
+\node[box] (a) at (0,0) {Sensor window};\node[box] (b) at (4,0) {Local encoder};\node[box] (c) at (8,0) {Position and masked attention};
+\node[box] (d) at (8,-1.7) {Two-axis Fourier mixing};\node[box] (e) at (4,-1.7) {Reconstructed code};\node[box] (f) at (0,-1.7) {Error on masked region};
+\draw[arr](a)--(b);\draw[arr](b)--(c);\draw[arr](c)--(d);\draw[arr](d)--(e);\draw[arr](e)--(f);
+\draw[->,dashed,draw=rust] (b.south west) -- (f.north east);
+\end{tikzpicture}
+\caption{Path through the local model. The dashed arrow supplies the true code to the loss. Residual and normalization operations are omitted for clarity.}
+\end{figure}
+\paragraph{Local representation.} Train an encoder $E$ and decoder $D$ to minimize reconstruction error on local windows $S_i$. Keep $C_i=E(S_i)$ for the next stage. The first reconstruction operates on sensor data. The later reconstruction operates on the code. A feature discarded by the first encoder cannot be recovered from the code alone.
+\paragraph{Context and reconstruction.} Add positional information, apply masked self-attention, residual addition, normalization and a position-wise feed-forward sublayer. The subsequent Fourier layer uses the two forward DFTs of Eq. (13) in \cite{atraf}, retaining the real part after both. This replaces the mixing operation in that layer. The surrounding feed-forward and residual operations remain. A final network reconstructs the code. For masked indices $B$, form a score
+\[
+ e_i=\left(\sum_{t\in B}\sum_{q=1}^d (C_{itq}-\widehat C_{itq})^2\right)^{1/2}.
+\]
+For residuals $0.3$ and $-0.4$, the norm is $0.5$. Duplicating the same two residuals multiplies the score by $\sqrt2$. If the number of masked positions changes, recalibrate the threshold or justify a normalization. The article estimates a quantile by kernel smoothing. The classroom experiment below uses an order statistic so that its calibration is transparent.
+
+\section{A controlled classroom comparison}
+Run \texttt{reconstruction()} in \texttt{labs/research.py}. We supply a synthetic code directly. Each independent window has 16 rows and four columns $(\cos u,\sin u,\cos 2u,\sin 2u)$ with $u=2\pi ft/16+\phi$, uniform phase and independent Gaussian noise of standard deviation $0.085$. The reference rate is $f=1$ cycle per window. In affected windows the first channel at indices 7 and 8 has an added offset of $0.52$.
+Zero the two hidden rows before adding positions, and suppress their key columns in attention. Verify that changing the hidden measurements alone cannot change the design matrix. Compare three fixed feature maps. The first uses the masked input plus position. The second adds one attention operation with identity projections, a residual and normalization. The third adds a normalized Fourier residual. Every map is flattened to 64 features and augmented by a constant. For each of the three designs $D$, fit only the same type of readout to eight target values $B$,
+\[
+ (D^\top D+0.1 I_{65})W=D^\top B,\qquad W\in\mathbb R^{65\times8}.
+\]
+The ridge penalty also covers the intercept. Fit on 800 normal windows. Calibrate on 399 new normal windows, using the 380th smallest score because $\lceil400(1-0.05)\rceil=380$. With exchangeable continuous scores and a frozen model, the chance of exceeding that order statistic for one further normal record is $20/400$. A fixed test sample need not yield exactly 5 percent.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Features & Cutoff & FPR & TPR & FPR $+15\%$ & TPR $+15\%$\\
+\midrule
+Input & 0.3554&0.042&1.000&0.598&1.000\\
+Attention & 0.3637&0.042&1.000&0.854&1.000\\
+Hybrid & 0.3844&0.058&1.000&0.882&0.998\\
+\bottomrule\end{tabular}\end{center}
+\plotd{shift}{Synthetic test with 500 windows per class and speed. FPR counts alarms among normal windows and TPR counts detections among affected windows.}
+Under the speed shift, the hybrid raises 441 false alarms in 500 normal windows. The test changes the operating regime while holding the threshold fixed. Even the simplest readout fails. Re-estimate speed from a tachometer, resample by shaft angle and rerun the comparison on new runs. The experiment has no learned autoencoder, trained attention projections or full Transformer optimization. It tests a failure mechanism and cannot rank the published architectures.
+
+\section{What is shared across sites?}
+In FATRAF, local encoders compress the input and the server aggregates trainable parameters of the Transformer--Fourier block \cite{atraf,fed}. A parameter-free DFT needs no weight transfer. Before averaging, check that sensor units, channel order, coding conventions and target meanings agree. Local encoders can otherwise express similar physical states in different coordinate systems.
+\paragraph{Exercise and solution.} Run \texttt{fed()}. Two sites fit separate ridge readouts on 600 and 200 windows. Their one-round weighted average is $0.75W_A+0.25W_B$. Is it the pooled solution? In general, solving a linear system does not commute with averaging its solutions. On 250 fresh windows per site, the mean squared residual norms are $0.1031,0.2402$ after averaging and $0.0866,0.0980$ after pooled training. The pooled fit is a diagnostic reference requiring both data sets. A fair field comparison must also harmonize regularization scaling, local training schedules and communication budgets.
+
+\section{Why do the fitted weights differ?}
+Consider a single coefficient $w$ without an intercept. At site $j$, let $g_j$ be the sample mean of $x^2$ and $b_j$ the sample mean of $xy$. Minimize the mean squared error plus $\lambda w^2$ at each site. Differentiating gives $w_j=b_j/(g_j+\lambda)$. If $\alpha$ is the fraction of samples held by site A, pooling instead gives
+\[
+w_{\rm pool}=\frac{\alpha b_A+(1-\alpha)b_B}
+{\alpha g_A+(1-\alpha)g_B+\lambda}.
+\]
+Set $\alpha=3/4$, $\lambda=1$, $(g_A,b_A)=(1,2)$ and $(g_B,b_B)=(9,0)$. Local estimates are $1$ and $0$, so their average is $0.75$. Pooling yields $1.5/4=0.375$. The denominator weights the evidence by the energy of the input. The gap persists even when each site solves its own problem exactly.
+
+\paragraph{A diagnostic for the next experiment.}
+Repeat with $g_A=g_B$ and the same penalty. The denominators now agree and the two answers coincide. For a multichannel sensor, replace $g_j$ by the local matrix of second moments of the features. Which operating speed changes that matrix most? To separate a change in signal scale from a change in the prediction task, compare the matrices before and after a common normalization fitted only on training data.

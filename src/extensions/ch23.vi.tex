@@ -1,0 +1,53 @@
+\chapter{Điều khiển bước cập nhật thông tin trong HCLM}
+\label{ch:controller}
+Người vận hành muốn biểu diễn mới gọn hơn. Kỹ sư huấn luyện cần giảm hàm mất mát. Kỹ sư phụ trách một chế độ hiếm đặt giới hạn suy giảm hiệu năng của chế độ đó. Trước khi chọn tốc độ học, cần xác định liệu có hướng cập nhật cục bộ nào đáp ứng đồng thời cả ba yêu cầu.
+
+\section{Suy ra khoảng hệ số khả thi}
+Dùng phản hồi thông tin vô hướng trong \cite{hclm}. Tại bộ tham số hiện hành, đặt $g=\nabla L$ và $h=\nabla H_\nu$, với $L$ là mất mát của nhiệm vụ và $H_\nu$ lấy từ Chương~\ref{ch:proxy}. Chọn ma trận mêtric $M$ đối xứng xác định dương. Đặt
+\begin{align}
+ w&=-M^{-1}(g+\beta h),\qquad 0\le\beta\le\bar\beta,\\
+ a&=g^\top M^{-1}g,\qquad b=g^\top M^{-1}h,\qquad c=h^\top M^{-1}h .
+\end{align}
+Lấy đạo hàm theo hướng $w$. Ta có $\dot L=-a-\beta b$ và $\dot H_\nu=-b-\beta c$. Muốn giữ tỷ lệ $\kappa\in(0,1]$ của tốc độ giảm mất mát ban đầu và giảm đại lượng thay thế với tốc độ ít nhất $r$, cần
+\[
+ a+\beta b\ge\kappa a,\qquad b+\beta c\ge r.
+\]
+Nếu $c>0$, cận dưới là $\max(0,(r-b)/c)$. Khi $b<0$, cận trên là $\min(\bar\beta,(1-\kappa)a/(-b))$. Với $b\ge0$, điều kiện về nhiệm vụ không thêm cận trên. Nếu $c=0$, tính xác định dương cho $h=0$ và $b=0$, nên không thể đáp ứng yêu cầu giảm dương ở bậc nhất. Khi giao rỗng, cần đề xuất hướng khác hoặc giữ nguyên mô hình. Ép cận dưới về cận trên sẽ âm thầm bỏ đi một yêu cầu.
+
+\section{Ví dụ tính từ các giá trị thăm dò cụ thể}
+Cho $\theta=(x,y)$, ban đầu bằng $(0,0)$, và $M=I_2$. Vectơ $u=(-1,0,1)^\top$ có phương sai mẫu bằng một. Biểu diễn có một cột $Z=(1-2x+4y)u$ với $\nu=1$. Mất mát nhiệm vụ $L$, đại lượng thay thế $H$ và mất mát cần bảo vệ $R$ trong ví dụ này là
+\begin{align}
+ L&=\tfrac12\big[(1+x)^2+y^2\big],\qquad R=(y-1/2)^2,\\
+ H&=\tfrac12\ln\!\big[1+(1-2x+4y)^2\big].
+\end{align}
+Lấy đạo hàm tại gốc thu được $g=(1,0)^\top$, $h=(-1,2)^\top$ và $\nabla R=(0,-1)^\top$. Do đó $(a,b,c)=(1,-1,5)$ và $w=(\beta-1,-2\beta)^\top$. Chọn $\kappa=0{,}5$, $r=1$ và $\bar\beta=1$, ta có
+\[
+ 1-\beta\ge0.5,\qquad 5\beta-1\ge1,\qquad
+ \dot R=2\beta\le0.84 .
+\]
+Hai điều kiện đầu cho $[0{,}4;0{,}5]$. Giới hạn tốc độ tăng rủi ro $0{,}84$ được đặt độc lập thu hẹp khoảng này còn $[0{,}4;0{,}42]$. Giới hạn ấy cho phép một mức suy giảm nhỏ. Yêu cầu hoàn toàn không suy giảm sẽ khiến khoảng khả thi rỗng. Người chịu trách nhiệm đặt giới hạn cần hiểu rõ sự khác biệt này.
+\plotd{control}{Bên trái, trọng số phổ đạt đỉnh tại mức phương sai nhiễu. Bên phải, miền tô màu thỏa ba bất đẳng thức cục bộ trong ví dụ.}
+
+\section{Kiểm tra bước hữu hạn}
+Chọn $\beta=0{,}41$ và tính $\theta^+=\theta+\eta w$. Vì $w=(-0{,}59,-0{,}82)^\top$, thay trực tiếp vào ta được
+\begin{align}
+ \Delta L&=-0.59\eta+0.51025\eta^2,\\
+ \Delta H&=\tfrac12\ln\left(\frac{1+(1-2.10\eta)^2}{2}\right),\\
+ \Delta R&=0.82\eta+0.6724\eta^2 .
+\end{align}
+So sánh ba thay đổi lần lượt với $-0{,}5\eta$, $-\eta$ và $0{,}84\eta$. Cột cuối dưới đây là mức tăng cho phép của $R$.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+$\eta$ & $\Delta L$ & $\Delta H$ & $\Delta R$ & $0.84\eta$\\\midrule
+0.02&$-0.011596$&$-0.020994$&$0.016669$&$0.016800$\\
+0.10&$-0.053898$&$-0.104097$&$0.088724$&$0.084000$\\\bottomrule
+\end{tabular}\end{center}
+Cả hai bước giảm đủ mất mát nhiệm vụ và đại lượng thay thế. Chỉ bước nhỏ thỏa giới hạn rủi ro. Riêng bất đẳng thức rủi ro đã đòi hỏi $\eta\le0{,}02/0{,}6724\simeq0{,}02974$ với bước dương. Đạo hàm cục bộ chưa đủ để quyết định chấp nhận bước hữu hạn.
+
+\section{Tính quan sát được làm thay đổi các tác động khả thi}
+Với đầu ra thăm dò khả vi $F(\theta)$ có Jacobian $J_F$, tác động cục bộ của thành phần thông tin là $-\beta J_F M^{-1}h$. Phép chiếu theo mêtric lên các hướng quan sát được là \cite{hclm}
+\[
+ \Pi=M^{-1}J_F^\top(J_FM^{-1}J_F^\top)^\dagger J_F.
+\]
+Lấy $F(x,y)=x$. Khi đó $\Pi h=(-1,0)^\top$. Chỉ chiếu phần can thiệp bổ sung và giữ nguyên hướng giảm mất mát nhiệm vụ. Vận tốc mới bằng $(\beta-1,0)^\top$. Yêu cầu giảm entropy trở thành $\beta-1\ge1$, mâu thuẫn với $\beta\le0{,}5$. Nghiệm chưa chiếu đã dùng thay đổi của $y$ mà đầu ra không quan sát được. Đổi tập thăm dò có thể làm thay đổi kết quả. Trong trường hợp tổng quát phải tính lại tích chéo $g^\top\Pi M^{-1}h$.
+\paragraph{Thực hành và lời giải.} Trong \texttt{research.html}, thử $\beta=0{,}39$ với bước dương rất nhỏ. Vì sao thu nhỏ bước vẫn không cứu được yêu cầu về tốc độ? Tốc độ giảm cục bộ chỉ bằng $5(0{,}39)-1=0{,}95<1$. Bước nhỏ hơn tiến đến tốc độ chưa đạt yêu cầu. Quay lại $\beta=0{,}41$, thử hai độ dài bước rồi thiết kế kiểm định riêng theo Chương~\ref{ch:audit}. Vượt qua các phép kiểm tra tất định này chưa bảo đảm kết quả trên tổng thể.

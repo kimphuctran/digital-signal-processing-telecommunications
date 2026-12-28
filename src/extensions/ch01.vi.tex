@@ -1,0 +1,29 @@
+\section{Từ mẫu đo đến bản tin tại máy thu}
+
+Một thiết bị giám sát rung gửi từng khối mẫu về bộ thu trung tâm. Khi tốc độ truyền trên đường vô tuyến cao, liệu người vận hành có nhận được cảnh báo kịp thời? Muốn trả lời, ta cần xét cả đồng hồ lấy mẫu và đồng hồ phát ký hiệu. Đồng hồ thứ nhất quyết định lúc nào thiết bị có đủ số liệu. Đồng hồ thứ hai quyết định thời gian truyền bản tin. Ngay cả khi đường truyền không có lỗi, thiết bị vẫn cần thời gian xử lý và có thể phải chờ đến lượt phát.
+
+\subsection{Đếm số bit và số ký hiệu trong một khung}
+
+Cảm biến lấy \(16\,000\) mẫu mỗi giây. Mỗi khối gồm 320 mẫu liên tiếp, mỗi mẫu chiếm 12 bit. Các mẫu được ghép sát nhau, không chèn bit đệm. Số thứ tự và dấu thời gian chiếm tổng cộng 64 bit. Thêm 16 bit kiểm tra lỗi rồi mã hóa toàn bộ với tỷ lệ mã \(3/4\). Tạm giả sử không cần bit kết thúc hay bit đệm. Đếm lần lượt tại ba vị trí, ta được
+\[
+\begin{aligned}
+B_{\rm samples} &=320(12)=3840,\\
+B_{\rm input} &=3840+64+16=3920,\\
+B_{\rm coded} &=3920/(3/4)=5226\tfrac{2}{3}.
+\end{aligned}
+\]
+Kết quả có phần lẻ cho thấy giả thiết về độ dài khối chưa phù hợp. Nếu bộ mã nhận từng nhóm ba bit, cần chèn thêm một bit 0 trước khi mã hóa. Máy thu phải biết vị trí để loại bit này. Có \(3921/3=1307\) nhóm, tương ứng 5228 bit sau mã hóa. Điều chế QPSK cần 2614 ký hiệu dữ liệu. Thêm 86 ký hiệu đồng bộ và hoa tiêu, tổng cộng có 2700 ký hiệu. Với tốc độ một triệu ký hiệu mỗi giây, thời gian phát là \(2{,}7\) ms.
+
+Cứ \(320/16\,000=20\) ms lại có một khối mới. Nếu mỗi khối chỉ phát một lần, máy phát hoạt động trong \(13{,}5\%\) thời gian. Tốc độ dữ liệu trung bình của cảm biến là \(192\) kbit/s. Nếu chỉ tính trong khoảng phát, ta lấy 3840 bit chia cho \(2{,}7\) ms và được xấp xỉ \(1{,}422\) Mbit/s.
+
+\subsection{Thời điểm sớm nhất có thể cảnh báo}
+
+Lấy thời điểm thu mẫu đầu tiên làm mốc 0. Mẫu cuối cùng đến sau \(319/16\,000\) giây. Dù phát ngay sau đó, đến thời điểm \(22{,}6375\) ms máy thu mới nhận đủ khối. Nếu hạn cảnh báo là 20 ms kể từ mẫu đầu tiên, bộ phân loại cần đủ 320 mẫu sẽ trễ hạn ngay cả khi thời gian suy luận bằng không.
+
+Có thể tính dần tổng bình phương các mẫu ngay tại cảm biến rồi gửi cảnh báo kèm số thứ tự khối. Khi cần kiểm tra, máy thu yêu cầu gửi bản ghi gốc. Một xung mạnh và một dao động kéo dài có thể cho cùng tổng bình phương. Trước khi bỏ bản ghi, cần kiểm tra xem mô hình có phải phân biệt hai dạng rung này hay không.
+
+\paragraph{Bài tập.}
+Giữ cấu trúc khung và 86 ký hiệu phụ, chuyển sang 16-QAM. Tính thời gian phát và thời điểm nhận đủ khung sớm nhất.
+
+\paragraph{Lời giải.}
+Mỗi ký hiệu dữ liệu mang bốn bit đã mã hóa. Khung có \(5228/4+86=1393\) ký hiệu, phát trong \(1{,}393\) ms. Máy thu nhận đủ lúc \(19{,}9375+1{,}393=21{,}3305\) ms. Thời gian phát đã giảm nhưng tổng thời gian vẫn vượt hạn cảnh báo.

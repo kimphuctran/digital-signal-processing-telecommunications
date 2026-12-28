@@ -1,0 +1,46 @@
+\RequirePackage{fix-cm}
+\documentclass[graybox,envcountchap,openany]{SNmono}
+\usepackage[paperwidth=170mm,paperheight=244mm,textwidth=124mm,textheight=191mm,centering]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont[Scale=.88]{Liberation Mono}
+\usepackage{amsmath,amssymb,mathtools,booktabs,graphicx,array,etoolbox,tikz,xurl,adjustbox}
+\usepackage[unicode,hidelinks,bookmarksnumbered,pdfpagelabels]{hyperref}
+\usepackage{bookmark}
+\bookmarksetup{depth=2}
+\makeatletter
+\patchcmd{\@maketitle}{{\Large Springer Nature\par}}{}{}{\PackageError{monograph}{Unexpected title-page layout}{}}
+\makeatother
+\renewcommand{\clearemptydoublepage}{\clearpage}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{1}
+\setlength{\emergencystretch}{4em}
+\raggedbottom
+\definecolor{sea}{HTML}{226E93}
+\definecolor{rust}{HTML}{BD521F}
+\newcommand{\plotd}[2]{\begin{figure}[!htb]\centering
+\includegraphics[width=.94\linewidth,height=61mm,keepaspectratio]{../figures/#1.png}
+\caption{#2}\label{fig:#1}\end{figure}}
+\newcommand{\coverplot}{\par\vspace{7mm}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[gray!65,thin] (0,0)--(5.1,0) (6.6,-.8)--(11.9,-.8);
+\draw[sea,thick,samples=170,domain=0:5] plot (\x,{.61*sin(360*\x)+.24*sin(1080*\x)});
+\foreach \x in {0,.2,...,5.01}{\fill[sea] (\x,{.61*sin(360*\x)+.24*sin(1080*\x)}) circle (.85pt);}
+\draw[->,thin] (5.45,0)--(6.23,0);
+\foreach \x/\h in {7.55/1.53,9.45/.602}{\draw[rust,very thick] (\x,-.8)--++(0,\h) node[fill=rust,circle,inner sep=1.5pt]{};}
+\foreach \x in {6.6,7.55,...,11.8}{\draw[gray] (\x,-.8)--++(0,-.07);}
+\end{tikzpicture}\par}
+\makeatletter
+\newcommand{\studyplan}[8]{%
+\begingroup\def\@endpart{\par}\part{#1}%
+\vspace{19mm}
+\noindent{\color{sea}\Large\bfseries #2\par}\vspace{4mm}
+\noindent #3\par\vspace{9mm}
+\begin{center}\begin{tikzpicture}[font=\sffamily\bfseries,box/.style={draw=sea,rounded corners=1.5pt,fill=sea!5,minimum height=11mm,minimum width=30mm}]
+\node[box] (a) at (0,0) {#6};\node[box] (b) at (4.1,0) {#7};\node[box] (c) at (8.2,0) {#8};
+\draw[->,thick,draw=sea](a)--(b);\draw[->,thick,draw=sea](b)--(c);
+\end{tikzpicture}\end{center}
+\vspace{7mm}\noindent{\bfseries #4\par}\smallskip\noindent #5\par
+\endgroup\clearpage}
+\makeatother

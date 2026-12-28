@@ -1,0 +1,33 @@
+\section{Thiết kế bộ đổi tốc độ theo dải tần hữu ích}
+
+Máy thu lấy mẫu ở \(20\) kHz, còn bộ trích xuất đặc trưng nhận dữ liệu ở \(5\) kHz. Tín hiệu hữu ích có tần số đến \(1{,}8\) kHz. Một bộ truyền động gần đó gây nhiễu mạnh ở \(3{,}6\) kHz. Nếu cứ bốn mẫu giữ một mà không lọc trước, nhiễu sẽ gập về \(|3{,}6-5|=1{,}4\) kHz, nằm trong dải hữu ích. Lúc này, dù dùng bộ lọc lý tưởng để loại nhiễu thì thành phần tín hiệu thật ở \(1{,}4\) kHz cũng bị loại theo.
+
+\subsection{Cần chặn những tần số nào?}
+
+Gọi \(v\) là dãy sau lọc và \(y[n]=v[Dn]\). Ký hiệu \(V\) và \(Y\) lần lượt là biến đổi Fourier thời gian rời rạc của hai dãy. Ta có
+\[
+ Y(e^{j\omega})=\frac1D\sum_{q=0}^{D-1}
+ V\!\left(e^{j(\omega+2\pi q)/D}\right).
+\]
+Để kiểm tra, thay khai triển Fourier của \(V\) vào vế phải. Trung bình các thừa số \(e^{-j2\pi q m/D}\) theo \(q\) bằng 0 trừ khi \(m\) là bội của \(D\). Các số hạng còn lại tạo thành biến đổi của \(v[Dn]\). Như vậy, nhiều tần số đầu vào cùng đóng góp vào một tần số đầu ra.
+
+Nếu chỉ cần bảo vệ khoảng từ 0 đến \(1{,}8\) kHz, dải tần số dương đầu tiên có thể gập vào đó bắt đầu từ \(5-1{,}8=3{,}2\) kHz. Có thể chọn dải chuyển tiếp từ \(1{,}8\) đến \(3{,}2\) kHz nếu sau đó loại bỏ mọi thành phần đầu ra trên \(1{,}8\) kHz. Muốn bảo vệ toàn bộ dải Nyquist đầu ra, dải chắn phải bắt đầu chậm nhất ở \(2{,}5\) kHz.
+
+Giả sử nhiễu mạnh hơn tín hiệu cần đo 30 dB. Muốn nhiễu còn lại thấp hơn tín hiệu ít nhất 40 dB, bộ lọc phải có độ suy hao tại tần số nhiễu lớn hơn tại tần số tín hiệu ít nhất 70 dB. Trong bài thực hành, bộ lọc FIR và Butterworth có cùng tần số cắt danh định nhưng độ lợi tại đó có thể khác nhau. Hãy so sánh trực tiếp suy hao dải thông và dải chắn.
+
+\subsection{Chỉ tính những mẫu đầu ra cần giữ}
+
+Với bộ lọc FIR có hệ số \(b[m]\), đặt \(m=D\ell+r\) và quy ước hệ số bằng 0 ngoài chiều dài bộ lọc. Khi đó
+\[
+ y[n]=\sum_{r=0}^{D-1}\sum_\ell b[D\ell+r]\,
+       x[D(n-\ell)-r].
+\]
+Cấu trúc đa pha này nhóm các mẫu theo số dư của chỉ số khi chia cho \(D\). Việc tính trực tiếp bộ lọc 41 hệ số tại mọi mẫu vào cần \(820\,000\) phép nhân mỗi giây. Chỉ tính các mẫu cần giữ thì cần \(205\,000\) phép nhân, chưa khai thác tính đối xứng. Độ trễ vật lý vẫn là 20 chu kỳ lấy mẫu đầu vào, tương đương năm chu kỳ đầu ra.
+
+Lớp tích chập có bước trượt lớn hơn một trong mạng nơ-ron cũng bỏ qua các vị trí trung gian. Hãy đưa từng dao động thử vào lớp và đo mức tín hiệu đầu ra. Sai số dự đoán nhỏ trên tập huấn luyện chưa bảo đảm lớp này chặn đủ mạnh các thành phần có thể gập vào dải chẩn đoán.
+
+\paragraph{Bài tập.}
+Nội suy dãy \(5\) kHz về \(20\) kHz bằng cách chèn ba số 0 giữa hai mẫu liên tiếp. Ảnh phổ dương gần nhất của cosin \(1{,}4\) kHz ở đâu? Cần độ lợi dải thông bằng bao nhiêu để khôi phục biên độ?
+
+\paragraph{Lời giải.}
+Các ảnh phổ lặp lại sau mỗi \(5\) kHz, nên ảnh gần nhất ở \(3{,}6\) kHz. Chèn số 0 làm biên độ thành phần băng gốc giảm bốn lần. Bộ lọc nội suy thông thấp có độ lợi bốn sẽ khôi phục biên độ và loại các ảnh phổ.

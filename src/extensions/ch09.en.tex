@@ -1,0 +1,82 @@
+\section{How many bits describe a change of state?}
+
+A sensor reports whether a motor is running at each sampling instant.
+Suppose half the samples are ones. The histogram suggests one bit per
+sample. Now compare a motor that changes state rarely with a sequence of
+independent fair coin tosses. Both have the same marginal entropy. A
+receiver that knows the last state can predict the motor much more
+accurately. To exploit that knowledge, the transmitter and receiver must
+agree on what to predict and how to recover from a missing packet.
+
+\subsection{Encode the transitions}
+
+Let \(X_1\) be a fair bit. At every subsequent instant, independently
+of the past, the state flips with probability \(p=0.1\). Write
+\(D_i=X_i\oplus X_{i-1}\), where \(\oplus\) denotes addition modulo two.
+The sequence \(X_1,D_2,\ldots,D_n\) determines the original record
+exactly. For instance, \(001110\) becomes \(0,0,1,0,0,1\). Starting
+with the first zero, toggle the state each time a one arrives.
+
+The chain rule for entropy gives the ideal average information in a
+record of length \(n\) \cite{cover}.
+\[
+\begin{aligned}
+H(X_1,\ldots,X_n)
+ &= H(X_1)+\sum_{i=2}^{n}H(X_i\mid X_1,\ldots,X_{i-1})\\
+ &= 1+(n-1)h_2(p),\\
+h_2(p)&=-p\log_2p-(1-p)\log_2(1-p).
+\end{aligned}
+\]
+For \(n=100\), this is \(47.43\) bits on average. The first state costs
+one bit. Every later uncertainty is the uncertainty of a flip. The
+entropy rate tends to \(0.469\) bit per sample as \(n\) grows.
+
+\subsection{Build a code that can run on a sensor}
+
+A binary prefix tree with two possible leaves requires one bit for each
+flip indicator. Group the indicators in pairs. Their probabilities are
+\(0.81,0.09,0.09,0.01\). Merge \(0.01\) with one \(0.09\), then merge
+their sum with the remaining \(0.09\). The resulting Huffman code can
+be written as follows.
+\[
+00\mapsto 0,\qquad 01\mapsto 10,\qquad
+10\mapsto 110,\qquad 11\mapsto 111 .
+\]
+The mean length per pair is
+\[
+0.81+2(0.09)+3(0.09+0.01)=1.29.
+\]
+Thus the encoder spends \(0.645\) bit per transition. For an optimal
+binary prefix code on blocks of \(m\) independent indicators, the mean
+length per indicator is less than \(h_2(p)+1/m\). Larger blocks require
+more buffering and a direct codebook may contain \(2^m\) entries.
+
+\section{Test a learned probability model}
+
+A learned predictor can supply probabilities to an arithmetic coder.
+If the true flip probability is \(0.1\) but the model assigns \(0.25\),
+the mean ideal cost per indicator is
+\[
+-0.1\log_2(0.25)-0.9\log_2(0.75)=0.5735.
+\]
+The excess of roughly \(0.105\) bit is the divergence between the true
+and predicted distributions, in bits. Estimate this cost on later
+recordings. A predictor that sees future readings in training can
+appear economical even though the receiver cannot reproduce its
+predictions. Both endpoints need the same past observations, probability
+rounding and reset rule. Reserve a positive probability for each
+possible event.
+
+\paragraph{Exercise.}
+A packet contains 101 motor readings. Transmit the first state literally
+and encode the other readings with the pair code above. Add a 16-bit
+header. Compare the mean length with a raw packet carrying the same
+header. Can a fixed 100-bit buffer always hold a compressed packet?
+
+\paragraph{Solution.}
+There are 50 pairs, so the mean length is
+\(16+1+50(1.29)=81.5\) bits, against \(16+101=117\) bits.
+The longest possible packet occupies \(16+1+50(3)=167\) bits.
+A buffer sized from the mean can overflow. One practical policy is to
+signal a raw packet when compression would increase the length. Include
+the mode flag when sizing that buffer.

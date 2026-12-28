@@ -1,0 +1,74 @@
+\section{Lần theo một lỗi trong bộ giải mã Hamming}
+
+Cảm biến gửi một từ trạng thái gồm bốn bit. Bên thu phải quyết định
+chấp nhận dữ liệu, sửa một bit hay yêu cầu truyền lại. Với mã ngắn,
+ta có thể kiểm tra từng bước ra quyết định. Đánh số các vị trí từ một
+đến bảy, từ trái sang phải. Cột thứ \(j\) của ma trận sau biểu diễn
+số \(j\) trong hệ nhị phân, bit có trọng số lớn nhất nằm trên cùng.
+\[
+H=\begin{pmatrix}
+0&0&0&1&1&1&1\\
+0&1&1&0&0&1&1\\
+1&0&1&0&1&0&1
+\end{pmatrix}.
+\]
+Các phép cộng trong phương trình kiểm tra đều theo môđun hai. Mỗi cột
+ở vị trí \(1,2,4\) chỉ chứa một số một nên ta chọn ba vị trí này để
+đặt các bit kiểm tra. Ghi lần lượt bốn bit thông tin \(1011\) vào các
+vị trí \(3,5,6,7\). Giải \(Hc^{T}=0\), ta được
+\[
+\begin{aligned}
+c_1 &= c_3\oplus c_5\oplus c_7=0,\\
+c_2 &= c_3\oplus c_6\oplus c_7=1,\\
+c_4 &= c_5\oplus c_6\oplus c_7=0.
+\end{aligned}
+\]
+Từ mã phát đi là \(0110011\). Nếu bit thứ năm bị đảo, bên thu nhận
+\(0110111\). Chỉ hàng thứ nhất và thứ ba cho kết quả kiểm tra khác
+không. Vectơ kiểm tra lỗi (syndrome) \(101\) chỉ đến vị trí thứ năm.
+Đảo lại bit này rồi đọc bốn vị trí thông tin để khôi phục trạng thái.
+
+\subsection{Vì sao kiểm tra lại vẫn có thể bỏ sót lỗi?}
+
+Gọi \(h_j\) là cột thứ \(j\). Hai lỗi ở vị trí ba và năm cho
+\(h_3\oplus h_5=h_6\). Nếu cho rằng chỉ có một lỗi, bộ giải mã đảo
+bit thứ sáu. Khi đó có tới ba bit khác từ mã ban đầu. Vì
+\(h_3\oplus h_5\oplus h_6=0\), kết quả kiểm tra lại bằng không.
+Bên thu đã chuyển sang một từ mã hợp lệ khác.
+
+Với các lỗi độc lập có xác suất \(p\), bộ giải mã này khôi phục đúng
+từ mã khi và chỉ khi có nhiều nhất một lỗi. Xác suất giải mã sai khối
+là
+\[
+P_{\text{khối}}=1-(1-p)^7-7p(1-p)^6 .
+\]
+Với \(p=0{,}1\), kết quả là \(0{,}1497\). Thí nghiệm về mã lặp đo xác
+suất sai một bit thông tin. Muốn so sánh hai mã, cần đo cùng đại lượng
+trên cùng lượng dữ liệu hữu ích. Cũng cần nêu rõ hệ thống giữ cố định
+năng lượng trên mỗi bit phát hay mỗi bit thông tin \cite{proakis}.
+
+\section{Bảo vệ từ trạng thái khi lỗi xuất hiện thành cụm}
+
+Ghi bốn từ mã vào bốn hàng của một mảng. Phát từ trên xuống dưới theo
+từng cột, lần lượt từ cột một đến cột bảy. Bốn bit liên tiếp luôn thuộc
+bốn từ mã khác nhau, kể cả khi chuyển cột. Một cụm lỗi duy nhất dài
+không quá bốn vị trí chỉ làm sai nhiều nhất một bit trong mỗi từ mã.
+Bên thu phải sắp xếp lại trước khi giải mã. Cách xen kẽ này cần bộ đệm
+và làm tăng thời gian chờ nhận đủ một từ mã.
+
+Khi mô hình AI xếp mức ưu tiên cho cảnh báo, hãy ghi trạng thái phát,
+trạng thái sau giải mã và hành động tương ứng trong thử nghiệm. Đếm
+riêng các cảnh báo bị bỏ sót. Sai một bit cờ có thể làm đổi quyết định
+dù các trường khác vẫn đúng. Hãy phân nhóm theo độ dài cụm lỗi và đối
+chiếu với mô hình lỗi độc lập.
+
+\paragraph{Bài tập.}
+Thêm bit thứ tám để tổng số bit một là số chẵn. Các bit thứ ba và
+thứ năm bị đảo. Tính syndrome của bảy bit đầu. Có nên đảo bit thứ sáu
+không? Giả sử toàn khối có nhiều nhất hai lỗi.
+
+\paragraph{Lời giải.}
+Syndrome là \(110\) nhưng tổng số bit một vẫn chẵn. Syndrome khác
+không loại trừ trường hợp không lỗi. Tính chẵn loại trừ trường hợp
+một lỗi. Bên thu báo lỗi kép và yêu cầu truyền lại. Phép kiểm tra bổ
+sung giúp phân biệt hai trường hợp mà chưa cần xác định cả hai vị trí.

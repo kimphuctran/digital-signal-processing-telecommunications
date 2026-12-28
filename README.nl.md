@@ -5,6 +5,14 @@ Kim Phuc Tran · Herziene digitale editie 2026
 
 [Engelstalig boek](textbook/Digital_Signal_Processing_and_Telecommunications.pdf) · [Vietnamees boek](textbook/Xu_ly_tin_hieu_so_va_vien_thong.pdf) · [Laboratorium](https://kimphuctran.github.io/digital-signal-processing-telecommunications/?lang=nl)
 
+## Hoofdstukken 19–24 · Fouriermenging en HCLM
+
+Welke signalen verdwijnen als een Transformer alleen het reële deel van de tweedimensionale Fouriertransformatie bewaart? Verplaats een puls, bekijk de coëfficiënten en onderzoek bij welke stapgrootte het risico de grens overschrijdt.
+
+[Open het practicum](https://kimphuctran.github.io/digital-signal-processing-telecommunications/research.html?lang=nl) · [Start in Colab](https://colab.research.google.com/github/kimphuctran/digital-signal-processing-telecommunications/blob/master/notebooks/Fourier_HCLM.ipynb) · [ATRAF / FATRAF (2022)](https://doi.org/10.1016/j.compind.2022.103692) · [HCLM v4 (2026)](https://arxiv.org/abs/2605.22940v4)
+
+Een vereenvoudigd model met synthetische gegevens illustreert de architectuur. De resultaten geven de prestaties uit het artikel niet weer.
+
 ## Onderwijs en publicatie
 
 Ik gaf dit vak van 2009 tot 2012 en werkte het leerboek tussen 2013 en 2018 uit. In 2026 heb ik de tekst herzien, de literatuurlijst bijgewerkt en de digitale editie gepubliceerd.

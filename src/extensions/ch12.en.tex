@@ -1,0 +1,78 @@
+\section{Keep the reliability of a detected bit}
+
+Two samples, \(r=0.01\) and \(r=1.2\), both fall on the positive side
+of a zero threshold. A decoder that receives only the two decisions
+cannot tell which bit was closer to the boundary. To preserve this
+distinction, pass a measure of the evidence for each bit along with
+its sign.
+
+\subsection{From the matched filter to a likelihood ratio}
+
+Map bit one to \(+A\) and bit zero to \(-A\), where \(A=\sqrt{E_b}\).
+At the sampling instant the additive noise has variance
+\(\sigma^2=N_0/2\). Write \(f(r\mid b)\) for the conditional density
+of the sample. In the log-likelihood ratio the factors that normalize
+the two Gaussian densities cancel \cite{proakis}. Using natural logarithms,
+\[
+\begin{aligned}
+L(r)&=\ln\frac{f(r\mid 1)}{f(r\mid 0)}\\
+    &=\frac{(r+A)^2-(r-A)^2}{2\sigma^2}
+      =\frac{2Ar}{\sigma^2}.
+\end{aligned}
+\]
+With \(A=1\) and \(\sigma^2=0.25\), the two samples give \(L=0.08\)
+and \(L=9.6\). For equally likely bits, their posterior probabilities
+of a one are \(1/(1+e^{-L})\), approximately \(0.520\) and \(0.99993\).
+An incorrect noise estimate rescales both numbers. It may leave all
+the hard decisions unchanged while making the receiver overconfident.
+
+\subsection{Move the threshold for a rare symbol}
+
+Let \(\pi_1=P(b=1)\). With equal costs for both kinds of error, select
+one when the posterior odds exceed one. Multiplying the likelihood
+ratio by the prior odds gives the threshold
+\[
+r>\frac{\sigma^2}{2A}\ln\frac{1-\pi_1}{\pi_1}.
+\]
+At \(\pi_1=0.1\), this threshold is \(\ln(9)/8=0.2747\). A sample of
+\(0.2\) now leads to a zero. Use the prior of the actual transmitted
+bit. In a system with compression and channel coding the prevalence
+of a physical alarm can differ from the fraction of transmitted ones.
+
+An AI detector trained with a balanced set of bits may already
+approximate the posterior for that training distribution. Before
+changing its threshold, check whether the output represents a
+likelihood ratio or a posterior probability. Adding the same prior
+twice biases the decision. Compare predicted probabilities with
+observed frequencies on fresh packets at several noise levels.
+
+\section{Read a simulated error count}
+
+The accompanying experiment generates 200,000 independent bits at each
+energy ratio and adds real Gaussian noise. With \(A=1\) and
+\(\gamma=10^{(E_b/N_0)_{\mathrm{dB}}/10}\), the generator must use a
+standard deviation of \(1/\sqrt{2\gamma}\). Passing the variance as
+the standard deviation changes the simulated channel.
+
+At \(6\) dB the theoretical probability \(p\) is about \(0.0023883\).
+For \(n=200{,}000\) independent trials, the number of errors \(K\)
+has moments
+\[
+\mathbb E[K]=np\simeq477.7,\qquad
+\operatorname{sd}(K)=\sqrt{np(1-p)}\simeq21.8 .
+\]
+An observed count of 445 is about \(1.5\) standard deviations below the
+mean. A gap of that size is plausible. With fading shared by several
+symbols, error events can cluster and this estimate of the spread
+needs revision.
+
+\paragraph{Exercise.}
+A bit is transmitted three times with independent noise. For the same
+\(A\) and \(\sigma^2\) as above, the samples are \(0.2,0.3,-0.9\).
+Compare majority voting and likelihood combining under equal priors.
+
+\paragraph{Solution.}
+Two samples are positive, so majority voting selects one. Independence
+makes the joint likelihood a product. Its logarithmic ratio is
+\(8(0.2+0.3-0.9)=-3.2\), favoring zero. The third sample carries more
+evidence than the other two combined.

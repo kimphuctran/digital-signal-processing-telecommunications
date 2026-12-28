@@ -1,0 +1,34 @@
+\section{Designing a message for a maintenance decision}
+
+A bearing monitor samples acceleration at $16\,000$ samples per second. A maintenance engineer wants to distinguish persistent vibration from a brief impact and then inspect the waveform that led to a warning. A message that supports the first decision may contain too little evidence for the second. Start by specifying what the engineer must be able to check after the packet arrives.
+
+\subsection{Two records with exactly the same energy}
+
+Construct two windows of 512 samples in common acceleration units. In the first, the samples alternate between $+1$ and $-1$. In the second, the first two samples are $+16$ and $-16$, followed by 510 zeros. Both have mean zero. Compute the root mean square $r$ and the crest factor $C$.
+\[
+ r=\sqrt{\frac{1}{512}\sum_{n=0}^{511}x[n]^2},
+ \qquad C=\frac{\max_n |x[n]|}{r}.
+\]
+The two sums of squares are $512$ and $2(16)^2=512$. Both values of $r$ equal one, but the crest factors are one and sixteen. A classifier that receives only $r$ must give the same output distribution for both records. A single additional feature separates this constructed pair. It does not identify the cause of an impact. An electrical transient can also produce a large peak.
+
+For zero energy, mark the crest factor as undefined. For clipped samples, include a saturation flag because the observed peak may underestimate the physical peak. A missing measurement, a stopped machine and a quiet running machine require different operator responses.
+
+\subsection{Payload, timing and local storage}
+
+A 512-sample window spans $32$~ms. With a hop of 256 samples, the monitor generates $62.5$ reports per second in steady operation. Assume each report carries 160 additional bits for identifiers, timing, status and framing. Sending every overlapping window separately requires
+\[
+ R_{\mathrm{raw}}=62.5(8192+160)=522\,000\ \mathrm{bit/s}.
+\]
+Eight 16-bit features require $62.5(128+160)=18\,000$ bit/s. The wire-rate ratio under this framing assumption is 29, compared with the payload ratio of 64. Streaming each raw sample only once would require $256\,000$ bit/s before headers. Always specify whether an overlapping window is transmitted again or reconstructed at the receiver.
+
+Keep a local circular buffer of raw samples and transmit a selected excerpt on request. Two seconds of uncompressed history require $64\,000$ bytes per channel. When issuing a warning, preserve the relevant interval before it is overwritten. Send a sequence number and the acquisition time so that a delayed excerpt can be matched to the original decision.
+
+\subsection{Evaluating an update by incident}
+
+An impact near a window boundary can trigger several overlapping reports. Group windows by machine and recording session before splitting training and evaluation data. Match warnings to independently annotated incidents within a prespecified time interval. Report missed incidents, false warnings per operating hour and the delay to the first correct warning. The laboratory constructs its paired counts by assigning errors to fixed indices. Use it to verify the arithmetic. Independent recordings are needed to estimate performance in service.
+
+\paragraph{Additional exercise.}
+Suppose all 35 corrected errors in the paired example were ordinary errors. Of the 15 new errors, two were missed critical incidents and the rest were ordinary. Count each ordinary error as one unit and each critical miss as 20 units. Common errors have unchanged cost. What changes?
+
+\paragraph{Solution.}
+The candidate removes 35 units and introduces $13+2(20)=53$. Total loss rises by 18 units despite 20 fewer errors. Review the two critical cases with the maintenance team. Retain the incumbent while testing whether waveform retrieval and explicit review could have changed those decisions in time.

@@ -1,0 +1,38 @@
+\section{Chọn vị trí cực theo yêu cầu đo lường}
+
+Thiết bị giám sát nhiệt độ lấy một mẫu sau mỗi \(10\) ms. Nhiễu đo ở các thời điểm độc lập với nhau, có trung bình bằng 0 và độ lệch chuẩn \(0{,}6\) độ. Bộ điều khiển yêu cầu độ lệch chuẩn của nhiễu sau lọc không quá \(0{,}2\) độ. Khi nhiệt độ thay đổi đột ngột rồi giữ nguyên, sau 12 lần cập nhật đầu ra phải thể hiện ít nhất \(90\%\) mức thay đổi. Một bộ lọc làm trơn nhân quả có thể đáp ứng cả hai điều kiện hay không?
+
+\subsection{Tính nhiễu ở đầu ra}
+
+Giữ nhiệt độ thực ở mức \(\theta\) và viết số đo dưới dạng \(x[n]=\theta+v[n]\), trong đó phương sai nhiễu là \(\sigma_v^2\). Chọn \(0<a<1\). Sau giai đoạn khởi động, dao động của đầu ra là tổng có trọng số của các mẫu nhiễu hiện tại và quá khứ. Vì các mẫu nhiễu khác thời điểm không tương quan, mọi số hạng chéo khi tính phương sai đều bằng 0:
+\[
+\begin{aligned}
+ \operatorname{var}(y[n])
+ &=\sigma_v^2(1-a)^2\sum_{m=0}^{\infty}a^{2m}\\
+ &=\sigma_v^2\,\frac{1-a}{1+a}.
+\end{aligned}
+\]
+Tỷ số hai độ lệch chuẩn bằng căn bậc hai của tỷ số hai phương sai. Muốn giảm độ lệch chuẩn ba lần, ta cần
+\[
+ \frac{1-a}{1+a}\leq\frac19
+ \quad\Longrightarrow\quad a\geq0{,}8 .
+\]
+Kết quả trên áp dụng sau khi quá trình lọc đã xác lập. Nếu cảm biến có độ lệch cố định, bộ lọc vẫn cho thành phần này đi qua vì độ lợi tại tần số 0 bằng một. Do đó, chỉ kiểm tra mức giảm nhiễu chưa đủ để bảo đảm độ chính xác của phép đo.
+
+\subsection{Tốc độ đáp ứng và chu kỳ lấy mẫu}
+
+Xuất phát từ trạng thái cân bằng cũ, tính mẫu đầu tiên sau thay đổi là lần cập nhật thứ nhất. Sau 12 lần, tỷ lệ thay đổi còn thiếu là \(a^{12}\). Yêu cầu về thời gian cho
+\[
+ a\leq 0{,}1^{1/12}\simeq0{,}8254 .
+\]
+Khoảng chọn cực khá hẹp. Với \(a=0{,}81\), độ lệch chuẩn sau lọc bằng \(0{,}6\sqrt{0{,}19/1{,}81}\simeq0{,}194\) độ. Tỷ lệ thay đổi đã thể hiện ở đầu ra là \(1-0{,}81^{12}\simeq0{,}920\).
+
+Với quá trình suy giảm theo hàm mũ có hằng số thời gian \(\tau\), tỷ số hai mẫu liên tiếp là \(a=\exp(-T_s/\tau)\). Khi giảm một nửa chu kỳ lấy mẫu, chọn \(a'=\sqrt a=0{,}9\) để giữ nguyên hằng số thời gian. Mạch tương tự phía trước có thể khiến các mẫu mới tương quan với nhau. Cần kiểm tra điều này trước khi áp dụng lại công thức phương sai.
+
+Nếu dùng tín hiệu đã lọc để huấn luyện mô hình dự báo, hãy giữ cùng cách khởi tạo và cập nhật trạng thái khi triển khai. Khởi tạo bằng trung bình của cả cửa sổ kiểm tra sẽ đưa dữ liệu tương lai vào dự báo đầu tiên. Khi dự báo trực tuyến, cần chuyển trạng thái theo đúng thứ tự thời gian.
+
+\paragraph{Bài tập.}
+Giữ chu kỳ lấy mẫu ban đầu nhưng rút hạn đáp ứng xuống tám lần cập nhật. Có thể chọn \(a\) nào thích hợp không?
+
+\paragraph{Lời giải.}
+Cận trên mới là \(0{,}1^{1/8}\simeq0{,}750\), nhỏ hơn cận dưới \(0{,}8\). Bộ lọc nhanh nhất thỏa yêu cầu nhiễu cũng chỉ đạt \(1-0{,}8^8\simeq83{,}2\%\). Với họ bộ lọc này, cần cải thiện phép đo hoặc nới một trong hai yêu cầu.

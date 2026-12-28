@@ -1,0 +1,38 @@
+\section{Tìm nguyên nhân méo khối OFDM}
+
+Bộ giám sát rung gửi một gói dữ liệu mỗi khi trục chính đổi tốc độ. Dù đã kéo dài tiền tố lặp, máy thu vẫn báo lỗi. Trước khi đổi phương thức điều chế, hãy xét ba khả năng. Tín hiệu phản xạ có thể về muộn hơn khoảng bảo vệ, tần số hai bộ dao động có thể lệch nhau, hoặc kênh có thể làm suy giảm mạnh một số sóng mang con. Mỗi nguyên nhân để lại một dấu hiệu riêng.
+
+\subsection{Cô lập ảnh hưởng của đường truyền đến muộn}
+
+Trong bài thực hành, hệ số kênh khác không cuối cùng có độ trễ bốn mẫu. Nếu tiền tố chỉ dài ba mẫu, đường truyền này đóng góp vào mẫu hữu ích đầu tiên một giá trị lấy từ khối trước. Gọi $x_b$ là khối thứ $b$. Với hai khối liên tiếp, sai lệch so với tích chập vòng mong muốn là
+\[
+ d_b[0]=h[4]\bigl(x_{b-1}[N-1]-x_b[N-4]\bigr).
+\]
+Các mẫu hữu ích còn lại không chịu sai lệch này. Qua FFT chuẩn hóa đơn vị, sai lệch ở một mẫu lan ra mọi sóng mang con với biên độ $|d_b[0]|/\sqrt N$ trước khi cân bằng. Khi kiểm chứng, hãy bỏ khối đầu vì mô phỏng khởi tạo bộ nhớ kênh bằng không.
+
+Dù phép biến đổi dữ liệu được chuẩn hóa đơn vị, độ lợi kênh vẫn tính theo DFT thông thường
+\[
+ H[k]=\sum_{\ell=0}^{L-1}h[\ell]e^{-j2\pi k\ell/N}.
+\]
+Trong bài thực hành, NumPy mặc định nhân IFFT với $1/N$ và không chia tỷ lệ ở FFT thuận. Hai phép biến đổi nối tiếp khôi phục đúng thang biên độ. Khi đổi cách chuẩn hóa, cần đo lại công suất mẫu phát trước khi thêm nhiễu. Giữ nguyên phương sai nhiễu có thể làm thay đổi SNR.
+
+\subsection{Độ lệch tần số còn dư}
+
+Giả sử kênh phẳng, tiền tố đủ dài và độ lệch tần số bằng $\epsilon$ lần khoảng cách giữa hai sóng mang con. Bỏ qua pha ban đầu chung, mỗi mẫu được nhân với $e^{j2\pi\epsilon n/N}$. Chiếu tín hiệu lên đúng ô tần số cho tổng cấp số nhân \cite{proakis,tse}
+\[
+ A_0=\frac1N\sum_{n=0}^{N-1}e^{j2\pi\epsilon n/N},
+ \qquad
+ |A_0|=\left|\frac{\sin(\pi\epsilon)}
+ {N\sin(\pi\epsilon/N)}\right|.
+\]
+Với $N=64$ và $\epsilon=0{,}1$, ô cần thu giữ $96{,}75\%$ công suất. Phần còn lại, khoảng $3{,}25\%$, rò sang các ô khác. Nếu mọi sóng mang con đều mang ký hiệu độc lập, trung bình bằng không và cùng năng lượng, tỷ số tín hiệu trên giao thoa là $|A_0|^2/(1-|A_0|^2)$, xấp xỉ $14{,}74$~dB. Kéo dài tiền tố không cải thiện tỷ số này. Cần ước lượng và bù lệch tần số trước FFT, sau đó dùng pilot để theo dõi pha còn dư.
+
+\subsection{Đánh giá bộ ước lượng kênh dùng học máy}
+
+Ghi độ lớn vectơ sai số (EVM) theo từng khối và sóng mang con. So sánh mô hình học máy với phép nội suy từ cùng các pilot, giữ nguyên công suất và độ trễ cho phép. Dành trọn một số lần chạy máy để kiểm thử. Đáp ứng kênh thật chỉ dùng cho đường tham chiếu lý tưởng. Nếu đưa đáp ứng đó vào mạng khi kiểm thử, kết quả sẽ không phản ánh điều kiện thu thực tế. Khi EVM tăng đúng tại hõm phổ, hãy kiểm tra mức khuếch đại nhiễu.
+
+\paragraph{Bài tập bổ sung.}
+Cho $H=0{,}1$, năng lượng ký hiệu bằng một, phương sai nhiễu bằng $0{,}01$. Ký hiệu và nhiễu không tương quan, cùng có trung bình bằng không. So sánh cân bằng ép không với cân bằng tuyến tính tối thiểu hóa sai số bình phương trung bình.
+
+\paragraph{Lời giải.}
+Với hệ số $g$, sai số bình phương trung bình là $|gH-1|^2+0{,}01|g|^2$. Ép không cho $g=10$ và sai số bằng một. Cực tiểu hóa cho $g=H^*/(|H|^2+0{,}01)=5$ và sai số $0{,}25+0{,}25=0{,}5$. Bộ cân bằng chấp nhận suy giảm biên độ để hạn chế nhiễu. Khi tính quyết định mềm, cần tính đến mức suy giảm này.

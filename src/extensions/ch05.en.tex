@@ -1,0 +1,38 @@
+\section{Choosing a pole from measurement requirements}
+
+A monitor samples a slowly varying temperature every \(10\) ms. The raw reading has independent, zero-mean measurement noise with standard deviation \(0.6\) degrees. The controller needs an estimate with noise standard deviation at most \(0.2\) degrees. It also needs to see at least \(90\%\) of a sustained change within 12 updates. Can one causal smoother meet both requirements?
+
+\subsection{Noise at the output}
+
+Hold the true temperature constant. Write the measured value as \(x[n]=\theta+v[n]\), where the noise variance is \(\sigma_v^2\). Choose \(0<a<1\). After startup, the output fluctuation is a weighted sum of past noise values. Since different noise samples are uncorrelated, all cross terms vanish when computing its variance:
+\[
+\begin{aligned}
+ \operatorname{var}(y[n])
+ &=\sigma_v^2(1-a)^2\sum_{m=0}^{\infty}a^{2m}\\
+ &=\sigma_v^2\,\frac{1-a}{1+a}.
+\end{aligned}
+\]
+The ratio of standard deviations is the square root of the variance ratio. Reducing the standard deviation by a factor of three requires
+\[
+ \frac{1-a}{1+a}\leq\frac19
+ \quad\Longrightarrow\quad a\geq0.8 .
+\]
+This bound applies to the settled output. A slow drift in sensor bias would pass through the filter with unit gain at zero frequency. A simple smoothing calculation therefore cannot certify measurement accuracy.
+
+\subsection{Response time and sampling rate}
+
+Start at the old equilibrium and count the first changed sample as update one. After 12 updates the fraction of the step still missing is \(a^{12}\). The time constraint becomes
+\[
+ a\leq 0.1^{1/12}\simeq0.8254 .
+\]
+The interval of acceptable poles is narrow. With \(a=0.81\), the noise standard deviation is \(0.6\sqrt{0.19/1.81}\simeq0.194\) degrees, and \(1-0.81^{12}\simeq0.920\) of the step has appeared.
+
+For a continuous exponential decay with time constant \(\tau\), matching successive sampled values gives \(a=\exp(-T_s/\tau)\). If the sampling period is halved, choose \(a'=\sqrt a=0.9\) to retain the same physical time constant. The new samples may be correlated because of the analogue front end. Check this before reusing the variance formula.
+
+A learned predictor trained on smoothed records should receive the same filter state at deployment. Initializing each test window with its own mean allows later measurements to influence the first prediction. For a live predictor, carry the state forward in time and document the startup rule.
+
+\paragraph{Exercise.}
+Keep the original sampling period but shorten the response deadline to eight updates. Is any value of \(a\) feasible?
+
+\paragraph{Solution.}
+The upper bound becomes \(0.1^{1/8}\simeq0.750\), below the lower bound \(0.8\). Even the fastest filter satisfying the noise constraint reaches only \(1-0.8^8\simeq83.2\%\). Improving the measurement or relaxing one specification is necessary for this filter family.

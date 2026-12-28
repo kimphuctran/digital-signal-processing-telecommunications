@@ -1,0 +1,190 @@
+\chapter{Đồ án thiết kế tuyến vô tuyến giám sát rung}
+
+\section{Yêu cầu thiết kế và sản phẩm cần nộp}
+
+Cảm biến lấy mẫu một kênh rung ở tần số \(16\) kHz với độ phân giải
+12 bit. Người vận hành cần biết có phải kiểm tra máy hay không trong
+vòng \(16\) ms kể từ đầu mỗi cửa sổ quan sát. Kỹ sư bảo trì cũng cần
+đủ dữ liệu để tìm nguyên nhân của những cảnh báo bất thường. Hãy quyết
+định khi nào nên gửi dạng sóng, bộ đặc trưng phổ hoặc chỉ một cảnh báo.
+Thời hạn trên là giả thiết thiết kế của đồ án.
+
+Nộp sơ đồ khung, chương trình có thể chạy lại, bảng số liệu về lỗi và
+độ trễ cùng bản đề xuất nêu rõ thông tin bị mất ở từng chế độ. Bắt đầu
+từ phương án tham chiếu dưới đây. Trong hai thí nghiệm riêng, thay đổi
+một giả thiết về kênh và một quy tắc quyết định. Nêu rõ kết quả nào
+sẽ khiến nhóm bác bỏ bản cập nhật.
+
+Từ thư mục gốc của kho mã nguồn, chạy
+\texttt{python labs/link\_project.py}. Chương trình dùng NumPy và dữ
+liệu mô phỏng. Phép thử đầu tiên kiểm tra xem bên thu có khôi phục
+đúng từng byte khi không có nhiễu hay không. Hãy giữ phép thử này khi
+thay đổi thiết kế.
+
+\section{Tạo nguồn và ba cách biểu diễn tín hiệu}
+
+Mỗi cửa sổ \(10\) ms chứa \(160\) mẫu, các cửa sổ không chồng lấn.
+Nhãn cần kiểm tra \(S\) nhận giá trị một với xác suất \(0{,}2\).
+Lấy \(U\) phân bố đều trên \([0{,}03,0{,}17]\) và đặt
+\(A=U+0{,}09S\). Với hai pha độc lập, phân bố đều trên \([0,2\pi)\),
+tạo tín hiệu
+\[
+\begin{aligned}
+x[n] &= 0{,}35\cos(2\pi\,1000t_n+\phi_1)\\
+     &\quad +A\cos(2\pi\,2000t_n+\phi_2)+v[n],\\
+t_n &= n/16000,\quad 0\leq n<160.
+\end{aligned}
+\]
+Nhiễu cảm biến \(v[n]\) gồm các mẫu Gaussian độc lập, kỳ vọng bằng
+không và độ lệch chuẩn \(0{,}04\). Mỗi cửa sổ có nhãn, biên độ và
+pha được lấy ngẫu nhiên độc lập với cửa sổ trước. Hai miền biên độ
+giao nhau nên ngay cả khi đo đúng \(A\), ta vẫn có thể suy sai nhãn.
+
+\paragraph{Gửi mẫu thô.}
+Làm tròn \(2048x[n]\) đến số nguyên gần nhất rồi giới hạn trong
+\([-2048,2047]\). Biểu diễn mỗi giá trị có dấu bằng mã bù hai 12 bit,
+gửi bit có trọng số lớn nhất trước. Mỗi cửa sổ có \(160(12)=1920\)
+bit dữ liệu, tương ứng \(192\) kbit/s trước khi thêm các trường phụ.
+
+\paragraph{Gửi đặc trưng.}
+Chia các số nguyên đã lượng tử hóa cho \(2048\) để thu \(u[n]\).
+Tính giá trị hiệu dụng và ba biên độ phổ một phía bằng phép biến đổi
+DFT 160 điểm không chuẩn hóa
+\[
+r=\sqrt{\frac{1}{160}\sum_{n=0}^{159}u[n]^2},\qquad
+a_k=\frac{2|U_k|}{160},\quad k\in\{10,20,30\}.
+\]
+Khoảng cách giữa hai điểm phổ là \(100\) Hz. Ba biên độ ứng với
+1, 2 và 3 kHz. Ghi lần lượt \(r,a_{10},a_{20},a_{30}\). Giới hạn
+từng giá trị trong \([0,1]\), nhân với 65535, làm tròn rồi gửi số
+nguyên không dấu 16 bit, byte cao trước. Phần dữ liệu còn 64 bit.
+Bên thu mất thông tin pha và phần lớn phổ tín hiệu.
+
+\paragraph{Gửi cảnh báo.}
+So sánh \(a_{20}\) khôi phục từ số nguyên 16 bit với ngưỡng đã chốt.
+Gửi một byte mang giá trị không hoặc một. Nếu cảm biến không lưu thêm
+dữ liệu, sau này bên thu không thể áp dụng ngưỡng khác cho cửa sổ đó.
+
+\section{Tính số bit và thời gian truyền}
+
+Mỗi chế độ dùng một luồng riêng với độ dài dữ liệu đã biết. Thêm số
+thứ tự 16 bit ở đầu và mã kiểm tra dư vòng (CRC) 16 bit ở cuối. CRC
+bao phủ số thứ tự và dữ liệu. Chương trình dùng hàm
+\texttt{crc\_hqx} với giá trị khởi tạo 65535. Cả hai trường đều gửi
+byte cao trước. Mã hóa từng nhóm bốn bit bằng mã Hamming ở Chương 11.
+
+Mỗi ký hiệu OFDM dùng phép IFFT 64 điểm chuẩn hóa đơn vị. Kích hoạt
+các chỉ số \(-26,\ldots,-1,1,\ldots,26\), đặt hoa tiêu bằng một tại
+\(\pm7,\pm21\). Trong phương án tham chiếu, máy thu biết trước kênh.
+Hoa tiêu vẫn chiếm tài nguyên dù chưa dùng để ước lượng. Ánh xạ hai
+bit liên tiếp thành dấu của phần thực và phần ảo của ký hiệu QPSK có
+năng lượng đơn vị. Có 48 sóng mang con dữ liệu, mỗi ký hiệu OFDM chở
+96 bit đã mã hóa. Chèn bit không nếu ký hiệu cuối chưa đầy.
+
+Gọi \(L\) là số bit dữ liệu hữu ích. Với tiền tố lặp dài tám mẫu và
+tốc độ 500\,000 mẫu phức mỗi giây, số ký hiệu và thời gian phát là
+\[
+M=\left\lceil\frac{7(L+32)}{4(96)}\right\rceil,\qquad
+T_{\text{phát}}=\frac{72M}{500000}.
+\]
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Chế độ & Bit sau mã & Bit đệm & \(M\) & Thời gian (ms)\\
+\midrule
+Mẫu thô & 3416 & 40 & 36 & 5,184\\
+Đặc trưng & 168 & 24 & 2 & 0,288\\
+Cảnh báo & 70 & 26 & 1 & 0,144\\
+\bottomrule
+\end{tabular}
+\end{center}
+Có thể thu cửa sổ tiếp theo trong khi truyền cửa sổ trước. Mỗi lần
+phát đều ngắn hơn chu kỳ tạo gói 10 ms. Cộng thời gian lấy mẫu, ta
+được \(15{,}184\), \(10{,}288\) và \(10{,}144\) ms. Đây là cận dưới
+của độ trễ toàn tuyến. Chế độ gửi mẫu thô chỉ còn \(0{,}816\) ms cho
+xử lý, đồng bộ, lập lịch và các khâu khác. Cần đo các thành phần này
+trên thiết bị trước khi kết luận đạt thời hạn. Phép tính chưa xét
+truyền lại và chuỗi mở đầu khung.
+
+\section{Đo chất lượng tuyến vô tuyến}
+
+Chọn kênh chuẩn hóa \(h=(1,0,0,0{,}35)/\sqrt{1+0{,}35^2}\).
+Tính tích chập toàn bộ luồng phát với \(h\) rồi cộng nhiễu trắng
+Gaussian phức đối xứng tròn có công suất \(10^{-12/10}\) trên mỗi mẫu
+phức. Tỷ số tham chiếu là 12 dB so với năng lượng ký hiệu đơn vị
+trước kênh. Bộ nhớ kênh ba mẫu nằm trong tiền tố lặp. Bỏ tiền tố,
+tính FFT chuẩn hóa đơn vị và chia từng sóng mang dữ liệu cho giá trị
+tương ứng của DFT 64 điểm không chuẩn hóa của \(h\). Quyết định theo
+dấu, bỏ bit đệm, giải mã Hamming rồi kiểm tra CRC.
+
+Dùng tất cả các điểm dữ liệu, kể cả phần đệm, để tính độ lớn vectơ
+sai số hiệu dụng (EVM). Gọi \(X_i\) và \(Z_i\) là các điểm chòm sao
+lúc phát và sau cân bằng. Trong \(F\) cửa sổ, nếu khôi phục chính xác
+\(F_c\) cửa sổ thì
+\[
+\mathrm{EVM}=\sqrt{\frac{\sum_i|Z_i-X_i|^2}{\sum_i|X_i|^2}},
+\qquad G=\frac{L F_c}{0{,}010 F}.
+\]
+Tính tỷ lệ lỗi bit (BER) trên toàn bộ khung sau giải mã, trước khi
+loại khung hỏng. Thông lượng hữu ích \(G\) chỉ tính bit dữ liệu của
+các khung đúng trên mỗi giây giám sát. Trong mô phỏng, ta có dữ liệu
+gốc để phát hiện cả lỗi lọt qua CRC. Khi vận hành, chỉ dựa vào CRC
+thì chưa thể khẳng định mọi bit đều đúng.
+
+\subsection{Kết quả tham chiếu với 1000 cửa sổ}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Chế độ & EVM (\%) & BER \((10^{-5})\) & Lỗi CRC & \(G\) (kbit/s)\\
+\midrule
+Mẫu thô & 27,44 & 3,43 & 40 & 184,3200\\
+Đặc trưng & 27,43 & 7,29 & 4 & 6,3744\\
+Cảnh báo & 27,57 & 7,50 & 2 & 0,7984\\
+\bottomrule
+\end{tabular}
+\end{center}
+Lần chạy này không có lỗi lọt qua CRC. Khung ngắn có ít vị trí có
+thể bị lỗi hơn. Số lỗi bit quan sát được còn ít nên chưa đủ cơ sở
+xếp hạng ba phương án chỉ theo BER. Hãy chạy lại với \(h=(1)\) để
+tách ảnh hưởng của nhiễu cộng. Sau đó trở về kênh ban đầu, giảm tiền
+tố còn hai mẫu và đo mức lỗi khi không có nhiễu. Trong trường hợp cố
+ý tạo giao thoa này, cần điều chỉnh điều kiện kiểm thử ban đầu.
+
+\section{Đánh giá thay đổi ngưỡng cảnh báo}
+
+Áp dụng nguyên tắc HCLM bằng cách xem xét thay đổi trên từng quyết
+định. Dùng 2000 cửa sổ độc lập để thiết kế (hạt giống 31). Chọn ngưỡng
+có tỷ lệ phân loại sai thấp nhất trên đặc trưng đã lượng tử hóa trong
+dãy \(0{,}12,0{,}13,\ldots,0{,}22\). Cố định ngưỡng đề xuất \(0{,}17\)
+và ngưỡng hiện hành \(0{,}15\) trước khi đánh giá trên 1000 cửa sổ
+mới (hạt giống 32). Ba mô phỏng kênh dùng hạt giống nhiễu 40, 41 và
+42. Cả hai quy tắc dùng cùng gói đặc trưng đã giải mã. Nếu CRC báo
+lỗi, cả hai đều yêu cầu kiểm tra máy. Cần thảo luận phương án dự phòng
+này với người vận hành.
+
+Đối chiếu từng cặp cho thấy cả hai quy tắc cùng đúng 821 lần, có 26
+lỗi mới, 97 lỗi được sửa và 56 lần cùng sai. Tổng số lỗi giảm từ 153
+xuống 82. Cả 26 lỗi mới đều là những lần bỏ sót kiểm tra. Nếu tiêu
+chí minh họa cho phép tối đa mười lần bỏ sót mới trên 1000 cửa sổ
+đánh giá, ta giữ quy tắc hiện hành. Muốn suy rộng cho tổng thể, phải
+xác định trước cận tin cậy và kế hoạch lấy mẫu. Với dữ liệu thực có
+các cửa sổ chồng lấn, hãy dành riêng toàn bộ máy hoặc giai đoạn để
+đánh giá và xét sự phụ thuộc trong từng nhóm.
+
+\paragraph{Thử nghiệm mở rộng.}
+Dịch thành phần thứ hai đến 2050 Hz. Dự đoán đặc trưng nào sẽ bị
+chệch, sau đó so sánh cách đo tại một điểm phổ với cách đo năng lượng
+trong một dải tần. Dùng dữ liệu thiết kế mới và tập kiểm tra độc lập
+chưa từng sử dụng. Ghi rõ thay đổi trong phương án dự phòng và người
+có quyền phê duyệt.
+
+\section{Thang điểm}
+
+Dành 20 điểm cho mô hình nguồn và chuẩn hóa FFT, 25 điểm cho đóng
+gói, mã hóa và tính thời gian truyền, 25 điểm cho thí nghiệm kênh có
+thể tái lập và cách chọn mẫu số của từng chỉ tiêu, 20 điểm cho đánh
+giá ghép cặp độc lập cùng phương án dự phòng, 10 điểm cho đề xuất nêu
+rõ những điều còn chưa chắc chắn. Dạng sóng gốc hữu ích khi chẩn đoán
+sự cố. Nếu đề xuất gửi đặc trưng thường xuyên và lưu ngắn hạn mẫu thô
+tại cảm biến, cần kiểm tra thêm dung lượng lưu trữ và độ trễ.

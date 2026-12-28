@@ -1,0 +1,53 @@
+\chapter{Controlling an information update with HCLM}
+\label{ch:controller}
+A system operator would like the new representation to be more compact. A learning engineer wants the training loss to decrease. The engineer responsible for a rare operating mode sets a limit on its deterioration. Before choosing a learning rate, determine whether any local direction meets all three requests.
+
+\section{Deriving a feasible interval}
+Use the scalar information feedback in \cite{hclm}. At the current parameters let $g=\nabla L$ and $h=\nabla H_\nu$, where $L$ is the task loss and $H_\nu$ comes from Chapter~\ref{ch:proxy}. Fix a symmetric positive definite metric $M$. Define
+\begin{align}
+ w&=-M^{-1}(g+\beta h),\qquad 0\le\beta\le\bar\beta,\\
+ a&=g^\top M^{-1}g,\qquad b=g^\top M^{-1}h,\qquad c=h^\top M^{-1}h .
+\end{align}
+Take a directional derivative along $w$. The rates are $\dot L=-a-\beta b$ and $\dot H_\nu=-b-\beta c$. Preserving a fraction $\kappa\in(0,1]$ of the reference task decrease and requesting proxy decrease at least $r$ means
+\[
+ a+\beta b\ge\kappa a,\qquad b+\beta c\ge r.
+\]
+If $c>0$, start at $\max(0,(r-b)/c)$. When $b<0$, cap the interval at $\min(\bar\beta,(1-\kappa)a/(-b))$. For $b\ge0$ the task inequality adds no upper bound. If $c=0$, positive definiteness gives $h=0$ and $b=0$, so no positive first-order request can be met. An empty intersection calls for a new proposal or a hold decision. Clipping the lower endpoint to the upper endpoint would silently drop a requirement.
+
+\section{An example built from actual probe values}
+Let $\theta=(x,y)$, initially $(0,0)$, and $M=I_2$. Take $u=(-1,0,1)^\top$ with sample variance one. The single representation column is $Z=(1-2x+4y)u$ and $\nu=1$. The task loss $L$, proxy $H$ and protected loss $R$ in this classroom example are
+\begin{align}
+ L&=\tfrac12\big[(1+x)^2+y^2\big],\qquad R=(y-1/2)^2,\\
+ H&=\tfrac12\ln\!\big[1+(1-2x+4y)^2\big].
+\end{align}
+Differentiation at the origin gives $g=(1,0)^\top$, $h=(-1,2)^\top$ and $\nabla R=(0,-1)^\top$. Hence $(a,b,c)=(1,-1,5)$ and $w=(\beta-1,-2\beta)^\top$. For $\kappa=0.5$, $r=1$ and $\bar\beta=1$,
+\[
+ 1-\beta\ge0.5,\qquad 5\beta-1\ge1,\qquad
+ \dot R=2\beta\le0.84 .
+\]
+The first two constraints give $[0.4,0.5]$. An independently specified risk-rate ceiling of $0.84$ cuts this to $[0.4,0.42]$. This ceiling allows a small deterioration. A requirement of no deterioration would make the interval empty. The person responsible for the limit must understand the difference.
+\plotd{control}{At left the spectral weight peaks at the noise scale. At right the shaded interval satisfies the three local inequalities of the example.}
+
+\section{Checking the finite step}
+Choose $\beta=0.41$ and evaluate $\theta^+=\theta+\eta w$. Since $w=(-0.59,-0.82)^\top$, direct substitution yields
+\begin{align}
+ \Delta L&=-0.59\eta+0.51025\eta^2,\\
+ \Delta H&=\tfrac12\ln\left(\frac{1+(1-2.10\eta)^2}{2}\right),\\
+ \Delta R&=0.82\eta+0.6724\eta^2 .
+\end{align}
+Compare the three changes with $-0.5\eta,-\eta,0.84\eta$, respectively. The rightmost column below gives the allowed increase in $R$.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+$\eta$ & $\Delta L$ & $\Delta H$ & $\Delta R$ & $0.84\eta$\\\midrule
+0.02&$-0.011596$&$-0.020994$&$0.016669$&$0.016800$\\
+0.10&$-0.053898$&$-0.104097$&$0.088724$&$0.084000$\\\bottomrule
+\end{tabular}\end{center}
+Both steps reduce the task and the proxy sufficiently. Only the smaller step respects the risk allowance. The risk inequality alone requires $\eta\le0.02/0.6724\simeq0.02974$ for positive steps. A local derivative cannot replace a finite-step check.
+
+\section{Observability changes the available actions}
+For a differentiable probe output $F(\theta)$ with Jacobian $J_F$, the local effect of the information component is $-\beta J_F M^{-1}h$. The metric projection onto the observable directions is \cite{hclm}
+\[
+ \Pi=M^{-1}J_F^\top(J_FM^{-1}J_F^\top)^\dagger J_F.
+\]
+Take $F(x,y)=x$. Now $\Pi h=(-1,0)^\top$. Project only the additional intervention, leaving the task direction unchanged. The new velocity is $(\beta-1,0)^\top$. The required entropy decrease becomes $\beta-1\ge1$, incompatible with $\beta\le0.5$. The unrestricted solution used an output-invisible change in $y$. Choosing a different probe set changes this calculation. In general the projected task cross-product is $g^\top\Pi M^{-1}h$, which must be evaluated afresh.
+\paragraph{Laboratory and solution.} In \texttt{research.html}, try $\beta=0.39$ and a very small positive step. Why does shrinking the step fail to rescue the requested rate? The local proxy decrease is $5(0.39)-1=0.95<1$. A smaller step approaches the wrong rate. Return to $\beta=0.41$, try both step sizes, then design a separate audit using Chapter~\ref{ch:audit}. Passing these deterministic checks supplies no population guarantee.

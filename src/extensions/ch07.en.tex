@@ -1,0 +1,33 @@
+\section{Designing a rate change around a useful band}
+
+A receiver samples at \(20\) kHz but its feature extractor accepts \(5\) kHz. The useful signal occupies frequencies up to \(1.8\) kHz. A nearby drive produces a strong tone at \(3.6\) kHz. Keeping every fourth reading without filtering places this tone at \(|3.6-5|=1.4\) kHz, inside the useful band. After the rate change, even an ideal filter that removes this tone also removes genuine content at \(1.4\) kHz.
+
+\subsection{Which frequencies must be rejected?}
+
+Let \(v\) be the filtered sequence and \(y[n]=v[Dn]\). If \(V\) and \(Y\) are the corresponding discrete-time Fourier transforms, then
+\[
+ Y(e^{j\omega})=\frac1D\sum_{q=0}^{D-1}
+ V\!\left(e^{j(\omega+2\pi q)/D}\right).
+\]
+To see why, substitute the Fourier series for \(V\). The average of the factors \(e^{-j2\pi q m/D}\) is zero unless \(m\) is a multiple of \(D\). The surviving terms form the transform of \(v[Dn]\). Each frequency in the output thus receives contributions from several input frequencies.
+
+To protect only the interval from 0 to \(1.8\) kHz, the first dangerous positive band begins at \(5-1.8=3.2\) kHz. A low-pass design may use a transition from \(1.8\) to \(3.2\) kHz if output frequencies above \(1.8\) kHz will be discarded. To protect the entire output Nyquist interval, require the stopband to begin by \(2.5\) kHz. State which requirement applies before comparing filters.
+
+For an interferer 30 dB above the desired tone, demanding a residual at least 40 dB below the desired tone requires 70 dB of relative rejection. Measure the gain at both frequencies. The laboratory curves use the same nominal cutoff for the FIR and Butterworth filters, yet their gains there need not match. Compare their actual passband loss and stopband attenuation.
+
+\subsection{Computing only the outputs that survive}
+
+For FIR coefficients \(b[m]\), separate the tap index into \(m=D\ell+r\). With coefficients outside the filter set to zero,
+\[
+ y[n]=\sum_{r=0}^{D-1}\sum_\ell b[D\ell+r]\,
+       x[D(n-\ell)-r].
+\]
+This polyphase form groups the inputs by their index modulo \(D\). A direct 41-tap filter evaluated at every input needs \(820\,000\) multiplications per second. Evaluating only the retained outputs needs \(205\,000\), before exploiting symmetry. The physical delay remains 20 input periods, or five output periods.
+
+A strided neural layer also discards intermediate positions. Learned coefficients may pass frequencies that fold into a diagnostic band. Inject test tones before the layer and measure their output levels. A small prediction error on the training set does not establish adequate rejection.
+
+\paragraph{Exercise.}
+Interpolate the \(5\) kHz stream back to \(20\) kHz by inserting three zeros between adjacent samples. Where is the nearest positive image of a \(1.4\) kHz cosine? What ideal passband gain restores the amplitude?
+
+\paragraph{Solution.}
+The images repeat every \(5\) kHz, so the nearest appears at \(3.6\) kHz. Zero insertion reduces the baseband component by four. A low-pass interpolation filter with gain four restores its amplitude while rejecting the images.

@@ -1,0 +1,77 @@
+\section{Giữ lại độ tin cậy của từng bit}
+
+Hai mẫu \(r=0{,}01\) và \(r=1{,}2\) đều nằm bên dương của ngưỡng
+không. Nếu chỉ nhận hai quyết định nhị phân, bộ giải mã không biết mẫu
+nào gần ngưỡng hơn. Ta có thể giữ lại thông tin này bằng cách truyền
+cho bộ giải mã một đại lượng có dấu. Dấu cho biết bit nào được ưu tiên
+và độ lớn cho biết mức độ tin cậy.
+
+\subsection{Từ đầu ra bộ lọc phối hợp đến tỷ số hợp lý}
+
+Ánh xạ bit một thành \(+A\), bit không thành \(-A\), với
+\(A=\sqrt{E_b}\). Tại thời điểm lấy mẫu, nhiễu cộng có phương sai
+\(\sigma^2=N_0/2\). Gọi \(f(r\mid b)\) là mật độ có điều kiện của mẫu
+thu. Khi lập tỷ số hai mật độ Gaussian, các hệ số chuẩn hóa triệt tiêu
+\cite{proakis}. Lấy logarit tự nhiên, ta có
+\[
+\begin{aligned}
+L(r)&=\ln\frac{f(r\mid 1)}{f(r\mid 0)}\\
+    &=\frac{(r+A)^2-(r-A)^2}{2\sigma^2}
+      =\frac{2Ar}{\sigma^2}.
+\end{aligned}
+\]
+Với \(A=1\) và \(\sigma^2=0{,}25\), hai mẫu cho \(L=0{,}08\) và
+\(L=9{,}6\). Nếu hai bit đồng xác suất, xác suất hậu nghiệm của bit
+một là \(1/(1+e^{-L})\), lần lượt khoảng \(0{,}520\) và \(0{,}99993\).
+Ước lượng sai phương sai nhiễu có thể giữ nguyên mọi quyết định cứng
+nhưng khiến bộ thu đánh giá quá cao độ tin cậy.
+
+\subsection{Dịch ngưỡng khi một ký hiệu ít xuất hiện}
+
+Đặt \(\pi_1=P(b=1)\). Nếu hai loại lỗi có cùng chi phí, ta chọn bit
+một khi tỷ số hai xác suất hậu nghiệm lớn hơn một. Nhân tỷ số hợp lý
+với tỷ số hai xác suất tiên nghiệm, ta được điều kiện
+\[
+r>\frac{\sigma^2}{2A}\ln\frac{1-\pi_1}{\pi_1}.
+\]
+Khi \(\pi_1=0{,}1\), ngưỡng là \(\ln(9)/8=0{,}2747\). Mẫu \(0{,}2\)
+lúc này cho quyết định bằng không. Cần dùng xác suất tiên nghiệm của
+bit thực sự phát đi. Sau nén và mã hóa kênh, tỷ lệ bit một có thể khác
+tần suất xuất hiện cảnh báo ở nguồn.
+
+Bộ tách sóng AI huấn luyện trên dữ liệu cân bằng có thể đã ước lượng
+xác suất hậu nghiệm theo phân bố huấn luyện. Trước khi dịch ngưỡng,
+hãy xác định đầu ra là tỷ số hợp lý hay xác suất hậu nghiệm. Tính hai
+lần cùng một xác suất tiên nghiệm sẽ làm lệch quyết định. Hãy đối chiếu
+xác suất dự báo với tần suất quan sát trên các gói mới ở từng mức nhiễu.
+
+\section{Đọc số lỗi trong mô phỏng}
+
+Bài thực hành tạo 200\,000 bit độc lập tại mỗi mức năng lượng rồi cộng
+nhiễu Gaussian thực. Với \(A=1\) và
+\(\gamma=10^{(E_b/N_0)_{\mathrm{dB}}/10}\), độ lệch chuẩn cần truyền
+cho bộ tạo nhiễu là \(1/\sqrt{2\gamma}\). Nhập phương sai vào vị trí
+của độ lệch chuẩn sẽ làm thay đổi kênh mô phỏng.
+
+Ở \(6\) dB, xác suất lỗi lý thuyết \(p\) xấp xỉ \(0{,}0023883\).
+Với \(n=200\,000\) phép thử độc lập, số lỗi \(K\) có kỳ vọng và độ
+lệch chuẩn
+\[
+\mathbb E[K]=np\simeq477{,}7,\qquad
+\operatorname{sd}(K)=\sqrt{np(1-p)}\simeq21{,}8.
+\]
+Nếu đếm được 445 lỗi, kết quả thấp hơn kỳ vọng khoảng \(1{,}5\) độ
+lệch chuẩn. Mức chênh này có thể do dao động ngẫu nhiên. Khi nhiều ký
+hiệu cùng chịu ảnh hưởng của pha đinh, lỗi có thể tập trung thành cụm
+và cần tính lại độ phân tán.
+
+\paragraph{Bài tập.}
+Phát một bit ba lần với nhiễu độc lập. Giữ \(A\) và \(\sigma^2\) như
+trên. Các mẫu thu là \(0{,}2\), \(0{,}3\) và \(-0{,}9\). So sánh
+quyết định đa số với kết hợp theo tỷ số hợp lý khi hai bit đồng xác suất.
+
+\paragraph{Lời giải.}
+Hai mẫu dương nên quy tắc đa số chọn một. Vì các mẫu độc lập khi biết
+bit phát, mật độ đồng thời là tích các mật độ có điều kiện. Logarit
+của tỷ số hợp lý bằng \(8(0{,}2+0{,}3-0{,}9)=-3{,}2\), nên bộ thu
+chọn không. Mẫu thứ ba có sức nặng lớn hơn hai mẫu đầu cộng lại.

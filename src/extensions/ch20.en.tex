@@ -1,0 +1,36 @@
+\chapter{From self-attention to Fourier mixing}
+\label{ch:mix}
+The FFT in Chapter 6 answers a physical question about a recorded waveform. Here the same algorithm acts inside a network. If we permute the coordinates of a learned embedding, the result of a Fourier transform across those coordinates can change dramatically. What, then, does a frequency index mean inside a Transformer?
+
+\section{Three operations that look similar}
+Let $X\in\mathbb R^{T\times d}$ contain $T$ tokens with $d$ features per row. Each token might describe a group of consecutive sensor readings. A sinusoidal positional encoding adds a fixed vector to each row. Its job is to make the positions distinguishable. It leaves the number of rows unchanged and does not combine the measured values at different times.
+One attention head forms $Q=XW_Q$, $K=XW_K$, $V=XW_V$. Its mixing weights depend on the input \cite{attention}. With a score mask $M$,
+\begin{equation}
+ A(X)=\operatorname{softmax}_{\rm row}\left(QK^\top/\sqrt{d_k}+M\right),\qquad U=A(X)V.
+\end{equation}
+For a row with scores $(0,\log 3,-\infty)$ and scalar values $(2,6,9)$, exponentiation gives $(1,3,0)$. Dividing by 4 and taking the sum yields $5$. At least one key per row must be visible. The mask hides a key from aggregation, but a residual connection may still carry the original token to the next layer.
+A Fourier mixer instead uses a fixed matrix of complex exponentials. Its coefficients can have either sign after real projection, and a row need not sum to one. The FNet study examined this operation in text encoders \cite{fnet}. The industrial architecture in Chapter~\ref{ch:atraf} retains an attention layer and follows it with a Fourier layer \cite{atraf}.
+
+\section{An exact two-axis calculation}
+Use the unitary convention $(F_N)_{kn}=N^{-1/2}\exp(-2\pi jkn/N)$ for the algebra and software in this chapter. The forward transform of Chapter 6 uses a different scale. The real mixer is
+\begin{align}
+ \mathcal M(X)&=\Re(F_T X F_d^\top),\\
+ [\mathcal M(X)]_{kr}&=\frac{1}{\sqrt{Td}}\sum_{t=0}^{T-1}\sum_{q=0}^{d-1}
+ X_{tq}\cos\!\left[2\pi\left(\frac{kt}{T}+\frac{rq}{d}\right)\right].
+\end{align}
+Each column first undergoes a length-$T$ DFT. Each resulting row then undergoes a length-$d$ DFT. Both transforms are forward transforms, hence the transpose rather than the Hermitian adjoint on the right. A batch dimension labels different examples. Transforming it would mix records from different machines and make a prediction depend on the other records in its batch.
+\paragraph{A four-by-four unit test.} Set only $X_{11}=1$ with zero-based indices. At $(k,r)=(1,1)$ the two phase factors each equal $-j$. Their product is $-1$, giving $-1/4$ after normalization. If the first imaginary part is discarded immediately, the value becomes zero. The missing term comes from $-\sin a\sin b$ in the cosine addition formula.
+\plotd{mixer}{Only one entry is active at the input. Taking the real part before the second transform erases four nonzero coefficients.}
+
+\section{Which patterns disappear?}
+Let $JX$ reverse both indices modulo their dimensions, $(JX)_{tq}=X_{(-t\bmod T),(-q\bmod d)}$. Define $\mathcal F X=F_T X F_d^\top$. Twice applying the unitary DFT gives $\mathcal F^2=J$ by orthogonality of roots of unity. For real inputs $\overline{\mathcal F X}=\mathcal F^{-1}X$. Consequently the following identity holds on the real vector space:
+\begin{equation}
+ \mathcal M^2=\tfrac14(\mathcal F^2+2I+\mathcal F^{-2})
+              =\tfrac12(I+J).
+\end{equation}
+The matrix of $\mathcal M$ is symmetric in the real inner product. Thus $\|\mathcal M X\|_F^2=\langle X,\mathcal M^2 X\rangle=\|(X+JX)/2\|_F^2$. The lost energy is precisely the energy of the jointly odd component. A pair of opposite impulses at $(1,1)$ and $(3,3)$ in a $4\times4$ array vanishes. A residual path $X+\mathcal M X$ passes this particular pair unchanged. This fact alone gives no invertibility guarantee for the residual block, especially after normalization.
+
+\section{Cost, causality and interpretation}
+For $T=512,d=64$, one explicit attention score array occupies $512^2\times4=1{,}048{,}576$ bytes in float32. An array of complex64 Fourier coefficients occupies $512\times64\times8=262{,}144$ bytes. These counts exclude work buffers and batch size. A fused attention kernel can avoid storing the whole score matrix. Measure peak memory and latency on the target hardware.
+The two FFTs cost $O(Td(\log T+\log d))$. Dense attention mixing costs $O(T^2d)$ for fixed total head width $d$. Dense projections and feed-forward layers add other terms. A hybrid that retains a full attention layer still has a quadratic term. A whole-window FFT also sees the end of the window. To issue a decision at time $t$, construct its entire input from samples already available at $t$.
+\paragraph{Exercise with solution.} Run \texttt{check\_mixer()}. For $T=d=4$, what is the rank of the real mixer? Four coordinates are fixed by $J$ and the remaining twelve form six pairs. The even subspace therefore has dimension $4+6=10$. The energy identity gives rank 10. Permute two hidden features and repeat the transform. Since hidden coordinates have no specified physical spacing, the resulting hidden-axis peaks cannot be labelled in hertz.

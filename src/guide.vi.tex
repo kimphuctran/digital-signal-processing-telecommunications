@@ -1,0 +1,50 @@
+\chapter{Hướng dẫn thực hành và thuật ngữ}
+\section{Quy trình tái lập các thí nghiệm}
+Dùng Python từ phiên bản 3.11. Từ thư mục gốc của dự án, cài các gói trong môi trường riêng rồi chạy từng chương trình. Các tập lệnh tự sinh dữ liệu. Hai chương trình đầu ghi đè các hình và tệp kết quả do chúng tạo ra, vì vậy hãy lưu một bản khi so sánh các bộ tham số.
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python labs/run_all.py
+python labs/research.py
+python labs/link_project.py
+\end{verbatim}
+Để thao tác từng bước, mở \href{https://colab.research.google.com/github/kimphuctran/digital-signal-processing-telecommunications/blob/master/notebooks/Fourier_HCLM.ipynb}{sổ tay Fourier và HCLM trên Colab}. Có thể dùng \href{https://kimphuctran.github.io/digital-signal-processing-telecommunications/research.html?lang=vi}{phòng thực hành tương tác} trên trình duyệt. Mã nguồn, tham số và kết quả tham chiếu nằm trong \href{https://github.com/kimphuctran/digital-signal-processing-telecommunications}{kho học phần}.
+\begin{center}\small
+\begin{tabular}{@{}p{.12\linewidth}p{.34\linewidth}p{.44\linewidth}@{}}\toprule
+Chương & Thí nghiệm & Đại lượng cần ghi\\\midrule
+2--5 & Lấy mẫu, lượng tử, lọc & Tần số ảnh, sai số RMS, mẫu xác lập\\
+6--8 & Cửa sổ và giảm mẫu & Bước tần số, trễ nhóm, nền nhiễu\\
+9--12 & Mã hóa và tách sóng & Entropy, tốc độ, số bit lỗi quan sát\\
+13--18 & Mô phỏng tuyến vô tuyến & EVM, số mode, độ trôi, lỗi theo cặp\\
+19--21 & So sánh biểu diễn & Thời điểm, rò qua mặt nạ, báo sai\\
+22--24 & Kiểm tra cập nhật & Đạo hàm, cận bước, cận lỗi mới\\
+\bottomrule\end{tabular}\end{center}
+Trong báo cáo, ghi hạt giống ngẫu nhiên, đơn vị độc lập, đơn vị đo, cách chia tập học, hiệu chuẩn và kiểm tra, phiên bản mã, một kết quả bất ngờ và phép thử có thể bác bỏ lời giải thích. Giữ cả các lần chạy thất bại. Thư viện đại số tuyến tính khác nhau có thể làm thay đổi những chữ số cuối.
+
+\section{Bảng thuật ngữ Anh--Việt}
+\begin{center}\small
+\begin{tabular}{@{}p{.44\linewidth}p{.49\linewidth}@{}}\toprule
+English & Tiếng Việt\\\midrule
+Aliasing & Chồng phổ khi lấy mẫu\\
+Spectral leakage & Rò rỉ phổ do quan sát hữu hạn\\
+Coherent gain & Độ lợi kết hợp của cửa sổ\\
+Group delay & Trễ nhóm\\
+Cyclic prefix & Tiền tố vòng\\
+Error vector magnitude (EVM) & Độ lớn vectơ sai số\\
+Source coding & Mã hóa nguồn\\
+Channel coding & Mã hóa kênh\\
+Mutual information & Thông tin tương hỗ\\
+Data processing inequality & Bất đẳng thức xử lý dữ liệu\\
+Short-time Fourier transform & Biến đổi Fourier thời gian ngắn\\
+Self-attention & Cơ chế tự chú ý\\
+Fourier mixing & Phép trộn Fourier\\
+Masked reconstruction & Tái tạo phần bị che\\
+Readout & Tầng đọc ra\\
+Federated learning & Học liên kết\\
+Representation & Biểu diễn dữ liệu\\
+Probe set & Tập mẫu thăm dò\\
+Entropy surrogate & Đại lượng thay thế cho entropy\\
+Protected risk & Rủi ro chịu ràng buộc bảo vệ\\
+Negative flip & Trường hợp đúng chuyển thành sai\\
+\bottomrule\end{tabular}\end{center}
+\section{Hướng mở rộng nghiên cứu}
+Với dây chuyền kiểm tra vải, hãy so sánh việc gửi toàn bộ vùng ảnh, vectơ xác suất các lớp và nhãn cứng. Cho máy thu cùng các lựa chọn hành động, đơn vị kiểm định và ngân sách truyền. Chỉ cho phép đo thêm theo quy tắc đã chốt trước khi thử nghiệm. Đối chiếu thiết kế với tài liệu \href{https://github.com/kimphuctran/TEX-KNOW}{TEX-KNOW}. Ghi rõ từng quy tắc hiện hành mà mô hình mới dự kiến thay thế. Khi phải bảo vệ đồng thời nhiều quy tắc, tham khảo \href{https://github.com/kimphuctran/MIPST-KNOW}{MIPST-KNOW} và xác định các giới hạn rủi ro trước khi phân bổ ngân sách thử nghiệm. Đây là đề xuất nghiên cứu cho sinh viên. Khung ra quyết định rộng hơn được trình bày trong \cite{hbook}.

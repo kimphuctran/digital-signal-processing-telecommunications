@@ -1,0 +1,69 @@
+\chapter{Auditing an edge detector before deployment}
+\label{ch:audit}
+
+A maintenance team proposes replacing the bearing detector of Chapter 18. The question for the shift supervisor is concrete. Under which operating conditions could the replacement miss an incident that the current detector would catch? This chapter develops a classroom protocol inspired by Human-Centered Learning Mechanics (HCLM) \cite{hclm}. The examples use constructed counts. The decision thresholds and responsibilities are assumptions for this exercise, separate from the empirical findings of any published study.
+
+\section{Freeze the complete decision rule}
+
+Chapter 19 locates a transient with the short-time Fourier transform. Chapter 20 shows how taking a real part too early changes a Fourier mixer. In the simplified ATRAF/FATRAF exercise of Chapter 21, a speed change tests the transfer of a reconstruction threshold. The entropy proxy of Chapter 22 describes a representation, and the local control calculation of Chapter 23 proposes an update. Each step can affect the final alarm.
+
+Freeze the sampling rate, window alignment, preprocessing, weights, calibration, threshold and alarm deadline before opening the audit data. Save the incumbent and candidate versions together. Replay both on each eligible episode with the same observations available by the deadline. Obtain the reference label independently of either alarm. Define in advance how to score a missing or late decision.
+
+\section{Count the decisions that became worse}
+
+Let $E_{0i}$ and $E_{1i}$ equal one for an incorrect incumbent and candidate decision, respectively, and zero otherwise. On the same episode $i$, define
+\[
+ H_i=(1-E_{0i})E_{1i},\qquad G_i=E_{0i}(1-E_{1i}).
+\]
+Here $H_i$ records a newly introduced error and $G_i$ a correction. For accuracies $A_0,A_1$ measured on $n$ episodes,
+\[
+ A_1-A_0=\frac{\sum_i G_i-\sum_i H_i}{n},
+ \qquad \widehat p_H=\frac{\sum_i H_i}{n}.
+\]
+In Chapter 18, accuracy rises from $92\%$ to $94\%$, yet 15 of 1000 decisions become wrong. The paired harm rate is $1.5\%$. Among the 920 decisions originally correct, the conditional rate is $15/920\simeq1.63\%$. Specify the denominator before choosing a tolerance. For critical misses, run a separate analysis on independently confirmed fault episodes. Counting normal operation in that denominator would dilute the risk.
+
+\section{How much evidence does zero harm provide?}
+
+Consider a fresh audit with a fixed sample size. Within a declared regime assume independent Bernoulli observations with a common harm probability $p$. For $k$ harms in $n$ trials the exact one-sided Clopper--Pearson upper confidence limit is \cite{cp}
+\[
+ U(k,n;\alpha)=
+ \begin{cases}
+ Q_{1-\alpha}\bigl(\mathrm{Beta}(k+1,n-k)\bigr),& k<n,\\
+ 1,& k=n,
+ \end{cases}
+\]
+where $Q$ denotes a quantile. The procedure covers $p$ in at least $1-\alpha$ of repeated audits under the model. For zero harms, solve $(1-U)^n=\alpha$ to obtain
+\[
+ U(0,n;\alpha)=1-\alpha^{1/n},\qquad
+ n_{\min}=\left\lceil\frac{\ln\alpha}{\ln(1-\tau)}\right\rceil
+\]
+for a required upper limit at most $\tau$. With $\alpha=0.05$ and $\tau=0.01$, at least 299 independent zero-harm trials are needed.
+
+\subsection{Two speed regimes}
+
+Predeclare normal speed and elevated speed. Allocate $0.025$ to each upper limit by Bonferroni. The probability of either limit missing its parameter is at most $0.05$ by the union bound. This argument requires valid limits within each group but permits dependence between groups. The function \texttt{audit()} in \texttt{labs/research.py} reproduces these values.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Regime & Separate $95\%$ & Joint $95\%$ \\
+\midrule
+Normal, $0/250$ & $1.191\%$ & $1.465\%$ \\
+Elevated, $0/400$ & $0.746\%$ & $0.918\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At a one-percent tolerance, only the elevated-speed group meets its simultaneous limit. Hold the proposed release for both regimes. Planning for zero harms requires 368 independent trials per group under this correction. Repeatedly checking a fixed-sample limit and stopping at the first favorable result invalidates the stated coverage guarantee.
+
+\section{Authority, monitoring and reversal}
+
+Overlapping windows from a single impact share evidence. Group them into one episode and examine whether episodes on the same machine remain dependent. If independence is implausible, redesign sampling around independent runs or use a justified analysis of clustered data. A change of load, sensor mounting or speed can invalidate the assumed regime.
+
+In this exercise the shift supervisor may pause the trial. A designated controls engineer may restore the recorded incumbent and verify its outputs on a reference trace. The maintenance lead reviews critical misses before authorizing a restart. Log model versions, operating regime, packet loss, alarm latency, overrides and delayed labels. Trigger review on a new critical miss or an unsupported operating condition. Existing machine protections remain in force throughout.
+
+\paragraph{Exercise.}
+A new fixed audit yields $0/400$ and $1/400$ in the two regimes. Does the joint rule permit release if average accuracy improves?
+
+\paragraph{Solution.}
+For the second group, $Q_{0.975}(\mathrm{Beta}(2,399))\simeq0.01385$. Its $1.385\%$ upper limit exceeds the tolerance. Hold the release, investigate the changed decision and reserve independent data for any revised detector.

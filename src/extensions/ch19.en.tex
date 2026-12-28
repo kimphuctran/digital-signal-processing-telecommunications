@@ -1,0 +1,58 @@
+\chapter{Which signal features can a model trust?}
+\label{ch:burst}
+
+A gripper closes halfway through a one-second machine cycle. A short vibration before closure can indicate contact during approach. The same vibration after closure may warrant checking how the part was seated. An operator asks a precise question. Did the vibration occur before or after closure? We can test whether a proposed feature retains that distinction before training a classifier.
+
+\section{Two records with identical magnitude spectra}
+
+The function \texttt{burst()} in \texttt{labs/research.py} generates 256 samples at \(f_s=256\) Hz. The gripper closes at \(n=128\). Define \(g[n]=1\) for \(32\leq n<96\) and zero elsewhere. The two records are
+\[
+\begin{aligned}
+ x[n]&=0.8\sin(2\pi\,32n/256)+g[n]\cos(2\pi\,64n/256),\\
+ y[n]&=x[(n-128)\bmod 256].
+\end{aligned}
+\]
+Record A contains the 64 Hz burst in samples 32 through 95. Record B moves it to samples 160 through 223. The underlying 32 Hz oscillation completes sixteen cycles during the shift and remains unchanged. Neither burst crosses a recording boundary.
+
+Substitute \(r=(n-128)\bmod 256\) into the DFT of the second record. Summation still visits every index once, so
+\[
+ Y[k]=e^{-j2\pi k\,128/256}X[k]=(-1)^kX[k].
+\]
+Odd bins change sign. All magnitudes and all band powers agree. Even a classifier of unlimited capacity receives the same input for both records if it uses only the full-record magnitude spectrum.
+
+Let \(C\) be the class, with equal probability of A and B, and let \(F\) be that magnitude vector. In exact arithmetic \(F\) takes just one value. Hence
+\[
+ H(C)=1,\qquad H(C\mid F)=1,\qquad I(C;F)=0
+\]
+in bits. The best classification accuracy is one half. Tiny numerical differences in a floating-point FFT provide no physical evidence about the event. The laboratory checks equality to numerical tolerance.
+
+\section{Recovering the time of the burst}
+
+Take 64-sample rectangular frames every eight samples. Each frame spans a quarter second. Its frequency spacing is 4 Hz, placing the background at bin eight and the burst at bin sixteen. The laboratory computes the local amplitude
+\[
+ p[m]=\frac{1}{32}\left|
+ \sum_{r=0}^{63}z[8m+r]e^{-j2\pi\,16r/64}\right|,
+ \qquad z\in\{x,y\}.
+\]
+The background contributes zero at bin sixteen by orthogonality. When the burst fills the frame, its positive frequency coefficient has magnitude 32, giving \(p[m]=1\). With only 32 samples of overlap the amplitude is \(1/2\) here because the overlap contains whole cycles. A different burst frequency or a tapered window changes that calculation.
+
+\plotd{burst}{The upper traces share a global magnitude spectrum. The lower curves peak at frame starts 32 and 160. The horizontal coordinate marks the first sample, so the amplitude becomes available 63 samples later.}
+
+Let \(T=8\arg\max_m p[m]\). The two possible values, 32 and 160, determine the label exactly. Thus \(I(C;T)=1\) bit for this pair. In a live system, the frame starting at 32 is first complete at sample 95. An algorithm that waits to compare all frame amplitudes must wait until sample 255. A threshold crossing can trigger earlier, but needs its own evaluation against noise and false alarms.
+
+A slower sensor introduces another ambiguity. At \(100\) Hz sampling, a 64 Hz cosine folds to 36 Hz. A low-pass filter protecting the new Nyquist interval would suppress the component of interest. Verify the acquisition bandwidth before judging the model.
+
+\section{A short filter bank that preserves location}
+
+An orthonormal Haar transform replaces each adjacent pair \(u,v\) by a sum and difference divided by \(\sqrt2\). For \(x=(1,1,1,-1)\), applying the first level and then transforming only the sums gives
+\[
+ a_1=(\sqrt2,0),\quad d_1=(0,\sqrt2),\qquad
+ a_2=1,\quad d_2=1 .
+\]
+The fine detail identifies the second pair. The coefficient energies add to \(1+1+2=4\), matching the input. A convolutional network can learn analogous short filters. Pooling away their positions can erase timing again. Keep the gripper time aligned with the signal and separate entire machine runs before building training and test frames.
+
+\paragraph{Laboratory exercise.}
+Run \texttt{burst()}. How many complete frames occur in one isolated record? Compare sending one 16-bit amplitude per hop in a continuous stream with sending every 16-bit sample.
+
+\paragraph{Solution.}
+There are \(1+\lfloor(256-64)/8\rfloor=25\) frames. The peak starts are 32 and 160. An isolated record yields 400 feature bits. Once the sliding window is full, a continuous stream produces \(256/8=32\) amplitudes per second, or \(512\) bit/s. Raw transmission uses \(256(16)=4096\) bit/s. This eightfold reduction excludes headers and assumes known frame timing.

@@ -1,0 +1,35 @@
+\section{Truy tìm nguồn gốc của một vạch phổ}
+
+Thiết bị giám sát động cơ ghi nhận một vạch phổ mạnh ở \(1{,}2\) kHz. Trước khi kết luận động cơ có sự cố, kỹ sư nối thêm một bộ thu vào cùng đầu ra tương tự của cảm biến. Bộ thứ nhất lấy mẫu ở \(8\) kHz, bộ thứ hai ở \(10\) kHz. Bộ thứ hai lại ghi nhận vạch phổ ở \(3{,}2\) kHz. Liệu hai kết quả có thể do cùng một dao động gây ra?
+
+\subsection{Suy ngược từ hai tần số lấy mẫu}
+
+Với tín hiệu mũ phức, trước hết quy tần số về khoảng có dấu \([-f_s/2,f_s/2)\). Phần nguyên trong biểu thức sau giúp chọn bội gần nhất của tần số lấy mẫu và quy định cách xử lý tại điểm giữa hai bội:
+\[
+ f_{\rm signed}=f-f_s\left\lfloor \frac{f}{f_s}+\frac12\right\rfloor.
+\]
+Tín hiệu cosin thực có hai vạch phổ liên hợp phức. Khi chỉ hiển thị nửa phổ dương, ta thấy tần số \(\lvert f_{\rm signed}\rvert\). Tuy nhiên, khi theo dõi pha vẫn cần giữ dấu của tần số vì
+\[
+ \cos(-2\pi f_0 n/f_s+\phi)
+   =\cos(2\pi f_0 n/f_s-\phi).
+\]
+Khi biểu diễn thành phần tần số âm bằng một cosin có tần số dương, ta phải đổi dấu pha ban đầu.
+
+Giả sử chỉ có một dao động điều hòa ổn định trong khoảng từ 0 đến \(12\) kHz. Kết quả của bộ thứ nhất cho ba khả năng \(1{,}2\), \(6{,}8\) và \(9{,}2\) kHz. Bộ thứ hai cho hai khả năng \(3{,}2\) và \(6{,}8\) kHz. Giá trị chung duy nhất là \(6{,}8\) kHz. Hai tần số có dấu tương ứng là \(-1{,}2\) và \(-3{,}2\) kHz. Lập luận này cần biết trước giới hạn trên của tần số nguồn. Nếu có hai dao động cùng lúc, tốc độ động cơ thay đổi hoặc đồng hồ lấy mẫu bị lệch, kết luận có thể sai.
+
+\subsection{Xác định yêu cầu đối với bộ lọc tương tự}
+
+Dải đo hữu ích của bộ thứ nhất kết thúc ở \(2\) kHz. Thành phần gây nhiễu \(6{,}8\) kHz có biên độ \(0{,}2\) V trước bộ lọc. Biên độ cho phép sau khi gập phổ là \(0{,}1\) mV. Với độ lợi dải thông bằng một, độ suy hao tối thiểu cần đạt tại tần số này là
+\[
+ 20\log_{10}\!\left(\frac{0{,}2}{0{,}0001}\right)
+   \simeq 66{,}02\ {\rm dB}.
+\]
+Cần kiểm tra cả những dải tần có thể gập vào dải đo. Chẳng hạn, toàn bộ dải từ 6 đến \(10\) kHz sẽ gập vào khoảng từ 0 đến \(2\) kHz khi lấy mẫu ở \(8\) kHz.
+
+Bộ phân loại huấn luyện trên dữ liệu của một thiết bị có thể học vị trí của vạch phổ giả. Hãy đo lại ở tốc độ khác với bộ lọc tương tự có cùng đặc tính và so sánh đặc trưng theo đơn vị hertz. Đổi tốc độ lấy mẫu trên bản ghi số cũ không thể thay thế phép đo mới.
+
+\paragraph{Bài tập.}
+Nếu lấy mẫu dao động \(6{,}8\) kHz ở \(16\) kHz thì vạch phổ nằm ở đâu? Bộ lọc suy hao \(60\) dB tại tần số đó có đạt yêu cầu biên độ trên không?
+
+\paragraph{Lời giải.}
+Vạch phổ nằm ở \(6{,}8\) kHz vì tần số này thấp hơn \(8\) kHz. Biên độ còn lại là \(0{,}2(10^{-60/20})=0{,}0002\) V, gấp đôi mức cho phép. Cần tăng suy hao thêm khoảng \(6{,}02\) dB, chưa tính dung sai linh kiện.

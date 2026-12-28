@@ -1,0 +1,55 @@
+\chapter{Phát hiện bất thường công nghiệp với ATRAF và FATRAF}
+\label{ch:atraf}
+Một dây chuyền có bốn kênh cảm biến. Thường có thể dự đoán kênh thứ ba từ hai kênh đầu, nhưng quan hệ ấy thay đổi khi dây chuyền tăng tốc. Sai số tái tạo lớn có thể phản ánh cảm biến hỏng, chế độ sản xuất mới hoặc sự cố vật lý. Ta cần phân biệt đại lượng mô hình tính được với ý nghĩa của một cảnh báo.
+
+\section{Đọc kiến trúc của nghiên cứu công nghiệp}
+Trong nghiên cứu năm 2022 của Truong và cộng sự, có sự tham gia của tác giả giáo trình này, ATRAF là mô hình cục bộ và FATRAF là hệ thống học liên kết \cite{atraf}. Hãy theo dấu một cửa sổ dữ liệu qua từng khối của kiến trúc.
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[font=\sffamily\small,box/.style={draw=sea,rounded corners=2pt,fill=sea!5,minimum height=10mm,text width=32mm,align=center,inner sep=2pt},arr/.style={->,thick,draw=sea}]
+\node[box] (a) at (0,0) {Cửa sổ cảm biến};\node[box] (b) at (4,0) {Bộ mã hóa cục bộ};\node[box] (c) at (8,0) {Vị trí và tự chú ý có mặt nạ};
+\node[box] (d) at (8,-1.7) {Trộn Fourier hai chiều};\node[box] (e) at (4,-1.7) {Mã tái tạo};\node[box] (f) at (0,-1.7) {Sai số tại vùng bị che};
+\draw[arr](a)--(b);\draw[arr](b)--(c);\draw[arr](c)--(d);\draw[arr](d)--(e);\draw[arr](e)--(f);
+\draw[->,dashed,draw=rust] (b.south west) -- (f.north east);
+\end{tikzpicture}
+\caption{Luồng tính toán trong mô hình cục bộ. Mũi tên đứt nét đưa mã thật vào hàm mất mát. Sơ đồ lược bớt phép nối tắt và chuẩn hóa.}
+\end{figure}
+\paragraph{Biểu diễn cục bộ.} Huấn luyện bộ mã hóa $E$ và bộ giải mã $D$ để giảm sai số tái tạo các cửa sổ cục bộ $S_i$. Giữ $C_i=E(S_i)$ cho giai đoạn sau. Lần tái tạo đầu thực hiện trên dữ liệu cảm biến. Lần sau thực hiện trên mã. Nếu bộ mã hóa đầu loại mất một đặc trưng thì chỉ dựa vào mã sẽ không thể lấy lại đặc trưng ấy.
+\paragraph{Ngữ cảnh và tái tạo.} Thêm thông tin vị trí rồi áp dụng tự chú ý có mặt nạ, cộng đường tắt, chuẩn hóa và mạng truyền thẳng tại từng vị trí. Tầng Fourier tiếp theo dùng hai DFT thuận theo phương trình (13) của \cite{atraf} và giữ phần thực sau cả hai phép biến đổi. Phép trộn Fourier thay thế thao tác chú ý trong tầng này. Các khối truyền thẳng và nối tắt vẫn được giữ lại. Mạng cuối tái tạo mã. Với tập chỉ số bị che $B$, lập điểm số
+\[
+ e_i=\left(\sum_{t\in B}\sum_{q=1}^d (C_{itq}-\widehat C_{itq})^2\right)^{1/2}.
+\]
+Với hai phần dư $0{,}3$ và $-0{,}4$, chuẩn bằng $0{,}5$. Lặp lại hai phần dư làm điểm số tăng $\sqrt2$ lần. Khi đổi số vị trí bị che, cần hiệu chuẩn lại ngưỡng hoặc giải thích cách chuẩn hóa. Bài báo dùng ước lượng phân vị bằng nhân trơn. Bài thực hành dưới đây dùng một thống kê thứ tự để có thể kiểm tra cách chọn ngưỡng bằng tay.
+
+\section{Thí nghiệm đối chứng trong lớp học}
+Chạy \texttt{reconstruction()} trong \texttt{labs/research.py}. Ta cấp trực tiếp mã tổng hợp. Mỗi cửa sổ độc lập gồm 16 hàng và bốn cột $(\cos u,\sin u,\cos 2u,\sin 2u)$ với $u=2\pi ft/16+\phi$, pha ngẫu nhiên đều và nhiễu Gaussian độc lập có độ lệch chuẩn $0{,}085$. Chế độ chuẩn có $f=1$ chu kỳ mỗi cửa sổ. Trong cửa sổ bất thường, kênh thứ nhất tại chỉ số 7 và 8 tăng thêm $0{,}52$.
+Đặt hai hàng bị che bằng 0 trước khi cộng vị trí, đồng thời chặn hai cột khóa tương ứng trong cơ chế chú ý. Kiểm tra rằng thay đổi riêng số đo bị che không thể làm đổi ma trận thiết kế. So sánh ba ánh xạ cố định. Phương án đầu dùng đầu vào đã che cộng thông tin vị trí. Phương án thứ hai thêm một phép tự chú ý với ma trận chiếu đơn vị, đường nối tắt và chuẩn hóa. Phương án thứ ba thêm nhánh Fourier với nối tắt và chuẩn hóa. Trải phẳng từng kết quả thành 64 đặc trưng rồi thêm một hằng số. Với mỗi ma trận thiết kế $D$, chỉ học tầng đọc ra cùng kiểu để dự đoán tám giá trị đích $B$,
+\[
+ (D^\top D+0.1 I_{65})W=D^\top B,\qquad W\in\mathbb R^{65\times8}.
+\]
+Hệ số chặn cũng chịu phạt ridge. Huấn luyện trên 800 cửa sổ bình thường. Dùng 399 cửa sổ bình thường mới để hiệu chuẩn và lấy điểm nhỏ thứ 380 vì $\lceil400(1-0{,}05)\rceil=380$. Khi điểm số liên tục, hoán đổi được và mô hình đã chốt, xác suất điểm của một bản ghi bình thường mới vượt ngưỡng là $20/400$. Một tập kiểm tra cụ thể không nhất thiết cho đúng 5 phần trăm.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Đặc trưng & Ngưỡng & FPR & TPR & FPR $+15\%$ & TPR $+15\%$\\
+\midrule
+Đầu vào & 0.3554&0.042&1.000&0.598&1.000\\
+Tự chú ý & 0.3637&0.042&1.000&0.854&1.000\\
+Mô hình lai & 0.3844&0.058&1.000&0.882&0.998\\
+\bottomrule\end{tabular}\end{center}
+\plotd{shift}{Kiểm tra tổng hợp, 500 cửa sổ mỗi lớp ở mỗi tốc độ. FPR là tỷ lệ báo nhầm trong lớp bình thường, TPR là tỷ lệ phát hiện trong lớp bất thường.}
+Khi tốc độ thay đổi, mô hình lai báo sai 441 lần trong 500 cửa sổ bình thường. Phép thử thay đổi chế độ vận hành và giữ nguyên ngưỡng. Ngay cả tầng đọc ra đơn giản nhất cũng gặp vấn đề. Hãy dùng tốc kế ước lượng tốc độ, lấy mẫu lại theo góc quay rồi so sánh trên các lượt chạy mới. Thí nghiệm này không huấn luyện bộ tự mã hóa, các phép chiếu chú ý hoặc toàn bộ Transformer. Nó kiểm tra một cơ chế gây lỗi, chưa đủ để xếp hạng các kiến trúc đã công bố.
+
+\section{Các cơ sở chia sẻ những gì?}
+Trong FATRAF, bộ mã hóa cục bộ nén đầu vào và máy chủ tổng hợp tham số học được của khối Transformer--Fourier \cite{atraf,fed}. Bản thân DFT không chứa trọng số phải truyền. Trước khi lấy trung bình, cần đối chiếu đơn vị cảm biến, thứ tự kênh, quy ước mã và ý nghĩa của biến đích. Các bộ mã hóa cục bộ có thể biểu diễn cùng trạng thái vật lý trên những hệ tọa độ khác nhau.
+\paragraph{Bài tập và lời giải.} Chạy \texttt{fed()}. Hai cơ sở học riêng các ma trận ridge từ 600 và 200 cửa sổ. Trung bình có trọng số sau một vòng là $0{,}75W_A+0{,}25W_B$. Kết quả có bằng nghiệm khi gộp dữ liệu không? Thông thường, lấy trung bình các nghiệm khác với giải hệ phương trình trên dữ liệu gộp. Với 250 cửa sổ mới mỗi nơi, trung bình bình phương chuẩn phần dư là $0{,}1031$ và $0{,}2402$ sau khi lấy trung bình trọng số, so với $0{,}0866$ và $0{,}0980$ khi học gộp. Mô hình học gộp chỉ làm mốc đối chứng khi có cả hai tập dữ liệu. So sánh thực địa cần thống nhất thêm quy mô hệ số phạt, lịch huấn luyện cục bộ và ngân sách truyền thông.
+
+\section{Vì sao các trọng số ước lượng lại khác nhau?}
+Xét mô hình chỉ có một hệ số $w$, không có hệ số chặn. Gọi $g_j$ và $b_j$ lần lượt là trung bình mẫu của $x^2$ và $xy$ tại cơ sở $j$. Mỗi nơi cực tiểu hóa sai số bình phương trung bình cộng với số hạng phạt $\lambda w^2$. Lấy đạo hàm cho $w_j=b_j/(g_j+\lambda)$. Nếu $\alpha$ là tỷ lệ mẫu của cơ sở A, nghiệm khi gộp dữ liệu là
+\[
+w_{\text{gộp}}=\frac{\alpha b_A+(1-\alpha)b_B}
+{\alpha g_A+(1-\alpha)g_B+\lambda}.
+\]
+Chọn $\alpha=3/4$, $\lambda=1$, $(g_A,b_A)=(1,2)$ và $(g_B,b_B)=(9,0)$. Hai nghiệm cục bộ bằng $1$ và $0$, nên trung bình có trọng số là $0{,}75$. Học gộp cho $1{,}5/4=0{,}375$. Năng lượng đầu vào của từng cơ sở quyết định mẫu số. Chênh lệch vẫn tồn tại ngay cả khi từng cơ sở giải chính xác bài toán của mình.
+
+\paragraph{Phép kiểm tra cho thí nghiệm tiếp theo.}
+Hãy đặt $g_A=g_B$ và giữ nguyên hệ số phạt. Hai mẫu số bằng nhau nên hai kết quả trùng nhau. Với cảm biến đa kênh, thay $g_j$ bằng ma trận mômen bậc hai của đặc trưng tại mỗi cơ sở. Tốc độ vận hành nào làm ma trận này thay đổi nhiều nhất? Để kiểm tra ảnh hưởng của thang đo, hãy so sánh các ma trận trước và sau khi chuẩn hóa chung bằng các tham số chỉ ước lượng từ dữ liệu huấn luyện.

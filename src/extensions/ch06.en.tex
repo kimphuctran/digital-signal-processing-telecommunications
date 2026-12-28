@@ -1,0 +1,47 @@
+\section{Reading complex FFT coefficients}
+
+Consider the eight real samples of \(x[n]=1+2\cos(2\pi n/8+\pi/3)\), indexed from zero. A useful test for an FFT implementation is to predict the nonzero coefficients, the total energy and the effect of delaying the sequence before running any code.
+
+\subsection{The radix-two calculation}
+
+For even \(N\), split the sum over even and odd input indices. Let \(E[k]\) and \(O[k]\) denote the two length-\(N/2\) DFTs, and set \(W_N=\exp(-j2\pi/N)\). The periodicity of the shorter transforms and \(W_N^{N/2}=-1\) give the butterfly operation
+\[
+\begin{aligned}
+ X[k]&=E[k]+W_N^k O[k],\\
+ X[k+N/2]&=E[k]-W_N^k O[k],
+ \qquad 0\leq k<N/2 .
+\end{aligned}
+\]
+The two outputs share one complex product. Repeating this split for a power of two gives \(\log_2N\) stages of \(N/2\) butterflies. For eight points that is twelve butterflies. The count excludes data reordering and allows trivial multiplications by one.
+
+\subsection{Symmetry, phase and Parseval's identity}
+
+Conjugating the DFT sum for real samples gives \(X[N-k]=X[k]^*\) for \(1\leq k<N\). The coefficient at zero and, for even \(N\), the Nyquist coefficient are real. Expanding our cosine into two complex exponentials yields
+\[
+ X[0]=8,\quad X[1]=8e^{j\pi/3},\quad X[7]=8e^{-j\pi/3}.
+\]
+All other bins vanish. Divide the DC value by eight to recover the mean. The sinusoid has peak amplitude \(2|X[1]|/8=2\). The factor two accounts for its omitted partner. Never double DC or a Nyquist bin.
+
+Orthogonality cancels cross terms in the squared norm of the inverse DFT. With the inverse normalized by \(1/N\), Parseval's identity gives
+\[
+ \sum_n |x[n]|^2=\frac{1}{N}\sum_k |X[k]|^2
+   =\frac{64+64+64}{8}=24 .
+\]
+The mean square is three. A circular delay of one sample multiplies bin \(k\) by \(e^{-j2\pi k/8}\), moving the phase at bin one to \(\pi/12\) without changing any magnitude. A model supplied only with magnitudes cannot infer that delay. A learned Fourier layer that should return real values must preserve conjugate pairs, including real endpoint coefficients.
+
+\subsection{Locating a tone in time}
+
+For a changing signal, slide a window of length \(L\) by \(H\) samples per step. The short-time Fourier transform (STFT) with a local phase origin is
+\[
+ S[m,k]=\sum_{r=0}^{L-1}x[mH+r]w[r]e^{-j2\pi kr/N},
+ \qquad N\geq L .
+\]
+At \(8\) kHz, \(L=256\) and \(H=64\) give a 32 ms observation every 8 ms. A frame labelled by its center cannot be computed until its final sample arrives. Adjacent frames share 192 samples. Keep whole recordings together when splitting training and test data.
+
+The laboratory uses a periodic Hann window and divides by \(\sum_r w[r]\). For an isolated, unit-amplitude cosine well away from DC and Nyquist, the positive peak is approximately \(1/2\), or \(-6.02\) dB. The plot displays the magnitude of one member of the pair. For noise power the normalization instead involves \(\sum_r w[r]^2\).
+
+\paragraph{Exercise.}
+A real eight-point record has \(X[0]=4\), \(X[2]=3j\), \(X[4]=-2\) and zero at bins one and three. Find its energy and the missing nonzero coefficient.
+
+\paragraph{Solution.}
+Conjugate symmetry gives \(X[6]=-3j\). Counting each endpoint once gives energy \((16+9+9+4)/8=4.75\).

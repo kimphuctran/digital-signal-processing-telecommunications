@@ -1,0 +1,69 @@
+\chapter{Kiểm định bộ phát hiện tại biên trước khi triển khai}
+\label{ch:audit}
+
+Khi thay bộ giám sát ổ lăn ở Chương 18, trưởng ca cần biết bộ mới có thể bỏ sót sự cố nào mà bộ cũ phát hiện được. Quy trình sau lấy cảm hứng từ Human-Centered Learning Mechanics (HCLM) \cite{hclm}. Số liệu, ngưỡng và phân quyền chỉ phục vụ giảng dạy, không phải kết quả nghiên cứu đã công bố.
+
+\section{Cố định quy tắc ra quyết định}
+
+Chương 19 dùng biến đổi Fourier thời gian ngắn để định vị xung quá độ. Chương 20 cho thấy hậu quả khi lấy phần thực quá sớm trong tầng trộn Fourier. Bài thực hành minh họa ATRAF/FATRAF ở Chương 21 kiểm tra ngưỡng tái tạo khi máy đổi tốc độ. Chương 22 dùng đại lượng thay thế entropy để mô tả biểu diễn. Chương 23 đề xuất bước cập nhật bằng điều khiển cục bộ. Mỗi khâu đều có thể làm thay đổi cảnh báo.
+
+Trước khi mở tập kiểm định, cố định tần số lấy mẫu, vị trí cửa sổ, tiền xử lý, trọng số, hiệu chuẩn, ngưỡng và hạn cảnh báo. Lưu cả hai phiên bản. Chạy lại từng sự kiện trên cùng dữ liệu có sẵn trước hạn. Xác lập nhãn độc lập với hai bộ và quy định trước cách tính lỗi khi thiếu kết quả hoặc trễ hạn.
+
+\section{Đếm những quyết định trở nên sai}
+
+Gọi $E_{0i}$ và $E_{1i}$ là biến chỉ báo lỗi của bộ cũ và bộ mới trên cùng sự kiện $i$, bằng một nếu sai và bằng không nếu đúng. Đặt
+\[
+ H_i=(1-E_{0i})E_{1i},\qquad G_i=E_{0i}(1-E_{1i}).
+\]
+$H_i$ ghi nhận lỗi mới phát sinh, còn $G_i$ ghi nhận lỗi được sửa. Với độ chính xác $A_0,A_1$ trên $n$ sự kiện, ta có
+\[
+ A_1-A_0=\frac{\sum_i G_i-\sum_i H_i}{n},
+ \qquad \widehat p_H=\frac{\sum_i H_i}{n}.
+\]
+Trong Chương 18, độ chính xác tăng từ $92\%$ lên $94\%$, nhưng 15 trong 1000 quyết định chuyển từ đúng sang sai. Tỷ lệ lỗi mới trên toàn bộ các cặp là $1{,}5\%$. Trên 920 quyết định đúng ban đầu, tỷ lệ này là $15/920\simeq1{,}63\%$. Cần chọn mẫu số trước khi đặt ngưỡng. Đánh giá riêng nguy cơ bỏ sót trên các sự cố nghiêm trọng đã xác nhận độc lập. Đưa cả ca bình thường vào mẫu số sẽ làm giảm tỷ lệ này.
+
+\section{Không thấy lỗi mới thì kết luận được gì?}
+
+Cố định cỡ mẫu trước đợt kiểm định mới. Trong mỗi chế độ, giả sử các quan sát Bernoulli độc lập với cùng xác suất lỗi mới $p$. Với $k$ lỗi mới trong $n$ phép thử, cận trên tin cậy một phía chính xác theo Clopper--Pearson là \cite{cp}
+\[
+ U(k,n;\alpha)=
+ \begin{cases}
+ Q_{1-\alpha}\bigl(\mathrm{Beta}(k+1,n-k)\bigr),& k<n,\\
+ 1,& k=n,
+ \end{cases}
+\]
+trong đó $Q$ là phân vị. Khi lặp lại quy trình theo mô hình này, tỷ lệ cận bao phủ $p$ ít nhất là $1-\alpha$. Khi không có lỗi mới, giải $(1-U)^n=\alpha$ cho
+\[
+ U(0,n;\alpha)=1-\alpha^{1/n},\qquad
+ n_{\min}=\left\lceil\frac{\ln\alpha}{\ln(1-\tau)}\right\rceil
+\]
+để cận trên không vượt quá $\tau$. Với $\alpha=0{,}05$ và $\tau=0{,}01$, cần ít nhất 299 phép thử độc lập không phát sinh lỗi mới.
+
+\subsection{Hai chế độ tốc độ}
+
+Lập trước hai nhóm tốc độ bình thường và cao. Hiệu chỉnh Bonferroni dành mức $0{,}025$ cho mỗi nhóm. Xác suất ít nhất một cận sai không vượt quá $0{,}05$. Mỗi cận trong nhóm phải hợp lệ, còn hai nhóm có thể phụ thuộc nhau. Hàm \texttt{audit()} trong \texttt{labs/research.py} cho kết quả sau.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Chế độ & Riêng $95\%$ & Đồng thời $95\%$ \\
+\midrule
+Bình thường, $0/250$ & $1{,}191\%$ & $1{,}465\%$ \\
+Tốc độ cao, $0/400$ & $0{,}746\%$ & $0{,}918\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Chỉ nhóm tốc độ cao đạt ngưỡng một phần trăm. Tạm hoãn triển khai cho cả hai chế độ. Nếu dự kiến không có lỗi mới, cần bố trí 368 phép thử độc lập mỗi nhóm. Kiểm tra liên tục rồi dừng ngay khi đạt yêu cầu sẽ làm mất bảo đảm độ bao phủ của phương pháp cỡ mẫu cố định.
+
+\section{Quyền tạm dừng và khôi phục}
+
+Gộp các cửa sổ chồng lấn của cùng một va đập thành một sự kiện. Nếu các sự kiện cùng máy còn phụ thuộc nhau, hãy lấy mẫu theo lượt chạy độc lập hoặc phân tích theo cụm. Thay đổi tải, vị trí gắn cảm biến hoặc tốc độ có thể đưa máy ra ngoài phạm vi đã kiểm định.
+
+Trong bài này, trưởng ca có quyền tạm dừng thử nghiệm. Kỹ sư điều khiển được chỉ định có quyền khôi phục bộ cũ rồi kiểm tra bằng tín hiệu tham chiếu. Trưởng nhóm bảo trì xem xét các sự cố nghiêm trọng bị bỏ sót trước khi cho phép thử lại. Ghi phiên bản, chế độ máy, mất gói, trễ cảnh báo, can thiệp của người vận hành và nhãn đến muộn. Mở đợt rà soát khi có lỗi bỏ sót nghiêm trọng mới hoặc khi máy ra ngoài điều kiện đã kiểm định. Luôn duy trì các cơ chế bảo vệ máy.
+
+\paragraph{Bài tập.}
+Đợt kiểm định mới có cỡ mẫu cố định, kết quả hai nhóm là $0/400$ và $1/400$. Độ chính xác trung bình tăng. Có đủ điều kiện triển khai không?
+
+\paragraph{Lời giải.}
+Nhóm thứ hai có $Q_{0{,}975}(\mathrm{Beta}(2,399))\simeq0{,}01385$. Cận trên $1{,}385\%$ vượt ngưỡng. Tạm hoãn triển khai, điều tra quyết định đã thay đổi và dành dữ liệu độc lập để kiểm định nếu chỉnh sửa bộ phát hiện.
