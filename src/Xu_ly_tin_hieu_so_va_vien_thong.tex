@@ -1,0 +1,639 @@
+\documentclass[11pt,oneside,openany]{book}
+\usepackage[a4paper,inner=26mm,outer=23mm,top=23mm,bottom=25mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage{amsmath,amssymb,graphicx,xcolor,hyperref}
+\definecolor{navy}{HTML}{143B55}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy}
+\pagestyle{plain}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sectiontitle}[1]{\par\medskip{\large\bfseries\color{navy}#1}\par\smallskip}
+\renewcommand{\contentsname}{Mục lục}\renewcommand{\chaptername}{Chương}\renewcommand{\partname}{Phần}\begin{document}
+\begin{titlepage}
+\vspace*{1.5cm}
+{\Large\sffamily Kim Phuc Tran}\par\vspace{2cm}
+{\color{navy}\rule{\textwidth}{1.2pt}}\par\bigskip
+{\Huge\bfseries Xử lý tín hiệu số và ứng dụng trong viễn thông}\par\bigskip
+{\Large Từ lý thuyết thông tin đến AI công nghiệp lấy con người làm trung tâm}\par\vspace{1.2cm}
+{\large Bản hiệu đính 2026 • Giáo trình số}\par\vfill
+{\large Phan Chau Trinh University, Vietnam (2009--2012)}\par
+{\large ENSAIT -- Université de Lille, GEMTEX (2026)}\par
+\vspace{.5cm}
+\end{titlepage}
+\frontmatter
+
+
+\chapter*{Lời nói đầu}
+
+Giáo trình được xây dựng trên nền tảng môn học tác giả cho biết đã giảng dạy tại Đại học Phan Châu Trinh từ 2009 đến 2012, phát triển và hoàn thiện trong giai đoạn 2013--2018. Bản hiệu đính năm 2026 hệ thống hóa lại nội dung, cập nhật tài liệu và bổ sung thí nghiệm Python, 5G-Advanced, IMT-2030 và HCLM. Các nội dung hiện đại không được quy về giai đoạn giảng dạy cũ. Không có bản thảo gốc lưu trữ được cung cấp để đối chiếu; cấu trúc chương và ví dụ được biên soạn lại cho bản này.
+
+Đối tượng: sinh viên kỹ thuật điện tử, viễn thông, tự động hóa và khoa học dữ liệu. Kiến thức đầu vào: số phức, giải tích, xác suất cơ bản. Học phần đề xuất 60 giờ: 30 giờ lý thuyết, 12 giờ bài tập, 18 giờ thực hành. Mục tiêu: suy dẫn mô hình, kiểm tra điều kiện áp dụng, thiết kế và đánh giá tuyến truyền dẫn, phân biệt chứng minh với mô phỏng và quyết định triển khai.
+
+\sectiontitle{Hướng dẫn sử dụng}
+
+Đọc mô hình, tái lập kết quả, thay đổi một giả thiết và báo cáo cơ chế sai lệch.
+
+\url{https://github.com/kimphuctran/digital-signal-processing-telecommunications}
+
+\tableofcontents\mainmatter
+
+\part{Nền tảng xử lý tín hiệu}
+
+\chapter{Tín hiệu và kiến trúc truyền thông}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Một tuyến số gồm nguồn, mã nguồn, mã kênh, ánh xạ, kênh vật lý, bộ tách sóng và bộ giải mã. Tốc độ thông tin thuộc về nguồn; tốc độ ký hiệu thuộc về dạng sóng. Máy thu suy ra bit từ quan sát có nhiễu. Mô hình băng gốc phức biểu diễn hai thành phần đồng pha và vuông pha mà không cần mô phỏng sóng mang.
+
+\begin{equation}x(t)=\Re\{s(t)e^{j2\pi f_ct}\},\quad R_b=R_s\log_2 M\,r_c\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Bắt đầu từ k bit trên mỗi ký hiệu chòm sao, N ký hiệu mang Nk bit đã mã hóa. Mã kênh ánh xạ k\_c bit thông tin thành n\_c bit truyền nên payload bằng Nk k\_c/n\_c. Chia cho thời gian N/R\_s. Công thức chưa tính khoảng bảo vệ, đầu khung, truyền lại và pilot. Phân biệt biểu diễn vật lý và giá trị quyết định sẽ quan trọng ở chương 18.
+
+\sectiontitle{Ví dụ có lời giải}
+
+QPSK với tốc độ 1 triệu ký hiệu/s và tỷ lệ mã 3/4 cho 1,5 Mbit/s trước phần mào đầu và pilot.
+
+\sectiontitle{Bài tập}
+
+Đổi sang 16-QAM với cùng tốc độ ký hiệu và tỷ lệ mã cho tốc độ nào? Vì sao độ tin cậy không tự tăng?
+
+\sectiontitle{Lời giải}
+
+3 Mbit/s; khoảng cách điểm chòm sao nhỏ hơn đòi hỏi SNR cao hơn để giữ cùng xác suất lỗi.
+
+\chapter{Lấy mẫu và khôi phục}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Lấy mẫu xung tạo bản sao phổ cách nhau tần số lấy mẫu. Tín hiệu giới hạn băng từ trừ B đến B có thể khôi phục lý tưởng bằng sinc khi tần số lấy mẫu lớn hơn hai lần B. Bộ lọc chống chồng phổ tương tự phải đặt trước ADC. Bộ lọc số không đảo ngược được phổ đã trộn.
+
+\begin{equation}x[n]=x(nT_s),\quad X_s(f)=T_s^{-1}\sum_{k\in\mathbb Z}X(f-kf_s)\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Nhân chuỗi xung thời gian tương ứng tích chập với chuỗi xung tần số có hệ số 1/T\_s. Nếu các bản sao phổ không giao nhau, bộ lọc thông thấp lý tưởng giữ bản sao giữa với độ lợi T\_s sẽ khôi phục tín hiệu. Với cosin, thêm bội nguyên của f\_s chỉ đổi pha mẫu một bội nguyên của 2 pi; đó là chứng minh trực tiếp sự nhập nhằng.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Cosin 7 kHz lấy mẫu 10 kHz cho cùng mẫu như cosin 3 kHz. Với băng hữu ích 4 kHz, chọn 12 kHz và dành 2 kHz từ dải thông đến Nyquist.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/alias.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Lấy mẫu 8 kHz, cosin 5,5 kHz tạo ảnh tần số nào? Phần mềm có phân biệt được nguồn không?
+
+\sectiontitle{Lời giải}
+
+2,5 kHz; không thể nếu thiếu giả thiết hoặc phép đo bổ sung.
+
+\chapter{Lượng tử hóa và PCM}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Lượng tử đều midrise chia miền vào thành các khoảng bằng nhau. Khi độ phân giải đủ cao và không quá tải, phương sai sai số gần bằng bình phương bước chia mười hai. Cắt biên khác nhiễu lượng tử. PCM truyền chỉ số lượng tử; nén giãn biên độ phân phối lại độ phân giải.
+
+\begin{equation}\Delta=2A/2^b,\quad \sigma_q^2\approx\Delta^2/12,\quad R=bf_s\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Với sai số e phân bố đều trên khoảng rộng Delta có tâm không, tích phân e bình phương chia Delta từ âm Delta/2 đến dương Delta/2 cho Delta bình phương chia 12. Với sin toàn thang, công suất trung bình A bình phương chia hai, suy ra SQNR lý tưởng 6,02b+1,76 dB theo giả thiết độ phân giải cao. Quá tải phá vỡ xấp xỉ.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Dải cộng trừ 1 V, 8 bit cho bước 7,8125 mV và sai số RMS khoảng 2,26 mV. Với 8 nghìn mẫu/s, PCM cần 64 kbit/s chưa kể khung.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/pcm.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Tính bước và tốc độ thô với 12 bit, 16 nghìn mẫu/s.
+
+\sectiontitle{Lời giải}
+
+0,48828125 mV; 192 kbit/s. Sai số thực có thể tương quan với đầu vào.
+
+\chapter{Hệ rời rạc và tích chập}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Tính tuyến tính và bất biến theo thời gian cho phép đặc trưng hệ bằng đáp ứng xung. Khai triển đầu vào thành xung dịch rồi chồng các đáp ứng dịch. Nhân quả yêu cầu đáp ứng xung bằng không ở chỉ số âm. Tổng trị tuyệt đối hữu hạn là điều kiện cần và đủ cho ổn định BIBO của hệ tích chập LTI.
+
+\begin{equation}y[n]=\sum_m h[m]x[n-m],\quad \sum_m \lvert h[m]\rvert<\infty\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Viết x[n] thành tổng x[m] nhân delta tại n-m. Tuyến tính đưa hệ số ra ngoài và bất biến dịch đáp ứng xung. Với biên độ đầu vào không vượt M, bất đẳng thức tam giác chặn đầu ra bởi M nhân tổng trị tuyệt đối của h; chọn dấu đầu vào trùng dấu h đảo chứng minh tính cần trong trường hợp thực.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Với x=(1,2,1), h=(1,-1) và bằng không ngoài chiều dài, đầu ra là (1,1,-1,-1). Phép sai phân nhấn mạnh chuyển tiếp và loại thành phần không đổi.
+
+\sectiontitle{Bài tập}
+
+Tìm tích chập (1,1,1) với (1/2,1/2). Bộ lọc có nhân quả và ổn định không nếu chỉ số bắt đầu từ 0?
+
+\sectiontitle{Lời giải}
+
+(0,5; 1; 1; 0,5); có cả hai tính chất.
+
+\chapter{Biến đổi Z và bộ lọc số}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Biến đổi Z chuyển tích chập thành phép nhân trong miền hội tụ chung. Vị trí cực không xác định duy nhất dãy nếu thiếu miền hội tụ. Bộ lọc hữu tỷ nhân quả ổn định khi tất cả cực sau rút gọn nằm trong đường tròn đơn vị. Bộ làm trơn bậc một đánh đổi tốc độ đáp ứng với giảm nhiễu.
+
+\begin{equation}H(z)=\frac{1-a}{1-az^{-1}},\quad h[n]=(1-a)a^n u[n]\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Từ y[n]=a y[n-1]+(1-a)x[n], lấy biến đổi Z với điều kiện đầu bằng không, gom các hạng Y rồi chia X. Khai triển mẫu theo cấp số nhân cho đáp ứng xung nhân quả và miền hội tụ ngoài độ lớn cực. Cộng đáp ứng xung đến n cho đáp ứng bước.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Với a=0,8, hệ số khuếch đại DC bằng một; đáp ứng bước là 1 trừ 0,8 mũ n+1. Tại n=9 đạt khoảng 0,893.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/step.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Với a=0,95, tìm chỉ số đầu tiên đáp ứng bước đạt 90 phần trăm.
+
+\sectiontitle{Lời giải}
+
+n=44 (làm tròn lên tỷ số log rồi trừ một). a càng cao, xác lập càng lâu.
+
+\chapter{DFT, FFT và rò phổ}
+
+\sectiontitle{Mô hình và giả thiết}
+
+DFT lấy mẫu phổ của bản ghi hữu hạn trên lưới đều. Nhân cửa sổ thời gian tạo tích chập phổ; tần số giữa các bin gây rò phổ. FFT là thuật toán tính cùng DFT. Đệm thêm số không làm mịn lưới hiển thị nhưng không tăng thời gian quan sát.
+
+\begin{equation}X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},\quad \Delta f=f_s/N\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Cộng cấp số nhân cho thấy sóng phức đúng bin DFT trực giao với các bin khác. Tần số lệch bin không trực giao với cơ sở hữu hạn. Cửa sổ chữ nhật cho nhân dạng Dirichlet. Cửa sổ giảm gián đoạn biên sẽ giảm búp phụ nhưng rộng búp chính. Chuẩn hóa theo độ lợi kết hợp cửa sổ khi so biên độ sin.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Ở 8 kHz và 256 mẫu, khoảng bin 31,25 Hz. Tín hiệu 1000 Hz đúng bin 32; 1015 Hz gây rò. Cửa sổ Hann giảm búp phụ nhưng mở rộng búp chính.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/fft.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Nếu đệm đến 1024 điểm mà không thêm mẫu đo, điều gì thay đổi?
+
+\sectiontitle{Lời giải}
+
+Lưới hiển thị còn 7,8125 Hz; khả năng phân giải vẫn bị giới hạn bởi bản ghi và cửa sổ gốc.
+
+\chapter{FIR, IIR và xử lý đa tốc độ}
+
+\sectiontitle{Mô hình và giả thiết}
+
+FIR đối xứng có pha tuyến tính chính xác; trễ nhóm bằng nửa bậc tính theo mẫu. IIR đạt chuyển tiếp sắc hơn với ít trạng thái nhưng pha thường phi tuyến. Giảm tốc độ phải lọc trước khi bỏ mẫu và tăng tốc độ cần lọc ảnh sau chèn không. IIR số nên dùng các đoạn bậc hai.
+
+\begin{equation}H_{FIR}(z)=\sum_{m=0}^{L-1}b_mz^{-m},\quad \tau_g=(L-1)/2\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Với hệ số FIR đối xứng, ghép b[m] và b[L-1-m] trong đáp ứng tần số. Tách được hệ số exp(-j omega (L-1)/2) nhân tổng cosin thực. Ngoài điểm triệt, đạo hàm pha không đổi. Giảm tốc độ D lần cộng D bản sao phổ nén, do vậy lọc thông thấp trước giảm mẫu ngăn giao nhau.
+
+\sectiontitle{Ví dụ có lời giải}
+
+FIR đối xứng 41 hệ số ở 20 kHz trễ 1 ms. Giảm mẫu bốn lần đưa Nyquist từ 10 xuống 2,5 kHz; dải thông cần nằm dưới mức này.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/filter.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Tính trễ nhóm của FIR đối xứng 61 hệ số ở 12 kHz. Giải thích chi phí trễ.
+
+\sectiontitle{Lời giải}
+
+30 mẫu hay 2,5 ms; máy thu nhân quả phải chờ các mẫu về sau để cho ước lượng tại tâm.
+
+\chapter{Quá trình ngẫu nhiên và nhiễu}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Dừng theo nghĩa rộng yêu cầu kỳ vọng không đổi và hiệp phương sai chỉ phụ thuộc độ trễ. Nhiễu trắng có hiệp phương sai bằng không ở thời điểm khác nhau; không nhất thiết Gaussian. Mật độ phổ công suất là biến đổi Fourier của tự hiệp phương sai cho quá trình dừng đã trừ trung bình. Nhiễu màu làm thay đổi bộ phát hiện tối ưu.
+
+\begin{equation}R_x[k]=\mathbb E[(x[n]-\mu)(x[n-k]-\mu)],\quad S_x(\omega)=\sum_k R_x[k]e^{-j\omega k}\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Với AR(1), bình phương phương trình truy hồi và lấy kỳ vọng. Hạng chéo giữa trạng thái trước và nhiễu độc lập bằng không, cho phương sai bằng a bình phương nhân phương sai trạng thái cộng phương sai nhiễu. Giải ra phương sai dừng. Thay thế liên tiếp cho hiệp phương sai bằng a mũ độ trễ nhân phương sai nếu nhiễu độc lập.
+
+\sectiontitle{Ví dụ có lời giải}
+
+AR(1) dừng có hệ số 0,8 và phương sai nhiễu 1 cho phương sai 2,778. Phổ tập trung gần tần số không.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/noise.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+AR(1) có hệ số -0,5 và phương sai nhiễu 3; tính phương sai và hiệp phương sai trễ một.
+
+\sectiontitle{Lời giải}
+
+Phương sai 4; hiệp phương sai trễ một -2. Công suất tập trung gần pi thay vì DC.
+
+\part{Lý thuyết thông tin và truyền tin tin cậy}
+
+\chapter{Entropy và mã hóa nguồn}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Lượng tin riêng là đối của logarit cơ số hai của xác suất. Lấy kỳ vọng cho entropy Shannon theo bit. Với nguồn rời rạc không nhớ, mã tiền tố nhị phân có độ dài trung bình ít nhất bằng entropy; Huffman tối ưu cho từng ký hiệu và độ dài nhỏ hơn entropy cộng một bit. Mã khối tiến gần tốc độ entropy. Nén không thay thế bảo vệ kênh.
+
+\begin{equation}H(X)=-\sum_xp(x)\log_2p(x),\quad H(X)\leq\bar L<H(X)+1\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Với mã tiền tố độ dài l\_i, bất đẳng thức Kraft cho K là tổng 2 mũ âm l\_i không vượt một. Đặt q\_i là 2 mũ âm l\_i chia K. Tính không âm KL cho độ dài trung bình trừ entropy bằng D(p relative to q)-log2 K, không âm. Huffman ghép hai xác suất nhỏ nhất rồi thay bằng tổng đến khi còn gốc.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Với xác suất (1/2,1/4,1/8,1/8), từ mã 0,10,110,111 cho độ dài trung bình 1,75 bit đúng bằng entropy. Tổng Kraft bằng một.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/entropy.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Tính entropy nguồn tám ký hiệu đồng xác suất và chọn mã độ dài cố định.
+
+\sectiontitle{Lời giải}
+
+3 bit/ký hiệu; dùng tám chuỗi nhị phân dài ba; mã không mất tin không thể giảm độ dài trung bình với phân bố này.
+
+\chapter{Thông tin tương hỗ và dung lượng kênh}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Thông tin tương hỗ là mức giảm bất định về đầu vào sau quan sát đầu ra. Nó bằng phân kỳ KL giữa phân bố đồng thời và tích phân bố biên, không âm. Dung lượng là cực đại thông tin tương hỗ trên phân bố vào khả dĩ; đây là giới hạn mã hóa tiệm cận, không đảm bảo độ tin cậy khối hữu hạn. Kênh AWGN dùng băng thông Hz và SNR toàn băng.
+
+\begin{equation}I(X;Y)=H(X)-H(X\mid Y),\quad C=B\log_2(1+\mathrm{SNR})\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Với BSC, entropy có điều kiện H(Y cho X) là h2(p) với mọi phân bố vào. Entropy đầu ra tối đa một bit và đạt được khi đầu vào đều, nên dung lượng 1-h2(p). Với AWGN, đầu vào Gaussian cực đại entropy vi phân dưới ràng buộc công suất. Trừ entropy nhiễu Gaussian thu được biểu thức logarit với số bậc tự do thực phù hợp.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Kênh nhị phân đối xứng lỗi 0,1 có dung lượng 0,531 bit/lần dùng. Kênh AWGN 1 MHz ở 10 dB có dung lượng lý tưởng 3,459 Mbit/s.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/capacity.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Cần băng thông bao nhiêu để dung lượng lý tưởng 6 Mbit/s tại SNR tuyến tính 7, bỏ qua phần phụ?
+
+\sectiontitle{Lời giải}
+
+2 MHz vì log2(8)=3. Tuyến thực cần dự phòng cho mã, phần phụ và trễ.
+
+\chapter{Mã kênh và sửa lỗi}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Mã khối ánh xạ k bit tin thành n bit. Khoảng cách Hamming tối thiểu d cho phép phát hiện tối đa d-1 lỗi hoặc sửa tối đa phần nguyên của (d-1)/2 lỗi theo giải mã khoảng cách. Mã tuyến tính dùng ma trận sinh và kiểm tra chẵn lẻ với tích GH chuyển vị bằng không trên GF(2). LDPC và polar dùng cấu trúc khối dài với giải mã chuyên dụng.
+
+\begin{equation}r_c=k/n,\quad s=Hr^T\pmod 2,\quad t=\lfloor(d_{\min}-1)/2\rfloor\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Nếu hai từ mã đều cách từ thu không quá t lỗi, khoảng cách giữa chúng không vượt 2t theo bất đẳng thức tam giác. Chọn 2t nhỏ hơn khoảng cách tối thiểu loại nhập nhằng. Với Hamming (7,4), chọn cột H là bảy bộ ba nhị phân khác không; syndrome một lỗi bằng đúng cột tương ứng.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Mã lặp (000,111) có khoảng cách 3, tỷ lệ 1/3. Khi lỗi độc lập p=0,1, giải mã đa số cho xác suất lỗi 0,028.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/coding.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Với mã Hamming (7,4), tính tỷ lệ và bán kính sửa lỗi đảm bảo khi khoảng cách ba.
+
+\sectiontitle{Lời giải}
+
+4/7 và một bit. Hai lỗi có thể bị sửa nhầm nếu bộ giải mã chỉ sửa một lỗi.
+
+\chapter{Điều chế số và tách sóng}
+
+\sectiontitle{Mô hình và giả thiết}
+
+BPSK ánh xạ bit vào hai tín hiệu đối cực. Lấy mẫu đầu ra bộ lọc phối hợp đồng bộ trong nhiễu Gaussian trắng cho thống kê đủ khi biết xung và thời điểm. Ngưỡng với tiên nghiệm bằng nhau là không. QPSK tách hai thành phần BPSK trực giao; QAM bậc cao tăng hiệu suất phổ nhưng giảm khoảng cách ở cùng năng lượng.
+
+\begin{equation}P_b^{BPSK}=Q(\sqrt{2E_b/N_0}),\quad Q(a)=\int_a^\infty\frac{e^{-t^2/2}}{\sqrt{2\pi}}dt\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Với BPSK và xung năng lượng đơn vị, bộ lọc phối hợp cho r bằng cộng hoặc trừ căn Eb cộng nhiễu Gaussian phương sai N0/2. Tỷ số hợp lý đơn điệu theo r với tiên nghiệm đều nên quyết định dương khi r lớn hơn không. Tích phân đuôi Gaussian ở vùng quyết định sai rồi chuẩn hóa cho biểu thức Q.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Ở Eb/N0=6 dB, tỷ số tuyến tính 3,981, BER BPSK lý thuyết khoảng 0,00239. Mô phỏng 100000 bit kỳ vọng khoảng 239 lỗi chứ không đúng 239.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/bpsk.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Vì sao quan sát không lỗi trong 1000 bit không chứng minh BER bằng không?
+
+\sectiontitle{Lời giải}
+
+Mô hình Bernoulli độc lập cho cận trên một phía 95 phần trăm gần 3/1000; lỗi hiếm có thể không xuất hiện.
+
+\part{Lớp vật lý vô tuyến}
+
+\chapter{Tạo dạng xung, đồng bộ và cân bằng}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Điều kiện Nyquist không ISI cần xung tổng hợp bằng không ở các thời điểm ký hiệu khác không. Hai bộ lọc căn cosine nâng tại phát và thu tạo đáp ứng cosine nâng. Lệch tần số sóng mang gây quay chòm sao; lệch thời gian gây lỗi lấy mẫu. Kênh nhớ cần cân bằng; zero forcing khuếch đại nhiễu gần điểm triệt phổ, còn MMSE cân đối đảo kênh và nhiễu.
+
+\begin{equation}g(kT)=\delta_k,\quad W_{MMSE}(f)=\frac{H^*(f)}{\lvert H(f)\rvert^2+N_0/E_s}\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Viết mẫu thu thành ký hiệu cần cộng tổng có trọng số các ký hiệu lân cận và nhiễu. Với điều kiện Nyquist mọi đóng góp lân cận bằng không. Cân bằng vô hướng tối thiểu hóa kỳ vọng bình phương lỗi bằng đạo hàm theo liên hợp W hoặc điều kiện lỗi trực giao quan sát: thu được trọng số MMSE.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Ở 1 triệu ký hiệu/s và roll-off 0,25, phổ băng gốc phức rộng hai phía 1,25 MHz. Lệch sóng mang 10 kHz tạo góc quay 0,0628 rad mỗi ký hiệu.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/constellation.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Kênh hệ số 0,1 và tỷ số công suất nhiễu/tín hiệu 0,01; so sánh hệ số cân bằng ZF và MMSE.
+
+\sectiontitle{Lời giải}
+
+ZF = 10; MMSE = 5. MMSE chấp nhận độ chệch nhưng hạn chế khuếch đại nhiễu.
+
+\chapter{OFDM và kênh đa đường}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Các sóng mang con trực giao được thực hiện bằng IFFT/FFT. Tiền tố lặp dài ít nhất bằng bộ nhớ kênh biến tích chập tuyến tính thành vòng trên khối hữu ích nếu đồng bộ và kênh gần như không đổi. Cân bằng một hệ số dùng được trên mỗi sóng mang con. Tiền tố, pilot, sóng mang bỏ trống và PAPR là chi phí.
+
+\begin{equation}x[n]=N^{-1/2}\sum_k X[k]e^{j2\pi kn/N},\quad Y[k]=H[k]X[k]+W[k]\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Sao chép L\_cp mẫu cuối của khối IFFT lên đầu. Sau bỏ tiền tố, mỗi chỉ số trễ nằm trong khối hoặc phần mở rộng tuần hoàn nếu L\_cp bao phủ bộ nhớ kênh. DFT chéo hóa toán tử vòng thu được. Nếu tiền tố thiếu, vẫn còn hạng từ khối trước.
+
+\sectiontitle{Ví dụ có lời giải}
+
+N=64 và tiền tố 16 cho hiệu suất thời gian 0,8 chưa kể pilot. Kênh năm hệ số cần ít nhất bốn mẫu tiền tố.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/ofdm.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Tiền tố 8 so với 16 cho kênh dài 12. Giải thích cơ chế lỗi.
+
+\sectiontitle{Lời giải}
+
+8 không đủ vì bộ nhớ 11; còn ISI và giao thoa sóng mang. 16 đủ theo giả thiết đã nêu.
+
+\chapter{MIMO và ngân sách tuyến vô tuyến}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Nhiều anten cung cấp phân tập hoặc ghép kênh không gian khi hạng kênh phù hợp. Phân rã SVD tách các mode không gian dưới giả thiết biết kênh. Ngân sách tuyến cộng độ lợi và trừ suy hao theo dB. Tính dung lượng cần chỉ rõ công suất và chuẩn hóa nhiễu; thông lượng đo còn phụ thuộc lịch tài nguyên và can nhiễu.
+
+\begin{equation}C=\log_2\det(I_{N_r}+\rho HH^*/N_t),\quad P_r=P_t+G_t+G_r-L\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Với đầu vào Gaussian phức hiệp phương sai rho/Nt nhân đơn vị và nhiễu hiệp phương sai đơn vị, thông tin tương hỗ bằng log định thức hiệp phương sai đầu ra trừ nhiễu. Chéo hóa H H liên hợp chuyển thành tổng log2(1+rho sigma\_i bình phương/Nt). Kênh thiếu hạng mất mode không gian ngay cả SNR cao.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Công suất phát 20 dBm, độ lợi anten 2 và 3 dBi, suy hao 90 dB cho công suất thu -65 dBm. Nền nhiễu -95 dBm cho SNR 30 dB chưa tính can nhiễu.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/mimo.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Nếu suy hao tăng 20 dB, SNR còn bao nhiêu? SNR có xác định hạng MIMO không?
+
+\sectiontitle{Lời giải}
+
+10 dB; không, hạng và giá trị kỳ dị phụ thuộc hình học lan truyền và tương quan anten.
+
+\chapter{Ước lượng thống kê và máy thu thích nghi}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Chuỗi huấn luyện cho phép ước lượng kênh bằng bình phương tối thiểu. Với nhiễu quan sát Gaussian trắng, đây cũng là hợp lý cực đại; pilot điều kiện xấu làm tăng phương sai. LMS giảm lỗi bình phương bằng ước lượng gradient cục bộ. Hội tụ phụ thuộc hiệp phương sai đầu vào và bước học; hội tụ kỳ vọng không đảm bảo ổn định bình phương trung bình.
+
+\begin{equation}\widehat h=(X^*X)^{-1}X^*y,\quad w_{n+1}=w_n+\mu x_n e_n^*\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Đặt gradient chuẩn phần dư bình phương bằng không để thu hệ chuẩn X liên hợp X h = X liên hợp y. Đầy hạng cột cho nghiệm đã nêu; QR hoặc SVD tốt hơn về số so với nghịch đảo trực tiếp. Với hiệp phương sai nhiễu sigma bình phương I, hiệp phương sai ước lượng là sigma bình phương nhân nghịch đảo Gram. LMS thay gradient kỳ vọng bằng gradient mẫu tức thời.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Pilot (1,1,1,1), quan sát (0,8;1,1;0,9;1,2) và kênh vô hướng cho LS bằng 1,0; phương sai nhiễu 0,04 cho phương sai ước lượng 0,01.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/lms.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Tăng gấp đôi số pilot đơn vị độc lập; phương sai thay đổi thế nào nếu kênh giữ nguyên?
+
+\sectiontitle{Lời giải}
+
+Giảm một nửa còn 0,005, nhưng phần phụ gấp đôi; biến thiên thời gian có thể phá giả thiết kênh cố định.
+
+\part{Kết nối nghiên cứu năm 2026}
+
+\chapter{5G-Advanced và hướng IMT-2030}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Bản 2026 liên hệ OFDM, mã kênh và MIMO với lớp vật lý 5G NR. Release 18 mở đầu 5G-Advanced, Release 19 phát triển tiếp. ITU-R M.2160 là khung IMT-2030, không phải giao diện vô tuyến 6G phổ quát đã triển khai. Tích hợp cảm nhận và truyền thông đặt ra bài toán ước lượng và phân bổ tài nguyên chung; cần đánh giá đánh đổi bằng thực nghiệm.
+
+\begin{equation}\Delta f=15\cdot2^\mu\ \mathrm{kHz},\quad T_u=1/\Delta f\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Thời gian OFDM hữu ích là nghịch đảo khoảng sóng mang vì tính trực giao: tích phân hai sóng khác nhau trên thời gian đó bằng không. Tăng khoảng sóng làm giảm thời gian ký hiệu. Ứng dụng cần tính pilot, điều khiển, tiền tố, lập lịch, truyền lại và trễ xử lý ngoài thời gian lý tưởng.
+
+\sectiontitle{Ví dụ có lời giải}
+
+Với numerology mu=1, khoảng sóng mang 30 kHz, thời gian ký hiệu hữu ích khoảng 33,33 micro giây, chưa kể tiền tố. Ký hiệu ngắn giúp theo dõi biến thiên nhanh nhưng nhạy hơn với trễ đa đường tương đối.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/numerology.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Tính thời gian hữu ích với mu=2; nêu hai chi phí ngoài hiệu suất băng thông.
+
+\sectiontitle{Lời giải}
+
+16,67 micro giây; phần phụ tiền tố và yêu cầu thiết kế RF, đồng bộ, ước lượng kênh phù hợp.
+
+\chapter{Edge AI, truyền thông ngữ nghĩa và HCLM}
+
+\sectiontitle{Mô hình và giả thiết}
+
+Cảm biến nhà máy có thể gửi mẫu thô, đặc trưng nén hoặc cảnh báo. Bất đẳng thức xử lý dữ liệu cho thấy nén xác định không làm tăng thông tin về trạng thái ẩn, nhưng có thể giảm chi phí truyền. Giá trị nhiệm vụ không đồng nhất với thông tin tương hỗ. HCLM gợi ý so sánh cập nhật với phương án đang dùng bằng bằng chứng độc lập, hiệu chuẩn và cơ chế dự phòng. Lỗi trung bình giảm không loại trừ lỗi mới trong điều kiện quan trọng.
+
+\begin{equation}I(Y;Z)\le I(Y;X),\quad \mathcal J=\mathbb E[\ell(Y,a(Z))]+\lambda\mathbb E[b(Z)]\end{equation}
+
+\sectiontitle{Suy dẫn}
+
+Nếu Y-X-Z là chuỗi Markov, I(Y;X,Z)=I(Y;X) vì I(Y;Z cho X)=0. Khai triển theo thứ tự khác cho I(Y;Z)+I(Y;X cho Z), hạng hai không âm. Suy ra bất đẳng thức. Khi kiểm toán, lỗi mới là phương án cũ đúng nhưng mới sai; sửa lỗi là ngược lại. Mức giảm lỗi ròng bằng sửa lỗi trừ lỗi mới nên cải thiện trung bình có thể che giấu nhóm bị hại.
+
+\sectiontitle{Ví dụ có lời giải}
+
+512 mẫu 16 bit tốn 8192 bit. Tám đặc trưng 16 bit tốn 128 bit, giảm payload 64 lần. Nếu số bỏ sót nghiêm trọng tăng, không được phê duyệt chỉ vì tỷ lệ này.
+
+\newpage
+
+\sectiontitle{Thực hành tái lập}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/audit.png}\end{center}
+
+Chạy labs/run\_all.py, quan sát hình, sau đó đổi một tham số và đối chiếu kết quả với mô hình. Toàn bộ dữ liệu là mô phỏng; dùng results.json để kiểm tra các giá trị số.
+
+\sectiontitle{Bài tập}
+
+Trên 1000 cửa sổ độc lập, phương án cũ có 80 lỗi, mới có 60 gồm 15 lỗi mới. Bao nhiêu lỗi cũ được sửa? Cần kiểm toán gì?
+
+\sectiontitle{Lời giải}
+
+35 lỗi được sửa; kiểm toán 15 lỗi mới theo chế độ, hiệu chuẩn, bất định, tốc độ và trễ, xác nhận độc lập trước triển khai.
+
+\appendix\chapter{Đồ án tích hợp}
+
+Thiết kế tuyến truyền dữ liệu cảm biến: 16 ksample/s, 12 bit/mẫu, QPSK hoặc 16-QAM, mã khối, kênh AWGN và đa đường. Đo BER, EVM, thông lượng hữu ích và trễ. So sánh phương án gửi mẫu thô, đặc trưng và cảnh báo. Dùng dữ liệu mô phỏng riêng cho thiết kế và kiểm chứng; ghi lỗi mới so với phương án cũ. Báo cáo giả thiết, đồ thị, mã nguồn, hạn chế, cơ chế dự phòng. Thang điểm đề xuất: 25 mô hình, 25 thực nghiệm, 25 đánh giá, 25 tái lập và diễn giải.
+
+\chapter{Tài liệu tham khảo}
+
+\begin{enumerate}
+
+\item C. E. Shannon, A Mathematical Theory of Communication, Bell System Technical Journal, 27, 1948.
+
+\item A. V. Oppenheim and R. W. Schafer, Discrete-Time Signal Processing, 3rd ed., Pearson, 2010.
+
+\item J. G. Proakis and M. Salehi, Digital Communications, 5th ed., McGraw-Hill, 2008.
+
+\item T. M. Cover and J. A. Thomas, Elements of Information Theory, 2nd ed., Wiley, 2006.
+
+\item D. Tse and P. Viswanath, Fundamentals of Wireless Communication, Cambridge University Press, 2005.
+
+\item Y. Polyanskiy, H. V. Poor and S. Verdú, Channel Coding Rate in the Finite Blocklength Regime, IEEE Transactions on Information Theory, 56(5), 2010.
+
+\item 3GPP, Releases 18 and 19; TS 38.211 (Physical channels and modulation), release-specific specification. \url{https://portal.3gpp.org/}
+
+\item ITU-R Recommendation M.2160-0 (2023), Framework and overall objectives of the future development of IMT for 2030 and beyond. \url{https://www.itu.int/rec/R-REC-M.2160/en}
+
+\item K. P. Tran, Human-Centered Learning Mechanics: Control, Calibration and Governed Action for Industrial AI Decision Systems, Springer Nature, in press (author-reported status).
+
+\item K. P. Tran, HCLM research repository. \url{https://github.com/kimphuctran/HCLM-CAN-WE-TRUST-THE-NEXT-AI-UPDATE}
+
+\end{enumerate}\end{document}

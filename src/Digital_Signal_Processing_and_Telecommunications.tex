@@ -1,0 +1,639 @@
+\documentclass[11pt,oneside,openany]{book}
+\usepackage[a4paper,inner=26mm,outer=23mm,top=23mm,bottom=25mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage{amsmath,amssymb,graphicx,xcolor,hyperref}
+\definecolor{navy}{HTML}{143B55}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy}
+\pagestyle{plain}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sectiontitle}[1]{\par\medskip{\large\bfseries\color{navy}#1}\par\smallskip}
+\begin{document}
+\begin{titlepage}
+\vspace*{1.5cm}
+{\Large\sffamily Kim Phuc Tran}\par\vspace{2cm}
+{\color{navy}\rule{\textwidth}{1.2pt}}\par\bigskip
+{\Huge\bfseries Digital Signal Processing and Telecommunications}\par\bigskip
+{\Large From Information Theory to Human-Centered Industrial AI}\par\vspace{1.2cm}
+{\large Revised 2026 edition • Digital textbook}\par\vfill
+{\large Phan Chau Trinh University, Vietnam (2009--2012)}\par
+{\large ENSAIT -- Université de Lille, GEMTEX (2026)}\par
+\vspace{.5cm}
+\end{titlepage}
+\frontmatter
+
+
+\chapter*{Preface}
+
+This textbook builds on the course the author reports teaching at Phan Chau Trinh University from 2009 to 2012 and developing further during 2013--2018. The 2026 revised edition reorganizes the subject and adds Python experiments, updated references, 5G-Advanced, IMT-2030 and HCLM. Modern additions are not attributed to the historical teaching period. No original archived manuscript was supplied for comparison; chapter organization and examples have been newly prepared for this edition.
+
+Audience: engineering students in electronics, telecommunications, automation and data science. Prerequisites: complex numbers, calculus and basic probability. Suggested 60-hour course: 30 hours lecture, 12 hours tutorial and 18 hours laboratory. Outcomes: derive models, check assumptions, design and evaluate a transmission link, and distinguish proof from simulation and deployment decisions.
+
+\sectiontitle{How to use this book}
+
+Read the model, reproduce each result, change one assumption, and report the resulting failure mode.
+
+\url{https://github.com/kimphuctran/digital-signal-processing-telecommunications}
+
+\tableofcontents\mainmatter
+
+\part{Signal processing foundations}
+
+\chapter{Signals and communication architecture}
+
+\sectiontitle{Model and assumptions}
+
+A digital link separates the source, source encoder, channel encoder, mapper, physical channel, detector and decoder. Information rate concerns the source; symbol rate concerns the waveform. The receiver makes decisions from noisy observations rather than directly reading the transmitted bits. A baseband equivalent uses complex samples to represent the in-phase and quadrature components without explicitly simulating the carrier.
+
+\begin{equation}x(t)=\Re\{s(t)e^{j2\pi f_ct}\},\quad R_b=R_s\log_2 M\,r_c\end{equation}
+
+\sectiontitle{Derivation}
+
+Starting with k bits per constellation symbol, N symbols carry Nk coded bits. If the code maps k\_c information bits to n\_c transmitted bits, then the payload becomes Nk k\_c/n\_c. Divide by the duration N/R\_s. The relation excludes guard time, headers, retransmissions and pilots. The same separation between physical representation and decision utility becomes important in Chapter 18.
+
+\sectiontitle{Worked example}
+
+For QPSK at 1 Msymbol/s with code rate 3/4, the payload rate before other overhead is 1.5 Mbit/s. A frame header and pilots reduce the useful rate further.
+
+\sectiontitle{Exercise}
+
+Changing to 16-QAM at the same symbol and code rates gives what payload rate? Explain why this is not automatically more reliable.
+
+\sectiontitle{Solution}
+
+3 Mbit/s; closer constellation points require a higher SNR for the same error probability.
+
+\chapter{Sampling and reconstruction}
+
+\sectiontitle{Model and assumptions}
+
+Impulse sampling replicates the spectrum every sampling frequency. A strictly bandlimited waveform with support from minus B to B admits ideal sinc reconstruction when sampling exceeds twice B. An analog anti-alias filter must precede the ADC; a digital filter cannot undo overlap. Practical reconstruction uses finite filters and a transition band.
+
+\begin{equation}x[n]=x(nT_s),\quad X_s(f)=T_s^{-1}\sum_{k\in\mathbb Z}X(f-kf_s)\end{equation}
+
+\sectiontitle{Derivation}
+
+Multiplication by an impulse train in time corresponds to convolution with its Fourier transform, a frequency-domain impulse train scaled by 1/T\_s. If the spectral replicas are disjoint, an ideal low-pass filter passing the central replica with gain T\_s recovers the original. For a cosine, adding any integer multiple of f\_s changes the sampled phase by an integer multiple of 2 pi; this proves the alias ambiguity directly.
+
+\sectiontitle{Worked example}
+
+A 7 kHz cosine sampled at 10 kHz produces the same samples as a 3 kHz cosine. For a useful bandwidth of 4 kHz choose 12 kHz sampling and allocate 2 kHz between passband and Nyquist.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/alias.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+At 8 kHz sampling, what alias is observed for a 5.5 kHz cosine? Can software recover which one was sent?
+
+\sectiontitle{Solution}
+
+2.5 kHz; not without additional assumptions or measurements.
+
+\chapter{Quantization and PCM}
+
+\sectiontitle{Model and assumptions}
+
+Uniform midrise quantization partitions the input range into equal bins. Under a high-resolution, non-overloading approximation the quantization error has variance step squared over twelve. Clipping is different from granular error. PCM transmits quantizer indices; companding can redistribute resolution for nonuniform signals.
+
+\begin{equation}\Delta=2A/2^b,\quad \sigma_q^2\approx\Delta^2/12,\quad R=bf_s\end{equation}
+
+\sectiontitle{Derivation}
+
+For uniform error e on an interval centered at zero with width Delta, integrate e squared divided by Delta from minus Delta/2 to plus Delta/2. The result is Delta squared divided by 12. For a full-scale sinusoid, average signal power is A squared divided by two, hence ideal SQNR is 6.02b+1.76 dB under the high-resolution assumption. Quantizer overload destroys this approximation.
+
+\sectiontitle{Worked example}
+
+For a plus/minus 1 V range, 8 bits gives 7.8125 mV steps and about 2.26 mV RMS error. At 8 ksample/s PCM needs 64 kbit/s before framing.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/pcm.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+Compute the step and raw rate for 12 bits at 16 ksample/s.
+
+\sectiontitle{Solution}
+
+0.48828125 mV; 192 kbit/s. Real errors may be correlated with the input.
+
+\chapter{Discrete-time systems and convolution}
+
+\sectiontitle{Model and assumptions}
+
+Linearity and time invariance imply that impulses completely characterize a system. Expand the input as shifted impulses and superpose their shifted responses. Causality requires a zero impulse response at negative indices. Absolute summability is necessary and sufficient for BIBO stability of a discrete-time LTI convolution system.
+
+\begin{equation}y[n]=\sum_m h[m]x[n-m],\quad \sum_m \lvert h[m]\rvert<\infty\end{equation}
+
+\sectiontitle{Derivation}
+
+Write x[n] as the sum of x[m] times a delta at n-m. Linearity pulls each factor outside and invariance shifts the impulse response. For bounded input amplitude M, the triangle inequality bounds output magnitude by M times the absolute sum of h; choosing input signs aligned with the reversed h establishes necessity in the real case.
+
+\sectiontitle{Worked example}
+
+For x=(1,2,1) and h=(1,-1), zero outside their lengths, output is (1,1,-1,-1). The difference emphasizes transitions and suppresses constant values.
+
+\sectiontitle{Exercise}
+
+Find convolution of (1,1,1) with (1/2,1/2). Is the filter causal and stable if indexed from zero?
+
+\sectiontitle{Solution}
+
+(0.5,1,1,0.5); yes and yes.
+
+\chapter{Z transform and digital filters}
+
+\sectiontitle{Model and assumptions}
+
+The Z transform converts convolution into multiplication within the common region of convergence. Pole locations alone do not specify a sequence without the ROC. For causal rational filters stability requires poles strictly inside the unit circle after cancellation. A first-order smoother trades rapid response for noise suppression.
+
+\begin{equation}H(z)=\frac{1-a}{1-az^{-1}},\quad h[n]=(1-a)a^n u[n]\end{equation}
+
+\sectiontitle{Derivation}
+
+From y[n]=a y[n-1]+(1-a)x[n], take the Z transform under zero initial conditions, gather the Y terms and divide by X. Expanding the denominator as a geometric series yields the causal impulse response and ROC outside the pole magnitude. Summing the impulse response through index n gives the stated step response.
+
+\sectiontitle{Worked example}
+
+For a=0.8 the DC gain is one; the unit step response is 1-0.8 to the power n+1. At n=9 it reaches approximately 0.893.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/step.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+For a=0.95, find the first index at which the step response reaches 90 percent.
+
+\sectiontitle{Solution}
+
+n=44 (ceiling of log(0.1)/log(0.95) minus one). Higher a means longer settling.
+
+\chapter{DFT, FFT and spectral leakage}
+
+\sectiontitle{Model and assumptions}
+
+The DFT samples the spectrum of a finite record on a uniform grid. Multiplying by a finite observation window convolves spectra; tones between bins leak into neighboring bins. FFT is an algorithm for the same DFT, not a different transform. Zero-padding refines the plot grid but does not create longer observation time.
+
+\begin{equation}X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},\quad \Delta f=f_s/N\end{equation}
+
+\sectiontitle{Derivation}
+
+Summing a geometric series shows that a complex tone exactly on a DFT bin has zero inner product with all other bins. Off-bin frequencies are not orthogonal to the finite DFT basis. The rectangular window gives a Dirichlet-shaped kernel. A window with smaller edge discontinuities suppresses sidelobes but widens the main lobe. Normalize by window coherent gain when comparing sinusoidal amplitudes.
+
+\sectiontitle{Worked example}
+
+At 8 kHz and 256 samples, bins are 31.25 Hz apart. A 1000 Hz tone lands at bin 32; a 1015 Hz tone leaks. A Hann window reduces sidelobes while broadening the main lobe.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/fft.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+If the record is padded to 1024 points without new samples, what changes?
+
+\sectiontitle{Solution}
+
+Displayed grid spacing becomes 7.8125 Hz; the physical resolving power remains limited by the original record and window.
+
+\chapter{FIR, IIR and multirate processing}
+
+\sectiontitle{Model and assumptions}
+
+FIR can provide exact linear phase with symmetric coefficients; its group delay is half the order in samples. IIR can achieve sharper transitions with fewer states but generally nonlinear phase. Decimation must filter before discarding samples, and interpolation requires an anti-imaging filter after zero insertion. Numerical IIR implementation is preferably in second-order sections.
+
+\begin{equation}H_{FIR}(z)=\sum_{m=0}^{L-1}b_mz^{-m},\quad \tau_g=(L-1)/2\end{equation}
+
+\sectiontitle{Derivation}
+
+For symmetric FIR taps, pair terms b[m] and b[L-1-m] in the frequency response. A factor exp(-j omega (L-1)/2) remains, multiplied by a real cosine sum. Away from response zeros, phase has constant derivative. Downsampling by D sums D compressed spectral copies, so low-pass filtering prior to decimation prevents overlap.
+
+\sectiontitle{Worked example}
+
+A 41-tap symmetric FIR at 20 kHz delays the waveform by 1 ms. Decimation by four changes the Nyquist frequency from 10 to 2.5 kHz; the passband must fit below it.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/filter.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+Choose the group delay of a 61-tap symmetric FIR at 12 kHz. Explain the latency cost.
+
+\sectiontitle{Solution}
+
+30 samples or 2.5 ms; the causal receiver cannot output the centered estimate until later samples arrive.
+
+\chapter{Random processes and noise}
+
+\sectiontitle{Model and assumptions}
+
+Wide-sense stationarity requires constant mean and covariance depending only on lag. White noise has zero covariance across different sample times; it need not be Gaussian. Power spectral density is the Fourier transform of the autocovariance for a centered WSS process. Colored noise changes optimal detection and requires appropriate covariance models.
+
+\begin{equation}R_x[k]=\mathbb E[(x[n]-\mu)(x[n-k]-\mu)],\quad S_x(\omega)=\sum_k R_x[k]e^{-j\omega k}\end{equation}
+
+\sectiontitle{Derivation}
+
+For AR(1), multiply the recursion by itself and take expectations. The cross term between previous state and independent innovation vanishes, giving variance a squared times the state variance plus innovation variance. Solve for the stationary variance. For positive lags, repeated substitution yields covariance a to the lag times that variance, provided the innovation is independent.
+
+\sectiontitle{Worked example}
+
+A stationary AR(1) with coefficient 0.8 and innovation variance 1 has variance 1/(1-0.64)=2.778. Its spectrum concentrates near zero frequency.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/noise.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+For AR(1) coefficient -0.5 and innovation variance 3, find variance and lag-one covariance.
+
+\sectiontitle{Solution}
+
+Variance 4; lag-one covariance -2. Power concentrates near pi rather than DC.
+
+\part{Information theory and reliable transmission}
+
+\chapter{Entropy and source coding}
+
+\sectiontitle{Model and assumptions}
+
+Self-information is minus the base-two logarithm of probability. Averaging gives Shannon entropy in bits. For a discrete memoryless source, a binary prefix code has expected length at least entropy; Huffman coding gives an optimal symbol-wise prefix tree and length below entropy plus one bit. Block coding can approach the entropy rate. Compression does not eliminate the need for channel protection.
+
+\begin{equation}H(X)=-\sum_xp(x)\log_2p(x),\quad H(X)\leq\bar L<H(X)+1\end{equation}
+
+\sectiontitle{Derivation}
+
+For a prefix code with lengths l\_i, Kraft inequality gives K=sum 2 to the power minus l\_i no greater than one. Define q\_i=2 to the power minus l\_i divided by K. Nonnegativity of KL divergence yields average length minus entropy = D(p relative to q)-log2 K, nonnegative. Huffman greedily merges the two smallest probabilities, replacing them by their sum until one root remains.
+
+\sectiontitle{Worked example}
+
+For probabilities (1/2,1/4,1/8,1/8), codewords 0,10,110,111 give average length 1.75 bits, equal to entropy. Kraft sum is one.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/entropy.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+Find the entropy of an equally likely eight-symbol alphabet and a suitable fixed-length code.
+
+\sectiontitle{Solution}
+
+3 bits/symbol; all eight binary strings of length three; a lossless code cannot improve expected length for this distribution.
+
+\chapter{Mutual information and channel capacity}
+
+\sectiontitle{Model and assumptions}
+
+Mutual information is the reduction in uncertainty about the input after observing the output. It equals the KL divergence from the joint law to the product of marginals and is nonnegative. Capacity maximizes mutual information over allowable input distributions; it is an asymptotic coding limit, not a guarantee of finite-block reliability. For real bandlimited AWGN use bandwidth in Hz and total in-band SNR.
+
+\begin{equation}I(X;Y)=H(X)-H(X\mid Y),\quad C=B\log_2(1+\mathrm{SNR})\end{equation}
+
+\sectiontitle{Derivation}
+
+For a BSC, conditional entropy H(Y given X) is h2(p) for every input distribution. Output entropy is at most one bit and reaches one for uniform input, giving capacity 1-h2(p). For AWGN, Gaussian inputs maximize differential entropy under a power constraint. Subtract the Gaussian noise entropy to obtain the logarithmic expression with the appropriate real degrees of freedom.
+
+\sectiontitle{Worked example}
+
+A binary symmetric channel with crossover 0.1 has capacity 1-h2(0.1)=0.531 bit/use. A 1 MHz AWGN channel at 10 dB has ideal capacity 3.459 Mbit/s.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/capacity.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+How much bandwidth is needed for ideal capacity 6 Mbit/s at linear SNR 7, ignoring overhead?
+
+\sectiontitle{Solution}
+
+2 MHz since log2(8)=3. A real link needs margin for coding, overhead and latency.
+
+\chapter{Channel coding and error correction}
+
+\sectiontitle{Model and assumptions}
+
+A block code maps k information bits into n bits. Minimum Hamming distance d permits guaranteed detection of up to d-1 errors or correction of floor((d-1)/2) errors under bounded-distance decoding. Linear codes use generator and parity-check matrices with GH transpose zero over GF(2). Modern LDPC and polar codes use structured longer codes with specialized decoders.
+
+\begin{equation}r_c=k/n,\quad s=Hr^T\pmod 2,\quad t=\lfloor(d_{\min}-1)/2\rfloor\end{equation}
+
+\sectiontitle{Derivation}
+
+If two codewords were both within t errors of the received word, their mutual distance would be at most 2t by the triangle inequality. Setting 2t strictly below the minimum distance makes such ambiguity impossible. For Hamming (7,4), choose columns of H as the seven nonzero binary triples; a single-bit error syndrome equals the corresponding column.
+
+\sectiontitle{Worked example}
+
+The repetition code (000,111) has distance 3 and rate 1/3. At independent crossover p=0.1, majority decoding error is 3p squared times (1-p) plus p cubed = 0.028.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/coding.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+For a (7,4) Hamming code, calculate rate and the guaranteed correction radius given distance three.
+
+\sectiontitle{Solution}
+
+4/7 and one bit. Two errors may be miscorrected by a single-error decoder.
+
+\chapter{Digital modulation and detection}
+
+\sectiontitle{Model and assumptions}
+
+BPSK maps bits to antipodal signals. Coherent matched-filter sampling in white Gaussian noise produces a sufficient statistic under the assumed pulse and known timing. The equal-prior decision threshold is zero. QPSK separates two orthogonal BPSK components; higher-order square QAM improves spectral efficiency but reduces distance at fixed energy.
+
+\begin{equation}P_b^{BPSK}=Q(\sqrt{2E_b/N_0}),\quad Q(a)=\int_a^\infty\frac{e^{-t^2/2}}{\sqrt{2\pi}}dt\end{equation}
+
+\sectiontitle{Derivation}
+
+For BPSK with unit-energy pulse the matched filter gives r=plus or minus sqrt(Eb) plus Gaussian noise with variance N0/2. The likelihood ratio is monotonic in r for equal priors, so decide positive precisely when r exceeds zero. Integrating the Gaussian tail from the opposite decision region and standardizing yields the Q expression.
+
+\sectiontitle{Worked example}
+
+At Eb/N0=6 dB, linear ratio is 3.981 and theoretical BPSK BER is about 0.00239. A simulation of 100000 bits expects roughly 239 errors, not exactly 239.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/bpsk.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+Explain why observing zero errors in 1000 bits does not establish zero BER.
+
+\sectiontitle{Solution}
+
+An iid binomial model gives a one-sided 95 percent upper bound near 3/1000; rare errors can escape finite tests.
+
+\part{Wireless physical layer}
+
+\chapter{Pulse shaping, synchronization and equalization}
+
+\sectiontitle{Model and assumptions}
+
+The Nyquist zero-ISI condition requires the combined pulse sampled at symbol times to vanish at nonzero integer lags. Root-raised-cosine transmit and receive filters yield a raised-cosine combined response. Carrier frequency offset causes constellation rotation; timing offset causes sampling errors. A channel with memory requires equalization; zero forcing amplifies noise near spectral nulls, while MMSE balances inversion with noise.
+
+\begin{equation}g(kT)=\delta_k,\quad W_{MMSE}(f)=\frac{H^*(f)}{\lvert H(f)\rvert^2+N_0/E_s}\end{equation}
+
+\sectiontitle{Derivation}
+
+Write the receive sample as the desired symbol plus a weighted sum of neighboring symbols and noise. With the Nyquist condition every neighboring pulse contribution is zero. For scalar equalization minimize the expected squared magnitude of WX-Y\_target by differentiating with respect to the conjugate of W or using orthogonality of error to observation: this yields the MMSE weight.
+
+\sectiontitle{Worked example}
+
+At 1 Msymbol/s and roll-off 0.25, the ideal complex-baseband spectrum occupies a two-sided width of 1.25 MHz. If a carrier offset is 10 kHz, phase advances 0.0628 rad per symbol.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/constellation.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+For channel gain 0.1 and noise-to-signal power ratio 0.01, compare zero-forcing and MMSE scalar gains.
+
+\sectiontitle{Solution}
+
+ZF = 10; MMSE = 0.1/(0.01+0.01)=5. MMSE leaves bias but limits noise gain.
+
+\chapter{OFDM and multipath}
+
+\sectiontitle{Model and assumptions}
+
+Orthogonal subcarriers are implemented using IFFT/FFT. A cyclic prefix at least the channel-memory length converts linear convolution to circular convolution across the useful block, if synchronized and the channel is constant over that block. One-tap equalization then works on each subcarrier. Prefix, pilots, unused carriers and PAPR are costs.
+
+\begin{equation}x[n]=N^{-1/2}\sum_k X[k]e^{j2\pi kn/N},\quad Y[k]=H[k]X[k]+W[k]\end{equation}
+
+\sectiontitle{Derivation}
+
+Copy the last L\_cp samples of the IFFT block to its front. After discarding the prefix, every delayed index involved in the convolution either lies inside the block or corresponds to its periodic extension, provided L\_cp covers channel memory. The DFT diagonalizes the resulting circulant operator. If the prefix is too short, a term from the preceding block remains.
+
+\sectiontitle{Worked example}
+
+For N=64 and prefix 16, useful time efficiency is 64/80=0.8 before pilots. A five-tap channel requires at least four prefix samples.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/ofdm.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+How does a prefix of 8 compare to 16 for a channel of length 12? Explain the error mechanism.
+
+\sectiontitle{Solution}
+
+8 is insufficient because memory is 11; ISI and intercarrier interference remain. 16 is sufficient under the stated assumptions.
+
+\chapter{MIMO and wireless link budgets}
+
+\sectiontitle{Model and assumptions}
+
+Multiple antennas provide diversity or spatial multiplexing when the channel has suitable rank. Singular-value decomposition separates parallel spatial modes under ideal channel knowledge. Link budgets add gains and subtract losses in decibels. Capacity calculations must specify transmit power allocation and noise normalization; measured throughput also includes scheduling and interference.
+
+\begin{equation}C=\log_2\det(I_{N_r}+\rho HH^*/N_t),\quad P_r=P_t+G_t+G_r-L\end{equation}
+
+\sectiontitle{Derivation}
+
+For complex Gaussian inputs with covariance rho/Nt times identity and unit noise covariance, mutual information equals the log determinant of output covariance minus noise covariance. Diagonalizing H H star gives a sum of log2(1+rho sigma\_i squared/Nt). A rank-deficient channel loses spatial modes even at high SNR.
+
+\sectiontitle{Worked example}
+
+With transmit power 20 dBm, antenna gains 2 and 3 dBi, and path loss 90 dB, received power is -65 dBm. For noise floor -95 dBm, SNR is 30 dB without interference.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/mimo.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+If path loss rises by 20 dB, what SNR remains? Does SNR alone determine MIMO rank?
+
+\sectiontitle{Solution}
+
+10 dB; no, rank and singular values depend on propagation geometry and antenna correlation.
+
+\chapter{Statistical estimation and adaptive receivers}
+
+\sectiontitle{Model and assumptions}
+
+A training sequence allows estimation of channel parameters by least squares. For white Gaussian observation noise, least squares is also maximum likelihood; ill-conditioned pilots create large estimator variance. LMS iteratively reduces squared error using local gradient estimates. Its convergence depends on input covariance and step size; convergence in mean does not ensure mean-square stability.
+
+\begin{equation}\widehat h=(X^*X)^{-1}X^*y,\quad w_{n+1}=w_n+\mu x_n e_n^*\end{equation}
+
+\sectiontitle{Derivation}
+
+Set the gradient of squared residual norm to zero to obtain normal equations X star X h = X star y. Full column rank gives the displayed solution; QR or SVD is preferable numerically to explicit inversion. For covariance sigma squared I, estimation covariance is sigma squared times the inverse Gram matrix. LMS replaces the expected gradient with an instantaneous sample gradient.
+
+\sectiontitle{Worked example}
+
+For pilots (1,1,1,1), observations (0.8,1.1,0.9,1.2) and a scalar channel, LS gives 1.0; if noise variance is 0.04, estimator variance is 0.01.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/lms.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+Double the number of independent unit pilots; what happens to variance if the channel stays fixed?
+
+\sectiontitle{Solution}
+
+It halves to 0.005, but overhead doubles; time variation may invalidate the constant-channel assumption.
+
+\part{2026 research connections}
+
+\chapter{5G-Advanced and IMT-2030}
+
+\sectiontitle{Model and assumptions}
+
+The 2026 revision connects OFDM, channel coding and MIMO to 5G NR physical-layer design. Release 18 introduced the 5G-Advanced marker, and Release 19 extends that evolution. ITU-R M.2160 specifies a framework for IMT-2030 rather than an already deployed universal 6G air interface. Integrated sensing and communication invites joint estimation and resource allocation; trade-offs need empirical evaluation rather than assuming guaranteed gains.
+
+\begin{equation}\Delta f=15\cdot2^\mu\ \mathrm{kHz},\quad T_u=1/\Delta f\end{equation}
+
+\sectiontitle{Derivation}
+
+The useful OFDM duration is reciprocal subcarrier spacing by orthogonality: integrating two distinct tones across that duration yields zero. Increasing the spacing scales symbol duration downward. An application must budget control and pilot symbols, prefix, scheduling, retransmission and processing latency in addition to this ideal useful symbol duration.
+
+\sectiontitle{Worked example}
+
+For NR numerology mu=1, subcarrier spacing is 30 kHz and useful symbol duration about 33.33 microseconds, excluding cyclic prefix. Shorter symbols help with time variation but are more sensitive to delay spread relative to symbol duration.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/numerology.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+Compute the useful duration for mu=2; name two costs beyond bandwidth efficiency.
+
+\sectiontitle{Solution}
+
+16.67 microseconds; prefix overhead and the need for suitable RF/timing/channel-estimation design.
+
+\chapter{Edge intelligence, semantic communication and HCLM}
+
+\sectiontitle{Model and assumptions}
+
+A factory sensor may send raw samples, compressed features or an alarm. The data-processing inequality implies that deterministic compression cannot increase information about a hidden state, but it can reduce communication cost. Task utility is not identical to mutual information. HCLM motivates comparing a proposed update against an incumbent with held-out evidence, calibration and an explicit fallback. A lower average error does not exclude newly introduced errors in critical conditions.
+
+\begin{equation}I(Y;Z)\le I(Y;X),\quad \mathcal J=\mathbb E[\ell(Y,a(Z))]+\lambda\mathbb E[b(Z)]\end{equation}
+
+\sectiontitle{Derivation}
+
+If Y-X-Z is a Markov chain, I(Y;X,Z)=I(Y;X) since I(Y;Z given X)=0. The alternate chain expansion is I(Y;Z)+I(Y;X given Z), whose second term is nonnegative. The inequality follows. For an audit, define a negative flip when the incumbent is correct and the candidate wrong; positive flips reverse this relation. Net error reduction equals positive minus negative flips, so average improvement can mask harmed groups.
+
+\sectiontitle{Worked example}
+
+For 512 16-bit samples, a raw window costs 8192 bits. Eight 16-bit features cost 128 bits, a 64-fold payload reduction. If safety-critical misses rise, compression must not be approved solely on this ratio.
+
+\newpage
+
+\sectiontitle{Reproducible laboratory}
+
+\begin{center}\includegraphics[width=0.94\textwidth]{../figures/audit.png}\end{center}
+
+Run labs/run\_all.py, inspect the figure, then change a parameter and compare the result with the model. All data are synthetic; use results.json for the reported numeric checks.
+
+\sectiontitle{Exercise}
+
+On 1000 held-out windows, incumbent has 80 errors, candidate has 60, including 15 new errors. How many incumbent errors were corrected? What must be audited?
+
+\sectiontitle{Solution}
+
+35 corrected; examine 15 negative flips by regime, calibration, uncertainty, rate and latency, with independent confirmation before deployment.
+
+\appendix\chapter{Integrated project}
+
+Design a sensor link: 16 ksample/s, 12 bits/sample, QPSK or 16-QAM, block coding, AWGN and multipath. Measure BER, EVM, useful throughput and latency. Compare raw samples, features and alarm-only messages. Keep design and validation simulation sets separate; record negative flips relative to the incumbent. Report assumptions, plots, source, limitations and fallback. Suggested rubric: 25 modeling, 25 experiments, 25 evaluation, 25 reproducibility and interpretation.
+
+\chapter{References}
+
+\begin{enumerate}
+
+\item C. E. Shannon, A Mathematical Theory of Communication, Bell System Technical Journal, 27, 1948.
+
+\item A. V. Oppenheim and R. W. Schafer, Discrete-Time Signal Processing, 3rd ed., Pearson, 2010.
+
+\item J. G. Proakis and M. Salehi, Digital Communications, 5th ed., McGraw-Hill, 2008.
+
+\item T. M. Cover and J. A. Thomas, Elements of Information Theory, 2nd ed., Wiley, 2006.
+
+\item D. Tse and P. Viswanath, Fundamentals of Wireless Communication, Cambridge University Press, 2005.
+
+\item Y. Polyanskiy, H. V. Poor and S. Verdú, Channel Coding Rate in the Finite Blocklength Regime, IEEE Transactions on Information Theory, 56(5), 2010.
+
+\item 3GPP, Releases 18 and 19; TS 38.211 (Physical channels and modulation), release-specific specification. \url{https://portal.3gpp.org/}
+
+\item ITU-R Recommendation M.2160-0 (2023), Framework and overall objectives of the future development of IMT for 2030 and beyond. \url{https://www.itu.int/rec/R-REC-M.2160/en}
+
+\item K. P. Tran, Human-Centered Learning Mechanics: Control, Calibration and Governed Action for Industrial AI Decision Systems, Springer Nature, in press (author-reported status).
+
+\item K. P. Tran, HCLM research repository. \url{https://github.com/kimphuctran/HCLM-CAN-WE-TRUST-THE-NEXT-AI-UPDATE}
+
+\end{enumerate}\end{document}
