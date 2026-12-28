@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Bài thực hành — Bản tiếng Việt" />
+  <title>Truyền thông DSP: từ cảm biến công nghiệp đến quyết định kiểm tra có quản trị</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="lab_style.css" />
+</head>
+<body>
+<nav style="display:flex;gap:1em;flex-wrap:wrap;margin-bottom:1.5em"><a href="../../?lang=vi">← Trang bài giảng</a><a href="Lab_EN.html">EN</a><a href="Lab_VI.html">VI</a><a href="https://colab.research.google.com/github/kimphuctran/digital-signal-processing-telecommunications/blob/master/notebooks/DSP_Decision_Quality_EN_VI.ipynb">Colab</a></nav>
+<header id="title-block-header">
+<h1 class="title">Truyền thông DSP: từ cảm biến công nghiệp đến quyết
+định kiểm tra có quản trị</h1>
+<p class="author">Bài thực hành — Bản tiếng Việt</p>
+<p class="date">28/12/2026</p>
+</header>
+<blockquote>
+<p><strong>Chỉ sử dụng dữ liệu mô phỏng.</strong> Bài tập mở rộng <a
+href="https://github.com/kimphuctran/digital-signal-processing-telecommunications/blob/4ccb7fca/labs/link_project.py">mã
+nguồn tại commit 4ccb7fca</a>; Git blob
+<code>dd085450009c196191c3b04a4dfc2f742fb02a4f</code>. Đây không phải
+thí nghiệm đo đạc công nghiệp hay dệt may. Mã gốc và hai PDF giáo trình
+được giữ nguyên; đây là bài thực hành bổ sung. Các mức chi phí và giới
+hạn rủi ro là giả định giảng dạy, không phải yêu cầu được xác minh của
+một dây chuyền thực.</p>
+</blockquote>
+<h2 id="mục-tiêu-và-cách-thực-hành">1. Mục tiêu và cách thực hành</h2>
+<p>Trong 2–3 giờ, sinh viên cần đọc được từ ADC có dấu, tính đặc trưng
+FFT, suy ra thời gian phát gói QPSK–OFDM, phân biệt tổn thất do lượng tử
+hóa và kênh truyền, tính sai số quyết định và chi phí bất đối xứng, rồi
+kiểm tra một cập nhật có được chấp nhận theo giới hạn rủi ro thống kê
+hay không.</p>
+<p>Mở notebook độc lập kèm theo bằng Colab hoặc chạy
+<code>python decision_link_lab.py</code> tại thư mục bài thực hành. Mô
+phỏng đầy đủ gồm 8 seed khám phá (101–108), mỗi seed 768 bản ghi độc
+lập, tức 6.144 bản ghi nguồn chung cho mỗi điều kiện; tập huấn luyện
+dùng seed 31 (2.000 bản ghi), audit độc lập dùng seed 88001 (4.096 bản
+ghi). Trong cùng một seed, raw, features và alarm sử dụng đúng cùng tín
+hiệu và nhãn. Xem <code>results/config.json</code> để biết cấu hình
+chính xác.</p>
+<h2 id="nguồn-tín-hiệu-và-quy-tắc-quyết-định-chung">2. Nguồn tín hiệu và
+quy tắc quyết định chung</h2>
+<p>Mỗi bản ghi gồm 160 mẫu trong 10 ms, lấy mẫu ở 16 kHz. Nhãn lỗi tiềm
+ẩn <strong>được sinh bằng mô phỏng</strong>, có xác suất 0,20. Tín hiệu
+là</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0.35</mn><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mn>1000</mn><mi>j</mi><mi>/</mi><mn>16000</mn><mo>+</mo><msub><mi>ϕ</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>a</mi><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mn>2000</mn><mi>j</mi><mi>/</mi><mn>16000</mn><mo>+</mo><msub><mi>ϕ</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>η</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">x[j]=0.35\cos(2\pi 1000j/16000+\phi_1)+a\cos(2\pi 2000j/16000+\phi_2)+\eta[j],</annotation></semantics></math></p>
+<p>trong đó các pha ngẫu nhiên đều và độc lập,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.03</mn><mo>,</mo><mn>0.17</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.09</mn><mi>Y</mi></mrow><annotation encoding="application/x-tex">a=U(0.03,0.17)+0.09Y</annotation></semantics></math>
+và
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>0.04</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\eta\sim N(0,0.04^2)</annotation></semantics></math>.
+Nguồn gốc lượng tử hóa tín hiệu bằng ADC 12 bit có dấu; tín hiệu số khôi
+phục là
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mi>/</mi><mn>2048</mn></mrow><annotation encoding="application/x-tex">q/2048</annotation></semantics></math>,
+với
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+là số nguyên có dấu đã giới hạn miền. Nhãn không được định nghĩa bằng
+cách áp ngưỡng lên tín hiệu đo: hai lớp cố ý chồng lấn nhau.</p>
+<p>Độ phân giải FFT là
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16000</mn><mi>/</mi><mn>160</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">16000/160=100</annotation></semantics></math>
+Hz. Bốn đặc trưng gồm RMS và biên độ phổ một phía tại các bin 10, 20, 30
+(1, 2 và 3 kHz). Điểm số chung là đặc trưng thứ ba (2 kHz):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mfrac><mn>2</mn><mn>160</mn></mfrac><mrow><mo stretchy="true" form="prefix">|</mo><mi>X</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>20</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>d</mi><mi>τ</mi></msub><mo>=</mo><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>s</mi><mo>≥</mo><mi>τ</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">s=\frac{2}{160}|X[20]|,\qquad d_\tau=\mathbf{1}\{s\ge\tau\}.</annotation></semantics></math></p>
+<p>Quyết định 1 là yêu cầu kiểm tra, không phải bằng chứng chắc chắn có
+lỗi. Huấn luyện ngưỡng trên đặc trưng gốc 16 bit bằng lưới 0,12–0,22 và
+sai số phân loại thông thường: ngưỡng hiện hành được cố định ở 0,15,
+ngưỡng ứng viên ở 0,17. Không tối ưu riêng bộ phân loại, đặc trưng hoặc
+ngưỡng cho từng chế độ. Với độ phân giải mặc định, vị trí tính điểm khác
+nhau: phía nhận raw, phía nhận features, hoặc phía cảm biến đối với
+alarm.</p>
+<figure>
+<img src="figures/05_source_fft.png"
+alt="Tín hiệu và phổ FFT. Hai cửa sổ chỉ minh họa hai nhãn mô phỏng, không đại diện cho mức phân tách cả quần thể." />
+<figcaption aria-hidden="true">Tín hiệu và phổ FFT. Hai cửa sổ chỉ minh
+họa hai nhãn mô phỏng, không đại diện cho mức phân tách cả quần
+thể.</figcaption>
+</figure>
+<h2 id="biểu-diễn-dữ-liệu-và-tầng-vật-lý">3. Biểu diễn dữ liệu và tầng
+vật lý</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chế độ</th>
+<th style="text-align: left;">Thông tin được truyền</th>
+<th style="text-align: left;">Quyết định tại đầu nhận</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: left;">160 từ ADC có dấu, mặc định 12 bit</td>
+<td style="text-align: left;">Giải mã bù hai, khôi phục tín hiệu, tính
+biên độ 2 kHz, áp ngưỡng</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: left;">4 đặc trưng điểm cố định không dấu, mặc
+định 16 bit</td>
+<td style="text-align: left;">Giải mã đặc trưng thứ ba, áp ngưỡng</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alarm</td>
+<td style="text-align: left;">Một bit ngữ nghĩa được gửi trong một byte
+vật lý</td>
+<td style="text-align: left;">Byte khác 0 được hiểu là yêu cầu kiểm
+tra</td>
+</tr>
+</tbody>
+</table>
+<p>Alarm không cho phép đổi ngưỡng ở đầu nhận hay chẩn đoán theo phổ/tín
+hiệu đã mất. Raw giữ được dạng sóng lấy mẫu nhưng không phục hồi hoàn
+toàn tín hiệu tương tự ban đầu. Features giữ bốn đại lượng mô tả chứ
+không giữ dạng sóng. Giá trị của khả năng phân tích lại này <strong>chưa
+được định lượng</strong> bởi tác vụ áp ngưỡng cố định.</p>
+<p>Tất cả chế độ sử dụng tầng vật lý <strong>không thay đổi</strong>:
+OFDM 64 điểm, 48 sóng mang dữ liệu và 4 pilot, QPSK (2 bit mã hóa/sóng
+mang dữ liệu), tiền tố chu kỳ 8 mẫu, băng gốc phức 500 ksample/s, mã
+Hamming(7,4), 2 byte số thứ tự và 2 byte CRC-16. Kênh đa đường tĩnh
+chuẩn hóa
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0.35</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mn>0.35</mn><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">h=[1,0,0,0.35]/\sqrt{1+0.35^2}</annotation></semantics></math>,
+đồng bộ hoàn hảo và cân bằng với kênh đã biết. AWGN phức có phương sai
+tổng
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">R</mi></mrow><mrow><mi>d</mi><mi>B</mi></mrow></msub><mi>/</mi><mn>10</mn></mrow></msup><annotation encoding="application/x-tex">10^{-\mathrm{SNR}_{dB}/10}</annotation></semantics></math>
+đối với ký hiệu QPSK năng lượng đơn vị; SNR quét là thông số danh định
+trên sóng mang, không phải SNR đo được hoặc
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>b</mi></msub><mi>/</mi><msub><mi>N</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">E_b/N_0</annotation></semantics></math>.
+SNR sau cân bằng phụ thuộc độ lợi từng sóng mang.</p>
+<p>Với tải hữu ích
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+byte:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>8</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>+</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>B</mi><mi>c</mi></msub><mo>=</mo><mn>7</mn><mi>B</mi><mi>/</mi><mn>4</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>L</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌈</mo><msub><mi>B</mi><mi>c</mi></msub><mi>/</mi><mn>96</mn><mo stretchy="true" form="postfix">⌉</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>T</mi><mrow><mi>a</mi><mi>i</mi><mi>r</mi></mrow></msub><mo>=</mo><mi>L</mi><mfrac><mrow><mn>64</mn><mo>+</mo><mn>8</mn></mrow><mn>500000</mn></mfrac><mo>×</mo><mn>1000</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">B=8(P+4),\quad B_c=7B/4,\quad L=\left\lceil B_c/96\right\rceil,\quad T_{air}=L\frac{64+8}{500000}\times1000\ \mathrm{ms}.</annotation></semantics></math></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chế độ</th>
+<th style="text-align: right;">Tải (byte)</th>
+<th style="text-align: right;">Bit khung trước mã hóa</th>
+<th style="text-align: right;">Bit mã hóa</th>
+<th style="text-align: right;">Ký hiệu OFDM</th>
+<th style="text-align: right;">Phát (ms)</th>
+<th style="text-align: right;">Thu mẫu + phát (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">1952</td>
+<td style="text-align: right;">3416</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">5,184</td>
+<td style="text-align: right;">15,184</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">168</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0,288</td>
+<td style="text-align: right;">10,288</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alarm</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0,144</td>
+<td style="text-align: right;">10,144</td>
+</tr>
+</tbody>
+</table>
+<p>Tỷ số thời gian phát raw/features = 18, raw/alarm = 36. Đây là thời
+lượng suy ra từ cấu hình, không phải độ trễ đầu cuối đo được. Chưa tính
+preamble, MAC, xếp hàng, truyền lại, thời gian xử lý, tuần tự hóa bên
+ngoài khung, đồng bộ đồng hồ và kiểm tra thực tế. Ba gói mặc định đều có
+thời gian phát nhỏ hơn chu kỳ thu mẫu 10 ms trong mô hình kênh riêng
+biệt này.</p>
+<h2 id="thiết-kế-đối-chứng-và-chỉ-số">4. Thiết kế đối chứng và chỉ
+số</h2>
+<p>Quét SNR = 0, 4, 8, 12, 16, 20 dB và một trường hợp không nhiễu ở độ
+rộng bit mặc định. Tại 12 dB, tạo thêm mất gói Bernoulli độc lập với xác
+suất 0, 1%, 5%, 10%. Một số ngẫu nhiên đều cho mỗi bản ghi, được dùng
+lại giữa các chế độ và các mức mất gói, tạo đối chứng ghép cặp và lồng
+nhau. Nhiễu vật lý sinh độc lập giữa các luồng seed theo chế độ/điều
+kiện; hai gói alarm đối chứng ngưỡng cũ/mới dùng cùng số ngẫu nhiên để
+so sánh. CRC không hợp lệ hoặc mất gói đều kích hoạt yêu cầu kiểm tra.
+Không truyền lại hay điền giá trị gói thiếu. CRC không đảm bảo phát hiện
+hoàn hảo; không thấy lỗi lọt CRC trong sweep danh định không đồng nghĩa
+xác suất bằng 0.</p>
+<p>Thí nghiệm lượng tử hóa tách riêng suy giảm độ chính xác trên cùng dữ
+liệu ADC 12 bit ban đầu: raw 4/8/12 bit, bốn từ features 4/8/16 bit và
+alarm cố định 1 bit ngữ nghĩa. Raw dùng hệ số
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>b</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">2^{b-1}</annotation></semantics></math>,
+làm tròn, giới hạn miền có dấu và mã bù hai. Features dùng
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>b</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mi>b</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">p</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mi>b</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_b(v)=\mathrm{round}[(2^b-1)\,\mathrm{clip}(v,0,1)]/(2^b-1)</annotation></semantics></math>.
+So sánh trường hợp không nhiễu và 12 dB trên cùng bản ghi. Thay đổi bit
+làm thay đổi cả độ dài tải/khung; điều kiện không nhiễu giúp tách sai số
+biểu diễn, còn điều kiện có nhiễu bao gồm ảnh hưởng độ dài khung. Trong
+dữ liệu này, raw 12 bit và features 16 bit cho cùng quyết định không
+nhiễu; đó không phải định lý cho mọi đầu vào.</p>
+<p>Với mỗi seed, báo cáo sai số
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">=(FN+FP)/n</annotation></semantics></math>,
+tỷ lệ bỏ sót FNR
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>F</mi><mi>N</mi><mi>/</mi><msub><mi>n</mi><mo>+</mo></msub></mrow><annotation encoding="application/x-tex">=FN/n_+</annotation></semantics></math>,
+tỷ lệ báo kiểm tra không cần thiết FPR
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>F</mi><mi>P</mi><mi>/</mi><msub><mi>n</mi><mo>−</mo></msub></mrow><annotation encoding="application/x-tex">=FP/n_-</annotation></semantics></math>,
+tình trạng gói không dùng được, BER sau giải mã Hamming, EVM và tỷ lệ
+loại CRC. Trung bình và SD mẫu giữa các seed mô tả độ phân tán Monte
+Carlo, <strong>không phải khoảng tin cậy</strong>. Chênh lệch ghép cặp
+được tính bên trong từng seed (chế độ trừ features). Tình trạng không
+dùng được là hợp của loại CRC và mất gói bổ sung, không phải tổng hai tỷ
+lệ.</p>
+<h2 id="kết-quả-mô-phỏng-chất-lượng-quyết-định">5. Kết quả mô phỏng chất
+lượng quyết định</h2>
+<h3 id="cấu-hình-bit-mặc-định-snr-12-db-và-không-mất-gói-bổ-sung">Cấu
+hình bit mặc định, SNR 12 dB và không mất gói bổ sung</h3>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chế độ</th>
+<th style="text-align: right;">Sai quyết định (%)</th>
+<th style="text-align: right;">FNR (%)</th>
+<th style="text-align: right;">FPR (%)</th>
+<th style="text-align: right;">Loại CRC (%)</th>
+<th style="text-align: right;">Chi phí giả định/bản ghi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">11,30</td>
+<td style="text-align: right;">32,62</td>
+<td style="text-align: right;">5,89</td>
+<td style="text-align: right;">4,51</td>
+<td style="text-align: right;">0,9767</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">8,14</td>
+<td style="text-align: right;">33,48</td>
+<td style="text-align: right;">1,71</td>
+<td style="text-align: right;">0,42</td>
+<td style="text-align: right;">0,7062</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alarm</td>
+<td style="text-align: right;">7,96</td>
+<td style="text-align: right;">33,82</td>
+<td style="text-align: right;">1,40</td>
+<td style="text-align: right;">0,08</td>
+<td style="text-align: right;">0,7022</td>
+</tr>
+</tbody>
+</table>
+<p>Tại 12 dB, chênh lệch ghép cặp raw–features là +3,158 điểm phần trăm
+(SD giữa seed 0,581 đpt); alarm–features là −0,179 đpt (SD 0,208 đpt).
+Không nên xem việc alarm có tỷ lệ sai trung bình nhỏ hơn là đủ bằng
+chứng về ưu thế trong công nghiệp. Tác vụ nguồn chỉ cần một điểm số; gói
+raw dài tiếp xúc với nhiều lỗi bit hơn, do đó fallback kiểm tra xảy ra
+thường xuyên hơn. FNR raw thấp hơn một phần do fallback an toàn, không
+phải khả năng chẩn đoán tốt hơn. Từ 16 dB trở lên trong mô phỏng, cả ba
+có sai số trung bình 7,94% và FNR trung bình vẫn 33,97%. Đây là sai số
+còn lại của nguồn/ngưỡng, không phải sai số kênh.</p>
+<figure>
+<img src="figures/01_snr.png"
+alt="Quét SNR; trung bình ± SD giữa 8 seed." />
+<figcaption aria-hidden="true">Quét SNR; trung bình ± SD giữa 8
+seed.</figcaption>
+</figure>
+<p>Ở 8 dB, tỷ lệ loại CRC lần lượt là 99,27%, 24,01% và 12,74%. FNR raw
+gần bằng 0 vì gần như mọi bản ghi đều phải kiểm tra, nhưng FPR tới
+99,45%; đây không phải khả năng phân biệt tốt. Ở 0 dB raw và features
+yêu cầu kiểm tra mọi bản ghi. Dây chuyền thật có thể không đủ công suất
+kiểm tra cho chính sách fallback này.</p>
+<h3 id="mất-gói-bổ-sung-tại-12-db">Mất gói bổ sung tại 12 dB</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Xác suất mất gói</th>
+<th style="text-align: right;">Sai raw (%)</th>
+<th style="text-align: right;">Sai features (%)</th>
+<th style="text-align: right;">Sai alarm (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">11,30</td>
+<td style="text-align: right;">8,14</td>
+<td style="text-align: right;">7,96</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1%</td>
+<td style="text-align: right;">11,88</td>
+<td style="text-align: right;">8,77</td>
+<td style="text-align: right;">8,59</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">15,04</td>
+<td style="text-align: right;">11,96</td>
+<td style="text-align: right;">11,80</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">18,51</td>
+<td style="text-align: right;">15,66</td>
+<td style="text-align: right;">15,49</td>
+</tr>
+</tbody>
+</table>
+<p>Với mất gói bổ sung 10%, tỷ lệ gói không dùng được là 14,80% raw,
+11,08% features và 10,76% alarm; tần suất mất gói thực tế là một kết quả
+ngẫu nhiên hữu hạn. FNR có thể <em>giảm</em> trong khi tổng sai và tải
+kiểm tra tăng. Nếu mất gói độc lập và gói thiếu luôn kích hoạt kiểm tra,
+các tỷ lệ lý thuyết là
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>N</mi><msub><mi>R</mi><mi>p</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>F</mi><mi>N</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">FNR_p=(1-p)FNR_0</annotation></semantics></math>
+và
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>P</mi><msub><mi>R</mi><mi>p</mi></msub><mo>=</mo><mi>p</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>F</mi><mi>P</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">FPR_p=p+(1-p)FPR_0</annotation></semantics></math>;
+số đếm thực nghiệm biến động.</p>
+<figure>
+<img src="figures/02_packet_loss.png"
+alt="Mất gói bổ sung tại 12 dB." />
+<figcaption aria-hidden="true">Mất gói bổ sung tại 12 dB.</figcaption>
+</figure>
+<h3 id="lượng-tử-hóa-và-độ-phơi-nhiễm-của-khung">Lượng tử hóa và độ phơi
+nhiễm của khung</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chế độ</th>
+<th style="text-align: right;">Bit/giá trị</th>
+<th style="text-align: right;">Phát (ms)</th>
+<th style="text-align: right;">Sai không nhiễu (%)</th>
+<th style="text-align: right;">Sai tại 12 dB (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1,872</td>
+<td style="text-align: right;">8,58</td>
+<td style="text-align: right;">9,78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3,456</td>
+<td style="text-align: right;">7,96</td>
+<td style="text-align: right;">10,16</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5,184</td>
+<td style="text-align: right;">7,94</td>
+<td style="text-align: right;">11,30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0,144</td>
+<td style="text-align: right;">8,58</td>
+<td style="text-align: right;">8,64</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0,288</td>
+<td style="text-align: right;">7,94</td>
+<td style="text-align: right;">8,11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0,288</td>
+<td style="text-align: right;">7,94</td>
+<td style="text-align: right;">8,14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alarm</td>
+<td style="text-align: right;">1 ngữ nghĩa</td>
+<td style="text-align: right;">0,144</td>
+<td style="text-align: right;">7,94</td>
+<td style="text-align: right;">7,96</td>
+</tr>
+</tbody>
+</table>
+<p>Giảm raw từ 12 xuống 4 bit làm thay đổi khoảng 1,94% quyết định trước
+kênh so với đặc trưng 16 bit danh định, trong khi tỷ lệ loại CRC ở 12 dB
+giảm từ 4,51% xuống 1,63%. Sai số có nhiễu giảm dù sai số không nhiễu
+tăng. Vì vậy phải tách độ chính xác biểu diễn và độ bền truyền thông.
+Features 8 và 16 bit có thời gian phát giống nhau do đệm đủ ký hiệu
+OFDM; số bit mã hóa thuộc phần CRC bảo vệ khác nhau, nên cùng thời gian
+phát không có nghĩa cùng xác suất bị loại.</p>
+<figure>
+<img src="figures/03_quantization.png"
+alt="Lượng tử hóa: cùng nguồn, hai điều kiện kênh. Alarm cố định một bit ngữ nghĩa, không phải lượng tử hóa đại lượng liên tục thông thường." />
+<figcaption aria-hidden="true">Lượng tử hóa: cùng nguồn, hai điều kiện
+kênh. Alarm cố định một bit ngữ nghĩa, không phải lượng tử hóa đại lượng
+liên tục thông thường.</figcaption>
+</figure>
+<h2 id="chi-phí-minh-họa-và-giới-hạn-rủi-ro-hclm">6. Chi phí minh họa và
+giới hạn rủi ro HCLM</h2>
+<p>Chi phí mỗi bản ghi theo đơn vị quy ước giảng dạy:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>10</mn><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>F</mi><mi>N</mi><mo stretchy="false" form="postfix">}</mo><mo>+</mo><mn>1</mn><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>F</mi><mi>P</mi><mo stretchy="false" form="postfix">}</mo><mo>+</mo><mn>0.05</mn><msub><mi>T</mi><mrow><mi>a</mi><mi>i</mi><mi>r</mi></mrow></msub><mo>+</mo><mn>0.25</mn><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">gói không dùng được</mtext><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">C=10\mathbf{1}\{FN\}+1\mathbf{1}\{FP\}+0.05T_{air}+0.25\mathbf{1}\{\text{gói không dùng được}\}.</annotation></semantics></math>
+Hạng cuối là chi phí xử lý bổ sung do fallback, ngoài phạt báo kiểm tra
+nhầm. Kiểm tra đúng bản ghi có lỗi không được tính chi phí riêng trong
+mô hình đơn giản này. Không có đo năng lượng, giá nhân công hay đơn vị
+tiền thật. Dùng <code>cost_sensitivity.csv</code> để khảo sát phạt FN
+1/5/10/20 và giá thời gian phát 0/0,05/0,2 mỗi ms. Ví dụ ở 12 dB, không
+mất gói bổ sung, nếu giá FN = 20 và giá phát = 0,05 thì features có chi
+phí 1,3833 và alarm 1,3858; thứ tự mặc định đảo chiều. Chi phí kỳ vọng
+thấp không thay thế giới hạn rủi ro.</p>
+<p>Để minh họa quản trị, cố định một chính sách tham chiếu hiện hành
+chung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+(điểm đặc trưng cục bộ 16 bit danh định, ngưỡng 0,15, không qua kênh) và
+ứng viên thu được
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>m</mi></msub><annotation encoding="application/x-tex">B_m</annotation></semantics></math>
+(ngưỡng 0,17) cho từng chế độ. Đây là đối chứng giảng dạy bảo thủ, không
+phải khẳng định kiến trúc không qua kênh là hệ thống hiện hành trong nhà
+máy. Định nghĩa
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>m</mi></msub><mo>=</mo><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>=</mo><mi>Y</mi><mo>,</mo><msub><mi>B</mi><mi>m</mi></msub><mo>≠</mo><mi>Y</mi><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>R</mi><mi>m</mi></msub><mo>=</mo><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>≠</mo><mi>Y</mi><mo>,</mo><msub><mi>B</mi><mi>m</mi></msub><mo>=</mo><mi>Y</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">H_m=\mathbf{1}\{A=Y,B_m\ne Y\},\qquad R_m=\mathbf{1}\{A\ne Y,B_m=Y\}.</annotation></semantics></math>
+Chênh lệch sai số ghép cặp
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Δ</mi><mi>m</mi></msub><mo>=</mo><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>m</mi></msub><mo>=</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mi>m</mi></msub><mo>=</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Delta_m=\Pr(H_m=1)-\Pr(R_m=1)</annotation></semantics></math>,
+bất kể tương quan. Với số đếm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>,</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k,n</annotation></semantics></math>,
+cận Clopper–Pearson một phía từ phân vị beta
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mi>′</mi><mo>;</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">U(k,n)=\mathrm{Beta}^{-1}(1-\alpha&#39;;k+1,n-k)</annotation></semantics></math>
+và
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mi>′</mi><mo>;</mo><mi>k</mi><mo>,</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(k,n)=\mathrm{Beta}^{-1}(\alpha&#39;;k,n-k+1)</annotation></semantics></math>,
+xử lý riêng các biên 0/1.</p>
+<p>Kiểm tra các giới hạn <em>minh họa</em> xác định trước trên một tập
+audit mô phỏng độc lập:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">U(H_m)\le 0.05</annotation></semantics></math>:
+xác suất chuyển từ quyết định đúng sang sai không điều kiện;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>N</mi><msub><mi>R</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">U(FNR_m)\le 0.25</annotation></semantics></math>:
+mẫu số chỉ gồm nhãn lỗi thật trong mô phỏng;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">U(H_m)-L(R_m)\le 0</annotation></semantics></math>:
+sai số tổng không tăng so với đối chứng.</li>
+</ul>
+<p>Dùng
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>′</mi><mo>=</mo><mn>0.05</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\alpha&#39;=0.05/9</annotation></semantics></math>
+cho chín cận một phía đồng thời, ba cận mỗi chế độ. Bonferroni không đòi
+hỏi các chế độ hay các số đếm ghép cặp độc lập với nhau. Độ bao phủ nhị
+thức chính xác giả định các bản ghi độc lập dưới mô hình tổng thể mô
+phỏng cố định; cận không áp dụng trực tiếp khi có drift, mất gói theo
+cụm, nhà máy mới hoặc điều chỉnh hậu kiểm. Audit một lần tại 12 dB, 2%
+mất gói bổ sung iid; ứng viên được chọn từ tập huấn luyện độc lập. Trong
+4.096 bản ghi audit có 783 nhãn lỗi. Tham chiếu có sai số 16,38%, FNR
+21,58%.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chế độ</th>
+<th style="text-align: right;">Sai audit (%)</th>
+<th style="text-align: left;">Sai mới / sửa đúng</th>
+<th style="text-align: right;">Cận trên sai mới (%)</th>
+<th style="text-align: left;">FNR điểm / cận trên (%)</th>
+<th style="text-align: right;">Cận trên chênh lệch (đpt)</th>
+<th style="text-align: left;">Quyết định</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">12,45</td>
+<td style="text-align: left;">288 / 449</td>
+<td style="text-align: right;">8,11</td>
+<td style="text-align: left;">34,74 / 39,20</td>
+<td style="text-align: right;">−1,65</td>
+<td style="text-align: left;">HOLD</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">9,30</td>
+<td style="text-align: left;">170 / 460</td>
+<td style="text-align: right;">5,007</td>
+<td style="text-align: left;">35,12 / 39,60</td>
+<td style="text-align: right;">−5,00</td>
+<td style="text-align: left;">HOLD</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alarm</td>
+<td style="text-align: right;">9,13</td>
+<td style="text-align: left;">165 / 462</td>
+<td style="text-align: right;">4,87</td>
+<td style="text-align: left;">35,25 / 39,73</td>
+<td style="text-align: right;">−5,18</td>
+<td style="text-align: left;">HOLD</td>
+</tr>
+</tbody>
+</table>
+<p>Cận sai mới của features là 0,050074, hơi <strong>vượt</strong> 0,05;
+không làm tròn rồi mới quyết định đạt/trượt. Cả ba đạt điều kiện sai số
+tổng nhưng trượt điều kiện bỏ sót có điều kiện. HOLD nghĩa là không cấp
+quyền triển khai ứng viên dựa trên thí nghiệm này; giữ tham chiếu để so
+sánh, điều tra/huấn luyện bằng dữ liệu tách riêng, yêu cầu đánh giá của
+con người và audit mới. Kết quả cũng không chứng nhận chính sách tham
+chiếu. Không thử lặp lại trên cùng audit cho đến khi đạt.</p>
+<figure>
+<img src="figures/04_tradeoff_audit.png"
+alt="Đánh đổi thời gian phát–sai số và độ lệch của cận audit so với giới hạn tương ứng; dương nghĩa là vi phạm." />
+<figcaption aria-hidden="true">Đánh đổi thời gian phát–sai số và độ lệch
+của cận audit so với giới hạn tương ứng; dương nghĩa là vi
+phạm.</figcaption>
+</figure>
+<h2 id="bài-tập-và-lời-giải">7. Bài tập và lời giải</h2>
+<h3 id="bài-1-tính-thời-gian-ofdm">Bài 1 — Tính thời gian OFDM</h3>
+<p>Suy ra thời gian phát raw và alarm; giải thích vì sao một bit ngữ
+nghĩa alarm không có thời gian phát bằng 1/1920 raw. Tính thời gian phát
+bốn features 4 bit.</p>
+<p><strong>Lời giải.</strong> Raw:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>160</mn><mo>×</mo><mn>12</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>240</mn></mrow><annotation encoding="application/x-tex">P=160\times12/8=240</annotation></semantics></math>
+B,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>1952</mn></mrow><annotation encoding="application/x-tex">B=1952</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>c</mi></msub><mo>=</mo><mn>3416</mn></mrow><annotation encoding="application/x-tex">B_c=3416</annotation></semantics></math>
+và
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">L=36</annotation></semantics></math>;
+36 × 0,144 = 5,184 ms. Alarm:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">P=1</annotation></semantics></math>
+B,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">B=40</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>c</mi></msub><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">B_c=70</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">L=1</annotation></semantics></math>;
+0,144 ms. Header, CRC, Hamming và padding chiếm tỷ trọng lớn ở gói nhỏ.
+Bốn features 4 bit: P = 2 byte, B = 48, 84 bit mã hóa, một ký hiệu,
+0,144 ms.</p>
+<h3 id="bài-2-fft-và-lượng-tử-hóa">Bài 2 — FFT và lượng tử hóa</h3>
+<p>Xác định bin 2 kHz và mã hóa các số 4 bit có dấu −8, −1, 0, 7. Với
+điểm đặc trưng 0,17, tính giá trị lượng tử 4 bit rồi so với ngưỡng
+0,17.</p>
+<p><strong>Lời giải.</strong> Bin 20. Các mã bù hai là 1000, 1111, 0000,
+0111. Đặc trưng:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>15</mn><mo>×</mo><mn>0.17</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\mathrm{round}(15\times0.17)=3</annotation></semantics></math>,
+giải mã bằng 0,2, vẫn yêu cầu kiểm tra. Nếu đầu vào 0,169, làm tròn cũng
+thành 0,2 nên có thể đảo quyết định ngay cả khi không nhiễu vật lý. Đừng
+nhầm tái lượng tử hóa dữ liệu ADC có sẵn với việc đo lại bằng cảm biến
+độ phân giải cao.</p>
+<h3 id="bài-3-nhận-ra-cải-thiện-gây-hiểu-lầm">Bài 3 — Nhận ra cải thiện
+gây hiểu lầm</h3>
+<p>Tại 8 dB, FNR của raw chỉ khoảng 0,24%. Vì sao hệ thống lại kém so
+với alarm? Suy ra công thức FNR/FPR khi mất gói độc lập.</p>
+<p><strong>Lời giải.</strong> Gần như mọi gói raw bị loại CRC, kích hoạt
+kiểm tra, gồm cả mẫu thường (FPR 99,45%). Mẫu lỗi chỉ bị bỏ sót khi đã
+bị bỏ sót không tính mất gói thêm <em>và</em> không bị xóa:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>F</mi><mi>N</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">(1-p)FNR_0</annotation></semantics></math>.
+Mẫu thường bị báo kiểm tra khi bị xóa, hoặc không bị xóa nhưng vốn đã bị
+báo:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>F</mi><mi>P</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">p+(1-p)FPR_0</annotation></semantics></math>.
+Vì vậy tổng sai số và tải kiểm tra có thể tăng trong khi FNR giảm.</p>
+<h3 id="bài-4-chi-phí-và-ngưỡng">Bài 4 — Chi phí và ngưỡng</h3>
+<p>Với 1.000 bản ghi, trong đó 200 lỗi, 60 FN, 20 FP, 30 gói không dùng
+được và thời gian phát 0,288 ms, tính chi phí minh họa. Điều gì xảy ra
+nếu phạt FN tăng từ 10 lên 20? Chỉ dùng dữ liệu huấn luyện để chọn
+ngưỡng theo chi phí và đề xuất audit độc lập mới.</p>
+<p><strong>Lời giải.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo>×</mo><mn>60</mn><mo>+</mo><mn>20</mn><mo>+</mo><mn>0.25</mn><mo>×</mo><mn>30</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1000</mn><mo>+</mo><mn>0.05</mn><mo>×</mo><mn>0.288</mn><mo>=</mo><mn>0.6419</mn></mrow><annotation encoding="application/x-tex">(10\times60+20+0.25\times30)/1000+0.05\times0.288=0.6419</annotation></semantics></math>.
+Phạt FN 20 làm tăng thêm 0,6, thành 1,2419. Có thể quét lưới ngưỡng theo
+trung bình
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi>F</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">20FN+FP</annotation></semantics></math>
+trên tập huấn luyện (mã bên dưới), nhưng không dùng tập audit đã dành
+riêng để chọn. Cần seed audit mới, điều kiện hoạt động xác định trước và
+giới hạn công bố trước.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> link_project_original <span class="im">as</span> base</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>y, _, f <span class="op">=</span> base.source(np.random.default_rng(<span class="dv">31</span>), <span class="dv">2000</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> base.score(f)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.arange(<span class="dv">12</span>, <span class="dv">23</span>)<span class="op">/</span><span class="dv">100</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>objective <span class="op">=</span> [np.mean(<span class="dv">20</span><span class="op">*</span>(y <span class="op">&amp;</span> (s<span class="op">&lt;</span>t)) <span class="op">+</span> (<span class="op">~</span>y <span class="op">&amp;</span> (s<span class="op">&gt;=</span>t))) <span class="cf">for</span> t <span class="kw">in</span> grid]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(grid[np.argmin(objective)])</span></code></pre></div>
+<p>Kết quả 0,12 trên lưới đã cho; ngưỡng này có thể gây kiểm tra quá
+nhiều. Nhà máy thực cần tính công suất kiểm tra và toàn bộ chi phí chứ
+không nên áp dụng ngay.</p>
+<h3 id="bài-5-rủi-ro-ghép-cặp-và-audit">Bài 5 — Rủi ro ghép cặp và
+audit</h3>
+<p>Dùng số đếm audit của alarm, tính chênh lệch sai số điểm. Có thể chấp
+nhận ứng viên vì rủi ro tổng giảm không?</p>
+<p><strong>Lời giải.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>165</mn><mo>−</mo><mn>462</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4096</mn><mo>=</mo><mi>−</mi><mn>0.07251</mn></mrow><annotation encoding="application/x-tex">(165-462)/4096=-0.07251</annotation></semantics></math>
+(−7,25 đpt). Cận trên đồng thời là −5,18 đpt nhưng cận FNR 39,73% vượt
+25%. Quyết định vẫn HOLD. Với 0 quan sát có hại trong
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+bản ghi iid, cận
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">U=1-(\alpha&#39;)^{1/n}</annotation></semantics></math>,
+không phải 0; cần xét cỡ mẫu và bất định.</p>
+<h3 id="bài-6-thiết-kế-thí-nghiệm-thực-không-trùng-tex-know">Bài 6 —
+Thiết kế thí nghiệm thực, không trùng TEX-KNOW</h3>
+<p>Đề xuất cách đo độ trễ, mất gói và chi phí quyết định trên hệ thống
+vật lý.</p>
+<p><strong>Lời giải.</strong> Phát lại dạng sóng rung/dòng điện có dấu
+thời gian và nhãn lỗi đánh giá độc lập qua hai SDR hoặc bệ thử tương
+đương. Lưu độ dài gói, CRC, dấu thời gian (cần đồng bộ đồng hồ), truyền
+lại và thời gian xử lý. Ghép cửa sổ giữa các chế độ, đo mất gói và tương
+quan theo cụm, chia huấn luyện/kiểm định theo thiết bị và ngày đo, đo
+công suất người kiểm tra và chi phí thật; định trước giới hạn rủi ro
+trước audit. Nếu bản ghi tương quan, dùng phương pháp bất định phân nhóm
+hoặc phụ thuộc thời gian thích hợp. Câu hỏi là ảnh hưởng của tầng truyền
+và độ chính xác ADC/features lên một quy tắc quyết định cố định, không
+phải truy cập tri thức, truy vấn thích nghi, hệ học kiểm tra textile hay
+tối ưu chia sẻ thông tin. Mô phỏng này không xác nhận các tuyên bố thực
+nghiệm đó.</p>
+<h2 id="giới-hạn-và-cách-diễn-giải">8. Giới hạn và cách diễn giải</h2>
+<p>Chỉ mô phỏng dịch biên độ của một thành phần phổ; bài toán alarm cố ý
+có cấu trúc ít chiều. Biết kênh hoàn hảo, đồng bộ chính xác, đa đường
+tĩnh và mất gói iid là giả định lạc quan. Số thứ tự cục bộ theo batch
+128, không mô phỏng đảo thứ tự hay giám sát số thứ tự; không có mô hình
+xác thực/bảo mật. Năng lượng tiêu thụ, độ trễ vô tuyến đo được, gánh
+nặng tính toán, mất gói theo cụm, drift cảm biến, lỗi đa lớp và tỷ lệ
+lỗi thực chưa được đo. Lab minh họa đánh đổi DSP/truyền thông và một ví
+dụ audit thống kê có giới hạn; không phải bằng chứng để thay thế raw
+bằng alarm trong nhà máy.</p>
+</body>
+</html>

@@ -1,0 +1,6 @@
+Frozen thresholds 0.15 0.17
+raw symbols=36 air_ms=5.184 latency_ms=15.184 evm=0.274419 ber=3.43238e-05 lost=40 undetected=0 kbps=184.32
+features symbols=2 air_ms=0.288 latency_ms=10.288 evm=0.274296 ber=7.29167e-05 lost=4 undetected=0 kbps=6.3744
+both correct, new errors, corrected, both wrong: 821 26 97 56
+new missed inspections: 26
+alarm symbols=1 air_ms=0.144 latency_ms=10.144 evm=0.275694 ber=7.5e-05 lost=2 undetected=0 kbps=0.7984

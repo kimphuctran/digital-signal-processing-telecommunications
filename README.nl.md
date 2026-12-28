@@ -13,6 +13,12 @@ Welke signalen verdwijnen als een Transformer alleen het reële deel van de twee
 
 Een vereenvoudigd model met synthetische gegevens illustreert de architectuur. De resultaten geven de prestaties uit het artikel niet weer.
 
+## Eindpracticum · DSP-telemetrie en besliskwaliteit
+
+Het nieuwe tweetalige practicum vergelijkt ruwe samples, kenmerken en alarmen op dezelfde gesimuleerde gegevens met QPSK–OFDM, SNR, kwantisatie, pakketverlies, asymmetrische kosten en een onafhankelijke, door HCLM geïnspireerde risico-audit. Acht seeds, vijf figuren en zes uitgewerkte oefeningen; geen industriële metingen.
+
+[Engelstalig practicum](https://kimphuctran.github.io/digital-signal-processing-telecommunications/labs/decision_quality/Lab_EN.html) · [Vietnamees practicum](https://kimphuctran.github.io/digital-signal-processing-telecommunications/labs/decision_quality/Lab_VI.html) · [Colab](https://colab.research.google.com/github/kimphuctran/digital-signal-processing-telecommunications/blob/master/notebooks/DSP_Decision_Quality_EN_VI.ipynb) · [Code en resultaten](labs/decision_quality/)
+
 ## Onderwijs en publicatie
 
 Ik gaf dit vak van 2009 tot 2012 en werkte het leerboek tussen 2013 en 2018 uit. In 2026 heb ik de tekst herzien, de literatuurlijst bijgewerkt en de digitale editie gepubliceerd.

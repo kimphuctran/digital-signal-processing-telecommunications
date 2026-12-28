@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Practical laboratory — English edition" />
+  <meta name="dcterms.date" content="2026-12-28" />
+  <title>DSP telemetry: from an industrial sensor to a governed inspection decision</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="lab_style.css" />
+</head>
+<body>
+<nav style="display:flex;gap:1em;flex-wrap:wrap;margin-bottom:1.5em"><a href="../../?lang=en">← Course home</a><a href="Lab_EN.html">EN</a><a href="Lab_VI.html">VI</a><a href="https://colab.research.google.com/github/kimphuctran/digital-signal-processing-telecommunications/blob/master/notebooks/DSP_Decision_Quality_EN_VI.ipynb">Colab</a></nav>
+<header id="title-block-header">
+<h1 class="title">DSP telemetry: from an industrial sensor to a governed
+inspection decision</h1>
+<p class="author">Practical laboratory — English edition</p>
+<p class="date">28 December 2026</p>
+</header>
+<blockquote>
+<p><strong>Synthetic simulation only.</strong> This exercise extends the
+read-only <a
+href="https://github.com/kimphuctran/digital-signal-processing-telecommunications/blob/4ccb7fca/labs/link_project.py">source
+at commit 4ccb7fca</a>; Git blob
+<code>dd085450009c196191c3b04a4dfc2f742fb02a4f</code>. It is not a
+measured industrial or textile experiment. The original script and
+published textbooks are preserved; this is a separate teaching
+companion. All limits and costs below are teaching assumptions, not
+validated operating requirements.</p>
+</blockquote>
+<h2 id="learning-objectives-and-laboratory-procedure">1. Learning
+objectives and laboratory procedure</h2>
+<p>In 2–3 hours, students should be able to decode a signed ADC word,
+compute its FFT-based feature, derive a QPSK–OFDM packet duration,
+distinguish quantization loss from physical-channel loss, compute
+decision errors and asymmetric cost, and decide whether an update is
+acceptable under a finite-sample risk gate.</p>
+<p>Use the included self-contained notebook in Colab or run
+<code>python decision_link_lab.py</code> from the package directory. The
+supplied full run comprises eight exploration seeds (101–108), 768
+independent records per seed, hence 6,144 common source records per
+condition; training uses seed 31 (2,000 records), and independent audit
+uses seed 88001 (4,096 records). The same labels and signals are used
+for raw, features and alarm within a seed. Use
+<code>results/config.json</code> for the exact parameters.</p>
+<h2 id="synthetic-signal-and-the-common-rule">2. Synthetic signal and
+the common rule</h2>
+<p>The 160 samples in each record span 10 ms at 16 kHz. A binary
+<strong>latent synthetic fault label</strong> has probability 0.20. The
+signal is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0.35</mn><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mn>1000</mn><mi>j</mi><mi>/</mi><mn>16000</mn><mo>+</mo><msub><mi>ϕ</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>a</mi><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mn>2000</mn><mi>j</mi><mi>/</mi><mn>16000</mn><mo>+</mo><msub><mi>ϕ</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>η</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">x[j]=0.35\cos(2\pi 1000j/16000+\phi_1)+a\cos(2\pi 2000j/16000+\phi_2)+\eta[j],</annotation></semantics></math></p>
+<p>where phases are independently uniform,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.03</mn><mo>,</mo><mn>0.17</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.09</mn><mi>Y</mi></mrow><annotation encoding="application/x-tex">a=U(0.03,0.17)+0.09Y</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mn>0.04</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\eta\sim N(0,0.04^2)</annotation></semantics></math>.
+The original source quantizes to a signed 12-bit ADC; reconstructed
+signal values are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mi>/</mi><mn>2048</mn></mrow><annotation encoding="application/x-tex">q/2048</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+is a clipped signed integer. The label is not derived by thresholding
+the measured signal: class overlap is intentional.</p>
+<p>The FFT resolution is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16000</mn><mi>/</mi><mn>160</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">16000/160=100</annotation></semantics></math>
+Hz. The four features are RMS and single-sided amplitudes at FFT bins
+10, 20, and 30 (1, 2, and 3 kHz). The common discriminant is the third
+feature (2 kHz):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mfrac><mn>2</mn><mn>160</mn></mfrac><mrow><mo stretchy="true" form="prefix">|</mo><mi>X</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>20</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>d</mi><mi>τ</mi></msub><mo>=</mo><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>s</mi><mo>≥</mo><mi>τ</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">s=\frac{2}{160}|X[20]|,\qquad d_\tau=\mathbf{1}\{s\ge\tau\}.</annotation></semantics></math></p>
+<p>Decision 1 means request inspection, not proof of a fault. Train the
+threshold on the original 16-bit feature score using the grid 0.12–0.22
+and ordinary classification error; the frozen incumbent is 0.15 and the
+candidate is 0.17. No classifier, feature extractor or threshold is
+jointly optimized for a mode. The expected different score locations at
+nominal precision are raw receiver, feature receiver, or sensor edge for
+alarm.</p>
+<figure>
+<img src="figures/05_source_fft.png"
+alt="Source signal and FFT. The displayed windows illustrate two synthetic labels, not a population separation." />
+<figcaption aria-hidden="true">Source signal and FFT. The displayed
+windows illustrate two synthetic labels, not a population
+separation.</figcaption>
+</figure>
+<h2 id="controlled-representation-and-physical-layer">3. Controlled
+representation and physical layer</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mode</th>
+<th style="text-align: left;">Transmitted information</th>
+<th style="text-align: left;">Receiver decision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: left;">160 signed ADC words, default 12 bits</td>
+<td style="text-align: left;">Unpack two’s complement, reconstruct
+waveform, extract 2 kHz amplitude, threshold</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: left;">Four unsigned fixed-point values, default
+16 bits</td>
+<td style="text-align: left;">Decode third feature, threshold</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alarm</td>
+<td style="text-align: left;">One semantic bit in one physical byte</td>
+<td style="text-align: left;">Interpret nonzero alarm byte as
+inspection</td>
+</tr>
+</tbody>
+</table>
+<p>The alarm cannot support receiver-side re-thresholding or
+waveform/feature diagnosis. Raw retains the sampled signal, although not
+the original analog signal. Features retains the four descriptors, not
+reconstructable waveform. That flexibility is valuable but <strong>not
+quantified</strong> by this fixed-rule experiment.</p>
+<p>All modes use the <em>unchanged</em> physical layer: 64-point OFDM,
+48 data tones and 4 pilots, QPSK (2 coded bits/data tone), 8-sample
+cyclic prefix, 500 ksample/s complex baseband, Hamming(7,4), 2-byte
+sequence field plus CRC-16 (2 bytes). Static normalized multipath
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0.35</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mn>0.35</mn><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">h=[1,0,0,0.35]/\sqrt{1+0.35^2}</annotation></semantics></math>,
+perfect timing and known channel equalization. Complex AWGN has total
+variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">R</mi></mrow><mrow><mi>d</mi><mi>B</mi></mrow></msub><mi>/</mi><mn>10</mn></mrow></msup><annotation encoding="application/x-tex">10^{-\mathrm{SNR}_{dB}/10}</annotation></semantics></math>
+for unit-energy QPSK tones; the swept quantity is this nominal per-tone
+SNR, not measured link SNR or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>b</mi></msub><mi>/</mi><msub><mi>N</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">E_b/N_0</annotation></semantics></math>.
+With channel gain variation, post-equalizer SNR differs by tone.</p>
+<p>For payload of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+bytes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>8</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>+</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>B</mi><mi>c</mi></msub><mo>=</mo><mn>7</mn><mi>B</mi><mi>/</mi><mn>4</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>L</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌈</mo><msub><mi>B</mi><mi>c</mi></msub><mi>/</mi><mn>96</mn><mo stretchy="true" form="postfix">⌉</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>T</mi><mrow><mi>a</mi><mi>i</mi><mi>r</mi></mrow></msub><mo>=</mo><mi>L</mi><mfrac><mrow><mn>64</mn><mo>+</mo><mn>8</mn></mrow><mn>500000</mn></mfrac><mo>×</mo><mn>1000</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">B=8(P+4),\quad B_c=7B/4,\quad L=\left\lceil B_c/96\right\rceil,\quad T_{air}=L\frac{64+8}{500000}\times1000\ \mathrm{ms}.</annotation></semantics></math></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mode</th>
+<th style="text-align: right;">Payload bytes</th>
+<th style="text-align: right;">Uncoded frame bits</th>
+<th style="text-align: right;">Coded bits</th>
+<th style="text-align: right;">OFDM symbols</th>
+<th style="text-align: right;">Air time (ms)</th>
+<th style="text-align: right;">Acquisition + air (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">1952</td>
+<td style="text-align: right;">3416</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">5.184</td>
+<td style="text-align: right;">15.184</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">168</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.288</td>
+<td style="text-align: right;">10.288</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alarm</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.144</td>
+<td style="text-align: right;">10.144</td>
+</tr>
+</tbody>
+</table>
+<p>Raw/feature air-time ratio = 18, raw/alarm = 36. These are
+configuration-derived durations, not measured end-to-end delays.
+Preamble, MAC, waiting, retransmissions, computing, serialization
+outside this framing, clock synchronization and inspection time are
+excluded. All three default packets fit within the 10 ms acquisition
+interval under this isolated link.</p>
+<h2 id="factorial-controls-and-metrics">4. Factorial controls and
+metrics</h2>
+<p>The link sweep uses SNR = 0, 4, 8, 12, 16, 20 dB and a noiseless
+reference at default precision. At 12 dB, all three are also exposed to
+independent Bernoulli packet erasures of probability 0, 1%, 5%, 10%. One
+uniform draw per source record, reused across modes and loss levels,
+produces paired and nested injected loss. PHY noise is independent
+across mode/condition seed streams; the two alarm threshold
+counterfactuals use identical random numbers. Every invalid CRC or
+injected erasure forces inspection. No retry or packet imputation is
+performed. CRC does not guarantee perfect detection; zero undetected
+errors in the observed nominal sweep is not a zero-risk claim.</p>
+<p>The quantization sweep isolates reduced precision on the same initial
+12-bit ADC data: re-quantized raw at 4/8/12 bits, four feature words at
+4/8/16 bits, and fixed one-bit semantic alarm. For raw, scale is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>b</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">2^{b-1}</annotation></semantics></math>;
+round, clip to signed range, and encode two’s complement. For features,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>b</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mi>b</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">p</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mi>b</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_b(v)=\mathrm{round}[(2^b-1)\,\mathrm{clip}(v,0,1)]/(2^b-1)</annotation></semantics></math>.
+Compare noiseless and 12 dB results, not different recording
+populations. Changing bits also changes payload/PHY length; the
+noiseless contrast isolates representation-induced decision changes,
+while the noisy contrast additionally includes the length effect.
+Noiseless raw versus features agrees empirically at 12 and 16 bits,
+respectively, in this dataset; that is not a mathematical equivalence
+for all inputs.</p>
+<p>For each seed report error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">=(FN+FP)/n</annotation></semantics></math>,
+FNR
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>F</mi><mi>N</mi><mi>/</mi><msub><mi>n</mi><mo>+</mo></msub></mrow><annotation encoding="application/x-tex">=FN/n_+</annotation></semantics></math>,
+FPR
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>F</mi><mi>P</mi><mi>/</mi><msub><mi>n</mi><mo>−</mo></msub></mrow><annotation encoding="application/x-tex">=FP/n_-</annotation></semantics></math>,
+availability, CRC rejection, post-Hamming BER and EVM. The mean across
+seeds and sample SD describe Monte Carlo dispersion, not a confidence
+interval. The paired differences (mode minus features) are computed
+<em>within</em> each seed. Unavailability is the union of CRC rejection
+and injected loss, not their sum.</p>
+<h2 id="observed-decision-quality-results">5. Observed decision-quality
+results</h2>
+<h3 id="default-widths-12-db-and-no-extra-erasure">Default widths, 12 dB
+and no extra erasure</h3>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mode</th>
+<th style="text-align: right;">Error (%)</th>
+<th style="text-align: right;">FNR (%)</th>
+<th style="text-align: right;">FPR (%)</th>
+<th style="text-align: right;">CRC rejection (%)</th>
+<th style="text-align: right;">Illustrative cost/record</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">11.30</td>
+<td style="text-align: right;">32.62</td>
+<td style="text-align: right;">5.89</td>
+<td style="text-align: right;">4.51</td>
+<td style="text-align: right;">0.9767</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">8.14</td>
+<td style="text-align: right;">33.48</td>
+<td style="text-align: right;">1.71</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">0.7062</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alarm</td>
+<td style="text-align: right;">7.96</td>
+<td style="text-align: right;">33.82</td>
+<td style="text-align: right;">1.40</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.7022</td>
+</tr>
+</tbody>
+</table>
+<p>At 12 dB the paired error difference raw–features is +3.158
+percentage points (seed SD 0.581 pp), alarm–features is −0.179 pp (SD
+0.208 pp). Lower alarm error in this setting is not decisive evidence of
+superior industrial performance. The source’s simple task is solved with
+one score; the long raw frame has more exposure to bit errors, so
+inspection fallback is invoked more often. Low FNR for raw partly
+reflects conservative fallback, not better diagnosis. At 16 dB and above
+every mode has 7.94% mean error; mean FNR is still 33.97%. This is
+residual source/threshold error, not channel error.</p>
+<figure>
+<img src="figures/01_snr.png"
+alt="SNR sweep; mean ± SD across eight seeds." />
+<figcaption aria-hidden="true">SNR sweep; mean ± SD across eight
+seeds.</figcaption>
+</figure>
+<p>At 8 dB the respective CRC rejection rates are 99.27%, 24.01%,
+12.74%. Raw has FNR near zero because almost every record is inspected;
+FPR reaches 99.45%, so this behavior is not good discrimination. At 0 dB
+raw and features request inspection on every record. An actual plant may
+not have enough inspection capacity for this fail-safe policy.</p>
+<h3 id="controlled-injected-loss-at-12-db">Controlled injected loss at
+12 dB</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Extra erasure</th>
+<th style="text-align: right;">Raw error (%)</th>
+<th style="text-align: right;">Feature error (%)</th>
+<th style="text-align: right;">Alarm error (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">11.30</td>
+<td style="text-align: right;">8.14</td>
+<td style="text-align: right;">7.96</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1%</td>
+<td style="text-align: right;">11.88</td>
+<td style="text-align: right;">8.77</td>
+<td style="text-align: right;">8.59</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">15.04</td>
+<td style="text-align: right;">11.96</td>
+<td style="text-align: right;">11.80</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">18.51</td>
+<td style="text-align: right;">15.66</td>
+<td style="text-align: right;">15.49</td>
+</tr>
+</tbody>
+</table>
+<p>At 10% injected erasure, the raw unavailable rate is 14.80%, features
+11.08% and alarm 10.76%; the actual erasure frequency is a random
+finite-sample realization. The FNR can <em>decrease</em> while total
+error and inspection burden increase. Under iid erasure, if all missing
+records are inspected, the theoretical conditional error rates satisfy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>N</mi><msub><mi>R</mi><mi>p</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>F</mi><mi>N</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">FNR_p=(1-p)FNR_0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>P</mi><msub><mi>R</mi><mi>p</mi></msub><mo>=</mo><mi>p</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>F</mi><mi>P</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">FPR_p=p+(1-p)FPR_0</annotation></semantics></math>;
+finite counts will vary.</p>
+<figure>
+<img src="figures/02_packet_loss.png" alt="Injected loss at 12 dB." />
+<figcaption aria-hidden="true">Injected loss at 12 dB.</figcaption>
+</figure>
+<h3 id="quantization-vs-frame-exposure">Quantization vs frame
+exposure</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mode</th>
+<th style="text-align: right;">Bits/value</th>
+<th style="text-align: right;">Air time (ms)</th>
+<th style="text-align: right;">Noiseless error (%)</th>
+<th style="text-align: right;">Error at 12 dB (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.872</td>
+<td style="text-align: right;">8.58</td>
+<td style="text-align: right;">9.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3.456</td>
+<td style="text-align: right;">7.96</td>
+<td style="text-align: right;">10.16</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5.184</td>
+<td style="text-align: right;">7.94</td>
+<td style="text-align: right;">11.30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.144</td>
+<td style="text-align: right;">8.58</td>
+<td style="text-align: right;">8.64</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.288</td>
+<td style="text-align: right;">7.94</td>
+<td style="text-align: right;">8.11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.288</td>
+<td style="text-align: right;">7.94</td>
+<td style="text-align: right;">8.14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alarm</td>
+<td style="text-align: right;">1 semantic</td>
+<td style="text-align: right;">0.144</td>
+<td style="text-align: right;">7.94</td>
+<td style="text-align: right;">7.96</td>
+</tr>
+</tbody>
+</table>
+<p>Reducing raw width from 12 to 4 bits changes about 1.94% of pre-link
+decisions relative to the nominal 16-bit feature decision, while CRC
+rejection at 12 dB drops from 4.51% to 1.63%. The noisy error decreases
+even as the noiseless error increases. Therefore, transmission
+robustness and representation precision must be assessed separately. At
+8 versus 16 feature bits, equal air duration is caused by OFDM padding;
+different numbers of coded bits are protected by CRC, so identical air
+duration does not imply identical rejection probability.</p>
+<figure>
+<img src="figures/03_quantization.png"
+alt="Quantization: fixed source, two channel settings. Alarm is a fixed semantic bit, not an ordinary continuous quantizer." />
+<figcaption aria-hidden="true">Quantization: fixed source, two channel
+settings. Alarm is a fixed semantic bit, not an ordinary continuous
+quantizer.</figcaption>
+</figure>
+<h2 id="illustrative-cost-and-hclm-risk-gate">6. Illustrative cost and
+HCLM risk gate</h2>
+<p>Cost per record, in chosen dimensionless teaching units, is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>10</mn><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>F</mi><mi>N</mi><mo stretchy="false" form="postfix">}</mo><mo>+</mo><mn>1</mn><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>F</mi><mi>P</mi><mo stretchy="false" form="postfix">}</mo><mo>+</mo><mn>0.05</mn><msub><mi>T</mi><mrow><mi>a</mi><mi>i</mi><mi>r</mi></mrow></msub><mo>+</mo><mn>0.25</mn><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">unavailable</mtext><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">C=10\mathbf{1}\{FN\}+1\mathbf{1}\{FP\}+0.05T_{air}+0.25\mathbf{1}\{\text{unavailable}\}.</annotation></semantics></math>
+The last term is an assumed extra fallback-handling cost, beyond the
+false-positive penalty. A true-positive inspection has no explicit cost
+in this simplified model. No energy measurement, human labor, or actual
+industrial currency is implied. Inspect
+<code>cost_sensitivity.csv</code> for FN costs 1/5/10/20 and air costs
+0/0.05/0.2 per ms. For instance, at 12 dB and no extra loss with
+false-negative cost 20 and air cost 0.05, features cost 1.3833 and alarm
+1.3858; the default ranking reverses. A lower expected cost alone never
+bypasses the risk gate.</p>
+<p>For governance, freeze a common incumbent reference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+(local nominal 16-bit quantized score, threshold 0.15, no link) and a
+received candidate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>m</mi></msub><annotation encoding="application/x-tex">B_m</annotation></semantics></math>
+(threshold 0.17) per mode. This is a conservative teaching comparator,
+not a claim that the no-link architecture is the actual incumbent.
+Define
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>m</mi></msub><mo>=</mo><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>=</mo><mi>Y</mi><mo>,</mo><msub><mi>B</mi><mi>m</mi></msub><mo>≠</mo><mi>Y</mi><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>R</mi><mi>m</mi></msub><mo>=</mo><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>≠</mo><mi>Y</mi><mo>,</mo><msub><mi>B</mi><mi>m</mi></msub><mo>=</mo><mi>Y</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">H_m=\mathbf{1}\{A=Y,B_m\ne Y\},\qquad R_m=\mathbf{1}\{A\ne Y,B_m=Y\}.</annotation></semantics></math>
+Then paired excess error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Δ</mi><mi>m</mi></msub><mo>=</mo><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>m</mi></msub><mo>=</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mi>m</mi></msub><mo>=</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Delta_m=\Pr(H_m=1)-\Pr(R_m=1)</annotation></semantics></math>,
+regardless of correlation. For counts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>,</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k,n</annotation></semantics></math>,
+one-sided Clopper–Pearson bounds are beta quantiles
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mi>′</mi><mo>;</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">U(k,n)=\mathrm{Beta}^{-1}(1-\alpha&#39;;k+1,n-k)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mi>′</mi><mo>;</mo><mi>k</mi><mo>,</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(k,n)=\mathrm{Beta}^{-1}(\alpha&#39;;k,n-k+1)</annotation></semantics></math>,
+with the appropriate 0/1 endpoints. Certify the following predeclared
+<em>illustrative</em> limits on a separate synthetic audit:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">U(H_m)\le 0.05</annotation></semantics></math>
+(unconditional harmful changes);</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>N</mi><msub><mi>R</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">U(FNR_m)\le 0.25</annotation></semantics></math>
+using only actual positive labels in the denominator;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">U(H_m)-L(R_m)\le 0</annotation></semantics></math>
+(non-increase in overall error).</li>
+</ul>
+<p>Use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>′</mi><mo>=</mo><mn>0.05</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\alpha&#39;=0.05/9</annotation></semantics></math>
+for nine simultaneous one-sided bounds, three per mode. Bonferroni
+requires no independence across modes or between overlapping paired
+counts. Exact binomial coverage assumes independent records under the
+fixed synthetic operating model. Bounds do not extend to drift, burst
+channels, unseen plants, or post-selection tuning. The audit is a
+pre-specified one-shot teaching test (12 dB, 2% added iid erasure), with
+the candidate threshold learned on an independent training set; 4,096
+synthetic records contain 783 positives. The held-out reference error is
+16.38%, and its FNR is 21.58%.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mode</th>
+<th style="text-align: right;">Audit error (%)</th>
+<th style="text-align: left;">Harmful / corrected</th>
+<th style="text-align: right;">Harm UCB (%)</th>
+<th style="text-align: left;">FNR point / UCB (%)</th>
+<th style="text-align: right;">Excess UCB (pp)</th>
+<th style="text-align: left;">Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Raw</td>
+<td style="text-align: right;">12.45</td>
+<td style="text-align: left;">288 / 449</td>
+<td style="text-align: right;">8.11</td>
+<td style="text-align: left;">34.74 / 39.20</td>
+<td style="text-align: right;">−1.65</td>
+<td style="text-align: left;">HOLD</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Features</td>
+<td style="text-align: right;">9.30</td>
+<td style="text-align: left;">170 / 460</td>
+<td style="text-align: right;">5.007</td>
+<td style="text-align: left;">35.12 / 39.60</td>
+<td style="text-align: right;">−5.00</td>
+<td style="text-align: left;">HOLD</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alarm</td>
+<td style="text-align: right;">9.13</td>
+<td style="text-align: left;">165 / 462</td>
+<td style="text-align: right;">4.87</td>
+<td style="text-align: left;">35.25 / 39.73</td>
+<td style="text-align: right;">−5.18</td>
+<td style="text-align: left;">HOLD</td>
+</tr>
+</tbody>
+</table>
+<p>The features harm bound is 0.050074, slightly <strong>above</strong>
+0.05; do not make a pass/fail decision after rounding. All three pass
+the overall excess-error criterion but fail the conditional missed-fault
+criterion. HOLD means do not authorize deployment of this candidate on
+the basis of this experiment; keep the incumbent as a comparator,
+investigate/retrain on separate data, seek human review and a fresh
+audit. This does not certify the incumbent either. Do not retry until
+passing on the same audit data.</p>
+<figure>
+<img src="figures/04_tradeoff_audit.png"
+alt="Nominal airtime/error and audit-bound margin relative to each risk limit. A positive margin fails that limit." />
+<figcaption aria-hidden="true">Nominal airtime/error and audit-bound
+margin relative to each risk limit. A positive margin fails that
+limit.</figcaption>
+</figure>
+<h2 id="exercises-with-worked-solutions">7. Exercises with worked
+solutions</h2>
+<h3 id="exercise-1-ofdm-accounting">Exercise 1 — OFDM accounting</h3>
+<p>Derive the raw and alarm airtimes; explain why one semantic alarm bit
+does not yield 1/1920 of raw airtime. Calculate airtime for four 4-bit
+features.</p>
+<p><strong>Solution.</strong> Raw:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>160</mn><mo>×</mo><mn>12</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>240</mn></mrow><annotation encoding="application/x-tex">P=160\times12/8=240</annotation></semantics></math>
+B,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>1952</mn></mrow><annotation encoding="application/x-tex">B=1952</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>c</mi></msub><mo>=</mo><mn>3416</mn></mrow><annotation encoding="application/x-tex">B_c=3416</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">L=36</annotation></semantics></math>;
+36 × 0.144 = 5.184 ms. Alarm:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">P=1</annotation></semantics></math>
+B,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">B=40</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>c</mi></msub><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">B_c=70</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">L=1</annotation></semantics></math>;
+0.144 ms. Header, CRC, Hamming and padding dominate the small packet.
+Four 4-bit features yield P = 2 bytes, B = 48, coded bits = 84, one
+symbol, 0.144 ms.</p>
+<h3 id="exercise-2-fft-feature-and-quantizer">Exercise 2 — FFT feature
+and quantizer</h3>
+<p>Identify the 2 kHz bin and encode signed 4-bit values −8, −1, 0, 7.
+For feature score 0.17, calculate its 4-bit quantized score; what
+happens with threshold 0.17?</p>
+<p><strong>Solution.</strong> Bin 20. The two’s-complement words are
+1000, 1111, 0000, 0111. For the feature,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>15</mn><mo>×</mo><mn>0.17</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\mathrm{round}(15\times0.17)=3</annotation></semantics></math>,
+decoded value 0.2; still inspected. For 0.169, rounding also yields 0.2,
+hence a decision flip is possible even with no PHY noise. Do not mistake
+raw ADC re-quantization for a fresh high-resolution sensor
+measurement.</p>
+<h3 id="exercise-3-diagnose-a-misleading-improvement">Exercise 3 —
+Diagnose a misleading improvement</h3>
+<p>At 8 dB, raw’s FNR is about 0.24%. Why is it a poor system relative
+to alarm? Derive the FNR/FPR equations for independent erasure.</p>
+<p><strong>Solution.</strong> Nearly all raw frames fail CRC and trigger
+inspection, so normal records are also flagged (FPR 99.45%). A positive
+record is missed only if it was missed without the added loss
+<em>and</em> not erased:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>F</mi><mi>N</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">(1-p)FNR_0</annotation></semantics></math>.
+A normal record is flagged if erased or if not erased and already
+flagged, giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>F</mi><mi>P</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">p+(1-p)FPR_0</annotation></semantics></math>.
+Hence error rate and inspection load can increase as FNR decreases.</p>
+<h3 id="exercise-4-cost-and-threshold">Exercise 4 — Cost and
+threshold</h3>
+<p>Given 1,000 records with 200 positives, 60 FN, 20 FP, 30 unavailable
+records, and airtime 0.288 ms, calculate the teaching cost. Explain the
+effect of replacing FN cost 10 with 20. From the training set only,
+compute a cost-weighted threshold and propose a new independent
+audit.</p>
+<p><strong>Solution.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo>×</mo><mn>60</mn><mo>+</mo><mn>20</mn><mo>+</mo><mn>0.25</mn><mo>×</mo><mn>30</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1000</mn><mo>+</mo><mn>0.05</mn><mo>×</mo><mn>0.288</mn><mo>=</mo><mn>0.6419</mn></mrow><annotation encoding="application/x-tex">(10\times60+20+0.25\times30)/1000+0.05\times0.288=0.6419</annotation></semantics></math>.
+With cost 20, the value increases by 0.6 to 1.2419. One may search the
+original threshold grid by mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi>F</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">20 FN+FP</annotation></semantics></math>
+in training (code below), but must not tune using the reserved audit. A
+new audit seed, fixed operating point and predeclared limits are
+necessary.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> link_project_original <span class="im">as</span> base</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>y, _, f <span class="op">=</span> base.source(np.random.default_rng(<span class="dv">31</span>), <span class="dv">2000</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> base.score(f)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.arange(<span class="dv">12</span>, <span class="dv">23</span>)<span class="op">/</span><span class="dv">100</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>objective <span class="op">=</span> [np.mean(<span class="dv">20</span><span class="op">*</span>(y <span class="op">&amp;</span> (s<span class="op">&lt;</span>t)) <span class="op">+</span> (<span class="op">~</span>y <span class="op">&amp;</span> (s<span class="op">&gt;=</span>t))) <span class="cf">for</span> t <span class="kw">in</span> grid]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(grid[np.argmin(objective)])</span></code></pre></div>
+<p>This prints 0.12 with the supplied grid; it may over-inspect. A plant
+should include capacity and all inspection costs, not simply choose this
+threshold.</p>
+<h3 id="exercise-5-paired-risk-and-audit">Exercise 5 — Paired risk and
+audit</h3>
+<p>Using the alarm audit, calculate the point excess-error estimate, and
+decide whether the candidate can pass if overall risk improves.</p>
+<p><strong>Solution.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>165</mn><mo>−</mo><mn>462</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4096</mn><mo>=</mo><mi>−</mi><mn>0.07251</mn></mrow><annotation encoding="application/x-tex">(165-462)/4096=-0.07251</annotation></semantics></math>
+(−7.25 pp). The simultaneous upper bound is −5.18 pp, but the FNR upper
+bound is 39.73%, exceeding 25%. The decision remains HOLD. For 0 harmful
+observations in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+iid records,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">U=1-(\alpha&#39;)^{1/n}</annotation></semantics></math>,
+not zero; sample size and uncertainty matter.</p>
+<h3 id="exercise-6-research-design-not-research-duplication">Exercise 6
+— Research design, not research duplication</h3>
+<p>Propose a real lab extension to measure latency, packet loss and
+decision cost, without overlapping TEX-KNOW.</p>
+<p><strong>Solution.</strong> Replay timestamped vibration/current
+waveforms with independently adjudicated fault labels through two SDRs
+or an equivalent testbed. Record payload length, CRC, timestamps (clock
+synchronization required), retries and processing time. Use matched
+windows across modes, true loss and burst correlations,
+device/day-separated train and test splits, operator capacity and actual
+costs; declare the risk gate before audit. Use grouped or time-dependent
+uncertainty methods if records are correlated. The research question is
+physical transport and ADC/feature precision effects on a fixed
+decision, not knowledge access, adaptive queries, textile inspection
+learning systems, or information-sharing optimization. This simulation
+alone validates none of those real-world claims.</p>
+<h2 id="interpretation-and-limitations">8. Interpretation and
+limitations</h2>
+<p>Only a synthetic shift in one spectral component is considered; the
+alarm task has intentionally low-dimensional structure. Perfect channel
+knowledge, exact synchronization, static multipath and iid erasure are
+optimistic. Header sequence numbers are local to batches of 128 and
+there is no reordering or sequence supervision; no
+security/authentication model is provided. Power consumption, actual
+radio delay, computational burden, burst losses, sensor drift,
+multiclass diagnosis and industrial fault prevalence are unmeasured. The
+simulation demonstrates DSP/communications trade-offs and a bounded
+decision-audit illustration; it is not evidence that alarm should
+replace raw telemetry in a real factory.</p>
+</body>
+</html>

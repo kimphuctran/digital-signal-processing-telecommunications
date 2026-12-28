@@ -1,0 +1,76 @@
+{
+  "synthetic": true,
+  "source_commit": "4ccb7fca",
+  "source_blob": "dd085450009c196191c3b04a4dfc2f742fb02a4f",
+  "training_seed": 31,
+  "exploration_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108
+  ],
+  "records_per_seed": 768,
+  "audit_seed": 88001,
+  "audit_records": 4096,
+  "incumbent_threshold": 0.15,
+  "candidate_threshold": 0.17,
+  "snr_db": [
+    "0",
+    "4",
+    "8",
+    "12",
+    "16",
+    "20",
+    "inf"
+  ],
+  "loss_grid": [
+    0.0,
+    0.01,
+    0.05,
+    0.1
+  ],
+  "quantization_grid": {
+    "raw": [
+      4,
+      8,
+      12
+    ],
+    "features": [
+      4,
+      8,
+      16
+    ],
+    "alarm": [
+      1
+    ]
+  },
+  "nominal_bits": {
+    "raw": 12,
+    "features": 16,
+    "alarm": 1
+  },
+  "audit_snr": 12.0,
+  "audit_loss": 0.02,
+  "gate_limits": {
+    "harm": 0.05,
+    "fnr": 0.25,
+    "excess": 0.0
+  },
+  "family_alpha": 0.05,
+  "costs": {
+    "FN": 10.0,
+    "FP": 1.0,
+    "per_air_ms": 0.05,
+    "fallback": 0.25
+  },
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "pandas": "2.2.3"
+  }
+}

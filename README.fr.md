@@ -13,6 +13,12 @@ Quelles composantes disparaissent si le Transformer ne conserve que la partie r�
 
 Le modèle simplifié sur données simulées illustre l’architecture sans reproduire les performances de l’article.
 
+## Projet de synthèse · Télémétrie DSP et qualité des décisions
+
+Le nouveau TP bilingue compare les échantillons bruts, les caractéristiques et les alertes sur les mêmes données simulées, avec QPSK–OFDM, SNR, quantification, pertes de paquets, coûts asymétriques et audit indépendant inspiré de HCLM. Huit graines, cinq figures et six exercices corrigés; les résultats ne sont pas des mesures industrielles.
+
+[TP en anglais](https://kimphuctran.github.io/digital-signal-processing-telecommunications/labs/decision_quality/Lab_EN.html) · [TP en vietnamien](https://kimphuctran.github.io/digital-signal-processing-telecommunications/labs/decision_quality/Lab_VI.html) · [Colab](https://colab.research.google.com/github/kimphuctran/digital-signal-processing-telecommunications/blob/master/notebooks/DSP_Decision_Quality_EN_VI.ipynb) · [Code et résultats](labs/decision_quality/)
+
 ## Enseignement et publication
 
 J’ai enseigné ce cours de 2009 à 2012, puis rédigé et achevé le manuel entre 2013 et 2018. En 2026, j’ai révisé le texte, actualisé les références et publié la version numérique.

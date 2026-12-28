@@ -1,0 +1,1 @@
+PASS: source blob, paired counts, record totals, nominal airtime, loss unions, and audit bounds.
