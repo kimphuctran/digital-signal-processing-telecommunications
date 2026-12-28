@@ -5,8 +5,19 @@
 
 [English textbook](textbook/Digital_Signal_Processing_and_Telecommunications.pdf) · [Vietnamese textbook](textbook/Xu_ly_tin_hieu_so_va_vien_thong.pdf) · [Interactive laboratory](https://kimphuctran.github.io/digital-signal-processing-telecommunications/) · [Academic website](https://sites.google.com/view/kim-phuc-tran)
 
-## Teaching and revision history
-The course originated in teaching at Phan Chau Trinh University, Vietnam (2009–2012), with information theory as a central component, and was developed further during 2013–2018 (author-reported chronology). This 2026 revised digital edition reconstructs and updates the teaching material. The original archival notes were not available for comparison. The modern chapters, simulations and references are 2026 additions, not evidence of earlier teaching. This is a self-published digital teaching edition, not a publisher-issued book.
+## Teaching and publication
+
+I taught this course from 2009 to 2012 and developed and completed the textbook between 2013 and 2018. In 2026, I revised the text, updated the references and published the digital edition.
+
+## Courses taught in Vietnam
+
+From 2009 to 2018, I taught the following courses at Phan Chau Trinh University (PCT) and Dong A University (UDA).
+
+- [Engineering Mathematics](https://github.com/kimphuctran/engineering-mathematics)
+- [Circuit Theory](https://github.com/kimphuctran/automatic-control-theory/tree/master/circuit-theory)
+- [Automatic Control Theory](https://github.com/kimphuctran/automatic-control-theory)
+- [Industrial Automatic Control Devices](https://github.com/kimphuctran/industrial-automatic-control-devices)
+- [Digital Signal Processing and Telecommunications (including information theory)](https://github.com/kimphuctran/digital-signal-processing-telecommunications)
 
 ## Course structure
 - Discrete-time signals, sampling, PCM, convolution, Z transform, DFT/FFT, filters and stochastic processes.

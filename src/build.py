@@ -32,16 +32,21 @@ for vi in (False,True):
 \vspace*{1.5cm}
 {\Large\sffamily Kim Phuc Tran}\par\vspace{2cm}
 {\color{navy}\rule{\textwidth}{1.2pt}}\par\bigskip
-{\Huge\bfseries TITLE}\par\bigskip
-{\Large SUBTITLE}\par\vspace{1.2cm}
+{\raggedright\Huge\bfseries\color[HTML]{226E93}TITLE\par}\par\bigskip
+{\raggedright\Large SUBTITLE\par}\par\vspace{1.2cm}
 {\large EDITION}\par\vfill
-{\large Phan Chau Trinh University, Vietnam (2009--2012)}\par
-{\large ENSAIT -- Université de Lille, GEMTEX (2026)}\par
+{\sffamily\large\color{navy}
+\begin{tabular}{@{}ll@{}}
+TIMELINE
+\end{tabular}}\par
 \vspace{.5cm}
 \end{titlepage}
 \frontmatter
 '''
-    history=('Giáo trình được xây dựng trên nền tảng môn học tác giả cho biết đã giảng dạy tại Đại học Phan Châu Trinh từ 2009 đến 2012, phát triển và hoàn thiện trong giai đoạn 2013--2018. Bản hiệu đính năm 2026 hệ thống hóa lại nội dung, cập nhật tài liệu và bổ sung thí nghiệm Python, 5G-Advanced, IMT-2030 và HCLM. Các nội dung hiện đại không được quy về giai đoạn giảng dạy cũ. Không có bản thảo gốc lưu trữ được cung cấp để đối chiếu; cấu trúc chương và ví dụ được biên soạn lại cho bản này.' if vi else 'This textbook builds on the course the author reports teaching at Phan Chau Trinh University from 2009 to 2012 and developing further during 2013--2018. The 2026 revised edition reorganizes the subject and adds Python experiments, updated references, 5G-Advanced, IMT-2030 and HCLM. Modern additions are not attributed to the historical teaching period. No original archived manuscript was supplied for comparison; chapter organization and examples have been newly prepared for this edition.')
+    events = (['Giảng dạy học phần', 'Biên soạn và hoàn thiện giáo trình', 'Hiệu đính, cập nhật tài liệu và công bố'] if vi else ['Course taught', 'Textbook developed and completed', 'Revised, updated and published online'])
+    timeline = r'\\[5pt]'.join(year+' & '+event for year,event in zip(['2009--2012','2013--2018','2026'],events))
+    pre=pre.replace('TIMELINE',timeline)
+    history=('Tôi giảng dạy học phần Xử lý tín hiệu số và ứng dụng trong viễn thông, bao gồm lý thuyết thông tin, từ năm 2009 đến năm 2012. Trong giai đoạn 2013--2018, tôi tiếp tục biên soạn và hoàn thiện giáo trình. Năm 2026, tôi hiệu đính nội dung, cập nhật tài liệu tham khảo và công bố bản điện tử.' if vi else 'I taught Digital Signal Processing and Telecommunications, including information theory, from 2009 to 2012. Between 2013 and 2018, I developed and completed the textbook. In 2026, I revised the text, updated the references and published the digital edition.')
     intro=('Đối tượng: sinh viên kỹ thuật điện tử, viễn thông, tự động hóa và khoa học dữ liệu. Kiến thức đầu vào: số phức, giải tích, xác suất cơ bản. Học phần đề xuất 60 giờ: 30 giờ lý thuyết, 12 giờ bài tập, 18 giờ thực hành. Mục tiêu: suy dẫn mô hình, kiểm tra điều kiện áp dụng, thiết kế và đánh giá tuyến truyền dẫn, phân biệt chứng minh với mô phỏng và quyết định triển khai.' if vi else 'Audience: engineering students in electronics, telecommunications, automation and data science. Prerequisites: complex numbers, calculus and basic probability. Suggested 60-hour course: 30 hours lecture, 12 hours tutorial and 18 hours laboratory. Outcomes: derive models, check assumptions, design and evaluate a transmission link, and distinguish proof from simulation and deployment decisions.')
     pre=pre.replace('TITLE',title,1).replace('SUBTITLE',sub).replace('EDITION','Bản hiệu đính 2026 • Giáo trình số' if vi else 'Revised 2026 edition • Digital textbook')
     if vi: pre=pre.replace(r'\begin{document}',r'\renewcommand{\contentsname}{Mục lục}\renewcommand{\chaptername}{Chương}\renewcommand{\partname}{Phần}\begin{document}')
@@ -63,7 +68,7 @@ for vi in (False,True):
     r'\item Y. Polyanskiy, H. V. Poor and S. Verdú, Channel Coding Rate in the Finite Blocklength Regime, IEEE Transactions on Information Theory, 56(5), 2010.',
     r'\item 3GPP, Releases 18 and 19; TS 38.211 (Physical channels and modulation), release-specific specification. \url{https://portal.3gpp.org/}',
     r'\item ITU-R Recommendation M.2160-0 (2023), Framework and overall objectives of the future development of IMT for 2030 and beyond. \url{https://www.itu.int/rec/R-REC-M.2160/en}',
-    r'\item K. P. Tran, Human-Centered Learning Mechanics: Control, Calibration and Governed Action for Industrial AI Decision Systems, Springer Nature, in press (author-reported status).',
+    r'\item K. P. Tran, Human-Centered Learning Mechanics: Control, Calibration and Governed Action for Industrial AI Decision Systems, Springer Nature, in press.',
     r'\item K. P. Tran, HCLM research repository. \url{https://github.com/kimphuctran/HCLM-CAN-WE-TRUST-THE-NEXT-AI-UPDATE}',
     r'\end{enumerate}\end{document}']
     path=R/'src'/f'{name}.tex';path.write_text('\n\n'.join(out),encoding='utf-8')
