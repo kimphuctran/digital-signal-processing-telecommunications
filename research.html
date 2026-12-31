@@ -69,6 +69,14 @@ footer{border-top:1px solid var(--line);padding-block:22px;color:var(--quiet)}
 @media(max-width:675px){header,main,footer{padding-inline:15px}.lang a{padding:8px 7px}.matrices{grid-template-columns:1fr;gap:22px}.matrix>*{font-size:1rem;aspect-ratio:1.7;min-height:42px}.tools{gap:11px 16px}.tools label{font-size:.94rem}figure{gap:9px}.matrix{max-width:390px}.result{padding:12px}.sliders{padding:12px}.panel{gap:10px}td,th{padding:8px 3px}table{font-size:.85rem}th{font-size:.8rem}body{overflow-wrap:anywhere}}
 @media(max-width:380px){header,main,footer{padding-inline:10px}.lab{padding:12px}.matrix>*{font-size:.91rem}table{font-size:.79rem}.lang{gap:0}}
 </style>
+
+<style>
+.lab-brief{box-sizing:border-box;min-width:0;max-width:100%;margin:1rem 0;padding:.75rem 1rem;border-inline-start:4px solid #177269;border-radius:0 .45rem .45rem 0;background:#edf7f4;color:#163d3b;font:normal .95rem/1.48 system-ui,sans-serif;text-align:start;overflow-wrap:anywhere;letter-spacing:normal;text-transform:none;grid-column:1/-1}
+.lab-brief .lab-step+.lab-step{margin-top:.28rem}
+.lab-brief .lab-label{font-weight:700;color:#125b53;margin-inline-end:.42em}
+.lab-brief[hidden],html:not(:lang(en)) .lab-brief [lang=en],html:not(:lang(fr)) .lab-brief [lang=fr],html:not(:lang(nl)) .lab-brief [lang=nl],html:not(:lang(vi)) .lab-brief [lang=vi]{display:none}
+@media(max-width:540px){.lab-brief{padding:.65rem .75rem;margin:.75rem 0}}
+</style>
 </head>
 <body>
 <header><strong>Kim Phuc Tran</strong><nav class="lang" aria-label="Language"><a href="?lang=en" lang="en">EN</a><a href="?lang=fr" lang="fr">FR</a><a href="?lang=nl" lang="nl">NL</a><a href="?lang=vi" lang="vi">VI</a></nav></header>
@@ -82,6 +90,13 @@ footer{border-top:1px solid var(--line);padding-block:22px;color:var(--quiet)}
 <noscript>Enable JavaScript to run the two experiments. The PDF textbooks and Python source remain available above.</noscript>
 <section class="lab" id="mixer">
 <div class="title"><span class="num">01</span><h2 data-i="mix"></h2></div>
+
+<div class="lab-brief">
+<div lang="en"><div class="lab-step"><span class="lab-label">Goal</span>Identify information lost when a Fourier mixer retains only real coefficients.</div><div class="lab-step"><span class="lab-label">Try it</span>Place the impulse at (1, 1), then add its opposite. Inspect the input and both output matrices.</div><div class="lab-step"><span class="lab-label">Why it matters</span>A nonzero pattern can disappear in the real part. Check what survives before interpreting an empty output.</div></div>
+<div lang="fr"><div class="lab-step"><span class="lab-label">Objectif</span>Repérer l’information perdue en ne conservant que la partie réelle du mélange de Fourier.</div><div class="lab-step"><span class="lab-label">À essayer</span>Placez l’impulsion en (1, 1), puis ajoutez son opposée. Comparez l’entrée et les deux matrices de sortie.</div><div class="lab-step"><span class="lab-label">Enjeu</span>Un motif non nul peut disparaître dans la partie réelle. Vérifiez ce qui subsiste avant d’interpréter une sortie nulle.</div></div>
+<div lang="nl"><div class="lab-step"><span class="lab-label">Doel</span>Bepaal welke informatie verdwijnt als je alleen reële Fouriercoëfficiënten behoudt.</div><div class="lab-step"><span class="lab-label">Probeer het</span>Plaats de impuls op (1, 1) en voeg de tegengestelde impuls toe. Vergelijk de invoer met beide uitvoermatrices.</div><div class="lab-step"><span class="lab-label">Waarom dit telt</span>Een patroon kan in het reële deel verdwijnen. Controleer wat overblijft voordat je een nuluitvoer interpreteert.</div></div>
+<div lang="vi"><div class="lab-step"><span class="lab-label">Mục tiêu</span>Xác định thông tin bị mất khi phép trộn Fourier chỉ giữ phần thực.</div><div class="lab-step"><span class="lab-label">Thử làm</span>Đặt xung tại (1, 1), thêm xung đối dấu rồi so sánh đầu vào với hai ma trận đầu ra.</div><div class="lab-step"><span class="lab-label">Ý nghĩa</span>Một mẫu khác không có thể biến mất trong phần thực. Cần kiểm tra phần thông tin còn lại trước khi diễn giải đầu ra bằng không.</div></div>
+</div>
 <p class="lead" data-i="mixLead"></p>
 <div class="tools">
 <label><span data-i="row"></span><select id="r"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
@@ -102,6 +117,13 @@ footer{border-top:1px solid var(--line);padding-block:22px;color:var(--quiet)}
 </section>
 <section class="lab" id="control">
 <div class="title"><span class="num">02</span><h2 data-i="control"></h2></div>
+
+<div class="lab-brief">
+<div lang="en"><div class="lab-step"><span class="lab-label">Goal</span>Test whether a locally acceptable direction still meets all limits after a finite step.</div><div class="lab-step"><span class="lab-label">Try it</span>Use both presets. Find which check changes when η rises from 0.02 to 0.10.</div><div class="lab-step"><span class="lab-label">Why it matters</span>A local derivative describes a small change. The actual update must also satisfy the risk limit.</div></div>
+<div lang="fr"><div class="lab-step"><span class="lab-label">Objectif</span>Vérifier si une direction admissible localement respecte encore les contraintes après un pas fini.</div><div class="lab-step"><span class="lab-label">À essayer</span>Essayez les deux préréglages. Repérez le contrôle qui change lorsque η passe de 0,02 à 0,10.</div><div class="lab-step"><span class="lab-label">Enjeu</span>Une dérivée indique un effet local. La mise à jour effective doit elle aussi respecter la limite de risque.</div></div>
+<div lang="nl"><div class="lab-step"><span class="lab-label">Doel</span>Toets of een lokaal aanvaardbare richting na een eindige stap nog aan alle grenzen voldoet.</div><div class="lab-step"><span class="lab-label">Probeer het</span>Probeer beide instellingen. Welke toets verandert bij een stap van η = 0,02 naar 0,10?</div><div class="lab-step"><span class="lab-label">Waarom dit telt</span>Een afgeleide beschrijft een lokaal effect. Ook de werkelijke stap moet binnen de risicogrens blijven.</div></div>
+<div lang="vi"><div class="lab-step"><span class="lab-label">Mục tiêu</span>Kiểm tra xem hướng cập nhật đạt yêu cầu cục bộ có còn thỏa mọi giới hạn sau một bước hữu hạn hay không.</div><div class="lab-step"><span class="lab-label">Thử làm</span>Thử hai thiết lập sẵn. Tìm điều kiện đổi trạng thái khi η tăng từ 0,02 lên 0,10.</div><div class="lab-step"><span class="lab-label">Ý nghĩa</span>Đạo hàm mô tả thay đổi cục bộ. Bước cập nhật thực tế cũng phải đáp ứng giới hạn rủi ro.</div></div>
+</div>
 <p class="lead" data-i="controlLead"></p>
 <div class="panel">
 <div class="sliders">
