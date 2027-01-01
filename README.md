@@ -59,5 +59,11 @@ The 24 chapters include worked examples and exercises. The first two scripts gen
 
 This independent teaching edition uses the Springer Nature monograph LaTeX class. Obtain the unmodified `SNmono.cls` from the [official template](https://www.overleaf.com/latex/templates/template-for-springer-nature-monographs/jkmjvjrkqrpb) and place it in `src/` or your TeX search path. The class is not redistributed here. Install XeLaTeX with the packages listed in `src/monograph.tex` and the Liberation Serif, Sans and Mono fonts. From the repository root run `python src/build.py` with Python 3.11 or later. Each book takes three passes. Use `python src/build.py --source-only` to regenerate the two main TeX files without compiling. Edit the chapter tables and files in `src/extensions/` before rebuilding.
 
+## Project history
+
+During 2016–2023, my work on industrial signals gave me new ways to teach the sampling and estimation ideas in my 2009–2012 course. In the lab accompanying the 2026 digital edition, I invite students to move a pulse and see which information survives a Fourier transform when they keep only the real part.
+
+— Kim Phuc Tran
+
 ## Research continuity
 Sampling, estimation and source coding provide the conceptual basis for communication-efficient industrial AI. Modern chapters connect task-relative compression to [TEX-KNOW](https://github.com/kimphuctran/TEX-KNOW), decision protection under uncertainty to [MIPST-KNOW](https://github.com/kimphuctran/MIPST-KNOW), and paired validation, calibration and governed updates to [HCLM](https://github.com/kimphuctran/HCLM-CAN-WE-TRUST-THE-NEXT-AI-UPDATE). See also [Automatic Control Theory](https://github.com/kimphuctran/automatic-control-theory), [Machine Learning at UBS](https://github.com/kimphuctran/machine-learning-ubs) and [Industrial Automatic Control Devices](https://github.com/kimphuctran/industrial-automatic-control-devices).
